@@ -1,6 +1,8 @@
-<!-- Identidade visual Softenge Reports (Manual da Marca). Use só estes recursos para cor. -->
+<!-- Identidade visual Softenge Reports (Manual da Marca) e a paleta de trabalho da interface.
+     Use só estes recursos para cor: nenhuma tela define cor própria. -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Marca -->
     <Color x:Key="GrafiteColor">#2F3A42</Color>
     <Color x:Key="LaranjaColor">#F5821F</Color>
     <Color x:Key="PapelColor">#F2F2F3</Color>
@@ -10,4 +12,51 @@
     <SolidColorBrush x:Key="PapelSuaveBrush" Color="{StaticResource PapelColor}" Opacity="0.65" />
     <!-- A marca usa Gantari; o Windows não a traz, então cai no Segoe UI. -->
     <FontFamily x:Key="BrandFont">Gantari, Segoe UI Variable Display, Segoe UI</FontFamily>
+    <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas</FontFamily>
+
+    <!-- Barra lateral (grafite) -->
+    <SolidColorBrush x:Key="SidebarHoverBrush"  Color="#3A4750" />
+    <SolidColorBrush x:Key="SidebarActiveBrush" Color="#46535C" />
+    <SolidColorBrush x:Key="SidebarLineBrush"   Color="#46535C" />
+    <SolidColorBrush x:Key="SidebarTextBrush"   Color="#D5DADE" />
+    <SolidColorBrush x:Key="SidebarMutedBrush"  Color="#B8C0C6" />
+    <SolidColorBrush x:Key="SidebarButtonBorderBrush" Color="#55636D" />
+
+    <!-- Área de trabalho (papel / branco) -->
+    <SolidColorBrush x:Key="SurfaceBrush"      Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SurfaceAltBrush"   Color="#FAFAFB" />
+    <SolidColorBrush x:Key="SubtleFillBrush"   Color="#F7F8F9" />
+    <SolidColorBrush x:Key="BorderBrush"       Color="#E1E4E7" />
+    <SolidColorBrush x:Key="InputBorderBrush"  Color="#C9CFD4" />
+    <SolidColorBrush x:Key="RowLineBrush"      Color="#EEF0F2" />
+    <SolidColorBrush x:Key="TextBrush"         Color="#2F3A42" />
+    <SolidColorBrush x:Key="MutedTextBrush"    Color="#6B7780" />
+    <SolidColorBrush x:Key="HighlightBrush"    Color="#FFF1E3" />
+    <SolidColorBrush x:Key="HoverBrush"        Color="#FFF7EF" />
+    <SolidColorBrush x:Key="LaranjaEscuroBrush" Color="#B05A0C" />
+
+    <!-- Estado -->
+    <SolidColorBrush x:Key="OkBrush"      Color="#1E8E4F" />
+    <SolidColorBrush x:Key="WarnBrush"    Color="#B7791F" />
+    <SolidColorBrush x:Key="ErrorBrush"   Color="#C0392B" />
+    <SolidColorBrush x:Key="NeutralBrush" Color="#6B7780" />
+    <SolidColorBrush x:Key="ErrorSoftBrush" Color="#FDECEA" />
+
+    <!-- LED do device: mesmas cores do GRTD2000 -->
+    <SolidColorBrush x:Key="LedOnlineBrush"     Color="#2ECC71" />
+    <SolidColorBrush x:Key="LedConnectingBrush" Color="#F1C40F" />
+    <SolidColorBrush x:Key="LedFaultBrush"      Color="#E74C3C" />
+    <SolidColorBrush x:Key="LedOfflineBrush"    Color="#7A8790" />
+    <SolidColorBrush x:Key="StateOnlineTextBrush"     Color="#7FE0A8" />
+    <SolidColorBrush x:Key="StateConnectingTextBrush" Color="#F7DC6F" />
+    <SolidColorBrush x:Key="StateFaultTextBrush"      Color="#FF9C91" />
+
+    <!-- Bytes do telegrama -->
+    <SolidColorBrush x:Key="ByteHeaderBg"   Color="#ECEEF0" />
+    <SolidColorBrush x:Key="ByteUnitBg"     Color="#DCE3E8" />
+    <SolidColorBrush x:Key="ByteFunctionBg" Color="#FDE3CC" />
+    <SolidColorBrush x:Key="ByteDataBg"     Color="#E4F5EA" />
+    <SolidColorBrush x:Key="ByteCrcBg"      Color="#FADBD8" />
+    <SolidColorBrush x:Key="ByteErrorBg"    Color="#F5B7B1" />
 </ResourceDictionary>

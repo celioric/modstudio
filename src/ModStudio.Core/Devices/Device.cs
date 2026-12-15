@@ -1,3 +1,4 @@
+using ModStudio.Core.Analysis;
 using System.Net;
 using ModStudio.Core.Capture;
 using ModStudio.Core.Master;
@@ -37,7 +38,51 @@ public sealed class Device : IAsyncDisposable
         Config = config;
         Map = new RegisterMap();
         foreach (var v in config.InitialValues) Map[v.Table, v.Address] = v.Value;
-        Processor = new SlaveProcessor(Map, new SlaveBehavior { ResponseDelay = config.SlaveResponseDelay, DeviceName = config.Name });
+        Processor = new SlaveProcessor(Map, new SlaveBehavior { DeviceName = config.Name });
+        Simulator = new RegisterSimulator(Map);
+        ApplySlaveSettings();
+    }
+
+    /// <summary>
+    /// Copia o mapa do escravo (valores diferentes de zero) para os valores iniciais da
+    /// configuração: o projeto salvo volta com o que estava na tela, inclusive o que os
+    /// mestres escreveram.
+    /// </summary>
+    public void SnapshotMap()
+    {
+        if (Config.Role != DeviceRole.Slave) return;
+        var list = new List<InitialValue>();
+        foreach (var t in new[] { DataTable.Coil, DataTable.DiscreteInput })
+        {
+            var bits = Map.ReadBits(t, 0, 65536);
+            for (int a = 0; a < bits.Length; a++) if (bits[a]) list.Add(new InitialValue(t, (ushort)a, 1));
+        }
+        foreach (var t in new[] { DataTable.InputRegister, DataTable.HoldingRegister })
+        {
+            var regs = Map.ReadRegisters(t, 0, 65536);
+            for (int a = 0; a < regs.Length; a++) if (regs[a] != 0) list.Add(new InitialValue(t, (ushort)a, regs[a]));
+        }
+        Config.InitialValues = list;
+    }
+
+    /// <summary>
+    /// Leva ao escravo em execução o que mudou na configuração (comportamento e faixas
+    /// válidas). Pode ser chamado com o device online.
+    /// </summary>
+    public void ApplySlaveSettings()
+    {
+        var b = Processor.Behavior;
+        b.ResponseDelay   = Config.SlaveResponseDelay;
+        b.NoResponseRate  = Math.Clamp(Config.SlaveNoResponseRate, 0, 1);
+        b.CorruptCrcRate  = Math.Clamp(Config.SlaveCorruptCrcRate, 0, 1);
+        b.ForcedException = Config.SlaveForcedException;
+        b.DeviceName      = Config.Name;
+        lock (Map.ValidRanges)
+        {
+            Map.ValidRanges.Clear();
+            foreach (var g in Config.SlaveRanges.GroupBy(r => r.Table))
+                Map.ValidRanges[g.Key] = g.Select(r => (r.Start, r.Count)).ToList();
+        }
     }
 
     public DeviceConfig Config { get; }
@@ -51,6 +96,12 @@ public sealed class Device : IAsyncDisposable
     /// <summary>Escravo: o mapa simulado (existe mesmo offline, para editar antes de ligar).</summary>
     public RegisterMap    Map       { get; }
     public SlaveProcessor Processor { get; }
+    public RegisterSimulator Simulator { get; }
+
+    /// <summary>Escravo TCP: mestres conectados agora.</summary>
+    public IReadOnlyList<SlaveConnection> SlaveConnections => _tcpSlave?.Connections ?? [];
+    /// <summary>Escravo TCP: um mestre conectou ou desconectou.</summary>
+    public event Action<Device>? SlaveConnectionsChanged;
 
     public bool IsStarted => _runCts is not null;
 
@@ -105,8 +156,14 @@ public sealed class Device : IAsyncDisposable
                 if (Config.Role == DeviceRole.Slave || Config.Polls.Count == 0) SetState(ConnectionState.Online);
 
                 // Fica aqui enquanto estiver tudo bem; sai se a conexão cair.
+                // O escravo aproveita o laço para rodar as simulações.
+                var clock = System.Diagnostics.Stopwatch.StartNew();
                 while (!ct.IsCancellationRequested && !ConnectionLost())
+                {
+                    if (Config.Role == DeviceRole.Slave && Config.Simulations.Count > 0)
+                        Simulator.Step(Config.Simulations.ToArray(), clock.Elapsed.TotalSeconds);
                     await Task.Delay(100, ct).ConfigureAwait(false);
+                }
                 if (ct.IsCancellationRequested) break;
                 SetFault("Conexão perdida.");
             }
@@ -150,6 +207,7 @@ public sealed class Device : IAsyncDisposable
                     ? new RtuMaster(f(), RtuTiming.From(Config.Serial), Config.PortName)
                     : RtuMaster.OpenSerial(Config.Serial);
                 rtu.ResponseTimeout = Config.ResponseTimeout;
+                rtu.IgnoreEcho = Config.IgnoreEcho;
                 master = rtu;
             }
             master.TelegramObserved += Forward;
@@ -166,8 +224,9 @@ public sealed class Device : IAsyncDisposable
             var slave = new TcpSlave(Processor);
             foreach (var u in Config.UnitIds) slave.UnitIds.Add(u);
             slave.TelegramObserved += Forward;
-            slave.Start(IPAddress.Parse(Config.Host), Config.Port);
+            slave.ConnectionsChanged += OnSlaveConnections;
             _tcpSlave = slave;
+            slave.Start(IPAddress.Parse(Config.Host), Config.Port);
         }
         else
         {
@@ -196,13 +255,26 @@ public sealed class Device : IAsyncDisposable
         }
     }
 
-    private void Forward(Telegram t) => TelegramObserved?.Invoke(t);
+    /// <summary>
+    /// Os telegramas saem com o nome do device como canal: é o que a análise e os
+    /// gráficos mostram, e não muda quando a porta TCP local muda numa reconexão.
+    /// No escravo TCP cada mestre conectado é um canal à parte (os TIDs são por conexão).
+    /// </summary>
+    private void Forward(Telegram t)
+    {
+        string ch = Config.Role == DeviceRole.Slave && Config.Transport == TransportKind.Tcp && t.Channel is { } c
+            ? $"{Config.Name} · {c.Split(' ')[0]}"
+            : Config.Name;
+        TelegramObserved?.Invoke(t with { Channel = ch });
+    }
+
+    private void OnSlaveConnections() => SlaveConnectionsChanged?.Invoke(this);
 
     private async Task TearDownAsync()
     {
         if (Poller is { } p) { p.PollCompleted -= OnPoll; await p.DisposeAsync().ConfigureAwait(false); Poller = null; }
         if (_master is { } m) { m.TelegramObserved -= Forward; await m.DisposeAsync().ConfigureAwait(false); _master = null; }
-        if (_tcpSlave is { } ts) { ts.TelegramObserved -= Forward; await ts.DisposeAsync().ConfigureAwait(false); _tcpSlave = null; }
+        if (_tcpSlave is { } ts) { ts.TelegramObserved -= Forward; ts.ConnectionsChanged -= OnSlaveConnections; await ts.DisposeAsync().ConfigureAwait(false); _tcpSlave = null; SlaveConnectionsChanged?.Invoke(this); }
         if (_rtuSlave is { } rs) { rs.TelegramObserved -= Forward; await rs.DisposeAsync().ConfigureAwait(false); _rtuSlave = null; }
     }
 

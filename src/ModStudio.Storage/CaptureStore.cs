@@ -23,6 +23,8 @@ public sealed class CaptureStore : IDisposable
 {
     private readonly SqliteConnection _db;
     private readonly bool _deleteOnDispose;
+    /// <summary>Uma conexão só: a gravação (outra thread) e as consultas da tela se revezam.</summary>
+    private readonly Lock _gate = new();
 
     public string Path { get; }
 
@@ -80,6 +82,7 @@ public sealed class CaptureStore : IDisposable
 
     public void AddTelegrams(IEnumerable<AnalyzedTelegram> telegrams)
     {
+        using var scope = _gate.EnterScope();
         using var tx = _db.BeginTransaction();
         using var cmd = _db.CreateCommand();
         cmd.Transaction = tx;
@@ -122,6 +125,7 @@ public sealed class CaptureStore : IDisposable
     /// </summary>
     public void UpdateTransactionStatus(Transaction tr)
     {
+        using var scope = _gate.EnterScope();
         using var cmd = _db.CreateCommand();
         cmd.CommandText = "UPDATE telegram SET status = $st, errors = COALESCE(errors || ' | ', '') || $err WHERE tx_id = $id AND direction = 0";
         cmd.Parameters.AddWithValue("$st", (int)tr.Status);
@@ -132,6 +136,7 @@ public sealed class CaptureStore : IDisposable
 
     public void AddSamples(IEnumerable<ValueSample> samples)
     {
+        using var scope = _gate.EnterScope();
         using var tx = _db.BeginTransaction();
         using var cmd = _db.CreateCommand();
         cmd.Transaction = tx;
@@ -154,11 +159,16 @@ public sealed class CaptureStore : IDisposable
 
     // ── Consulta ─────────────────────────────────────────────────────────────
 
-    public long CountTelegrams() => (long)Scalar("SELECT COUNT(*) FROM telegram")!;
+    public long CountTelegrams()
+    {
+        using var scope = _gate.EnterScope();
+        return (long)Scalar("SELECT COUNT(*) FROM telegram")!;
+    }
 
     public IReadOnlyList<StoredTelegram> QueryTelegrams(DateTime? from = null, DateTime? to = null, byte? unit = null,
                                                         bool onlyErrors = false, int limit = 1000, long afterId = 0)
     {
+        using var scope = _gate.EnterScope();
         using var cmd = _db.CreateCommand();
         var where = new List<string> { "id > $after" };
         cmd.Parameters.AddWithValue("$after", afterId);
@@ -187,6 +197,7 @@ public sealed class CaptureStore : IDisposable
 
     public IReadOnlyList<SeriesInfo> ListSeries()
     {
+        using var scope = _gate.EnterScope();
         using var cmd = _db.CreateCommand();
         cmd.CommandText = "SELECT channel, unit, tbl, address, COUNT(*), MIN(ts), MAX(ts) FROM sample GROUP BY channel, unit, tbl, address ORDER BY channel, unit, tbl, address";
         var list = new List<SeriesInfo>();
@@ -204,6 +215,7 @@ public sealed class CaptureStore : IDisposable
     public IReadOnlyList<(DateTime Timestamp, ushort Value)> GetSeries(string channel, byte unit, DataTable table, ushort address,
                                                                       DateTime? from = null, DateTime? to = null, int? maxPoints = null)
     {
+        using var scope = _gate.EnterScope();
         using var cmd = _db.CreateCommand();
         cmd.CommandText = "SELECT ts, value FROM sample WHERE channel = $ch AND unit = $u AND tbl = $t AND address = $a AND ts >= $from AND ts <= $to ORDER BY ts";
         cmd.Parameters.AddWithValue("$ch", channel);
@@ -245,6 +257,7 @@ public sealed class CaptureStore : IDisposable
     /// <summary>Apaga dados mais antigos (janela deslizante em captura longa).</summary>
     public void PurgeOlderThan(DateTime limit)
     {
+        using var scope = _gate.EnterScope();
         using var cmd = _db.CreateCommand();
         cmd.CommandText = "DELETE FROM telegram WHERE ts < $l; DELETE FROM sample WHERE ts < $l;";
         cmd.Parameters.AddWithValue("$l", limit.Ticks);
@@ -267,6 +280,7 @@ public sealed class CaptureStore : IDisposable
 
     public void Dispose()
     {
+        using var scope = _gate.EnterScope();
         _db.Dispose();
         SqliteConnection.ClearAllPools();
         if (_deleteOnDispose)

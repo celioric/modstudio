@@ -36,7 +36,7 @@ public sealed class RegisterMap
     public bool IsValid(DataTable table, ushort address, int count)
     {
         if (address + count > 0x10000) return false;
-        lock (_lock)
+        lock (ValidRanges)
         {
             if (!ValidRanges.TryGetValue(table, out var ranges) || ranges.Count == 0) return true;
             return ranges.Any(r => address >= r.Start && address + count <= r.Start + r.Count);

@@ -11,6 +11,8 @@ public sealed class SlaveBehavior
     public TimeSpan ResponseDelay { get; set; }
     /// <summary>Probabilidade (0–1) de não responder, para simular timeout.</summary>
     public double   NoResponseRate { get; set; }
+    /// <summary>Probabilidade (0–1) de responder com CRC errado (só RTU), para testar o mestre.</summary>
+    public double   CorruptCrcRate { get; set; }
     /// <summary>Se definido, toda resposta vira esta exceção (ex.: 06 Escravo ocupado).</summary>
     public ExceptionCode? ForcedException { get; set; }
     /// <summary>Funções desabilitadas respondem exceção 01.</summary>

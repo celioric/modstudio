@@ -1,0 +1,40 @@
+<UserControl x:Class="ModStudio.App.Views.AboutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="40,36" MaxWidth="720" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal">
+                <Image Source="pack://application:,,,/Assets/modstudio-256.png" Width="72" Height="72" RenderOptions.BitmapScalingMode="HighQuality" />
+                <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="softenge" FontFamily="{StaticResource BrandFont}" FontWeight="SemiBold" FontSize="15" Foreground="{StaticResource MutedTextBrush}" />
+                    <TextBlock Text="ModStudio" FontFamily="{StaticResource BrandFont}" FontWeight="Bold" FontSize="36" Margin="0,-6,0,0" />
+                </StackPanel>
+            </StackPanel>
+            <Rectangle Width="56" Height="4" Fill="{StaticResource LaranjaBrush}" HorizontalAlignment="Left" Margin="0,14,0,14" />
+            <TextBlock FontSize="14">
+                <Run Text="Versão " /><Run Text="{Binding Version, Mode=OneWay}" FontWeight="SemiBold" />
+            </TextBlock>
+            <TextBlock Style="{StaticResource Muted}" FontSize="13" Margin="0,8,0,0"
+                       Text="Análise de telegramas, mestre e escravo Modbus TCP e RTU: captura passiva, decodificação com CRC, exceções e tempos, tabela de dados, simulador de escravo e gráficos de tendência." />
+
+            <Border Style="{StaticResource Card}" Margin="0,24,0,0">
+                <StackPanel>
+                    <TextBlock Text="Captura de rede" Style="{StaticResource CardTitle}" />
+                    <TextBlock Text="{Binding NpcapStatus}" TextWrapping="Wrap" FontSize="13" />
+                    <Button Style="{StaticResource LinkButton}" Content="Baixar o Npcap (npcap.com)" Command="{Binding DownloadNpcapCommand}" Margin="0,8,0,0" HorizontalAlignment="Left"
+                            Visibility="{Binding NpcapMissing, Converter={StaticResource BoolToVis}}" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Text="Componentes" Style="{StaticResource CardTitle}" />
+                    <TextBlock Style="{StaticResource Muted}" FontSize="13"
+                               Text="Gráficos: ScottPlot (MIT). Banco temporário: SQLite (domínio público). Captura de rede: SharpPcap (MIT) sobre o Npcap, instalado à parte. MVVM: CommunityToolkit.Mvvm (MIT)." />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Style="{StaticResource Muted}" Margin="0,24,0,0" Text="© Softenge. Todos os direitos reservados." />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

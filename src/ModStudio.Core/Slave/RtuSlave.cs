@@ -118,6 +118,8 @@ public sealed class RtuSlave : IAsyncDisposable
         await Task.Delay(delay, ct).ConfigureAwait(false);
 
         var raw = RtuFrame.Encode(frame.Address, rsp);
+        if (Processor.Behavior.CorruptCrcRate > 0 && Random.Shared.NextDouble() < Processor.Behavior.CorruptCrcRate)
+            raw[^1] ^= 0xA5;   // resposta com CRC errado, de propósito
         await _writeLock.WaitAsync(ct).ConfigureAwait(false);
         try
         {

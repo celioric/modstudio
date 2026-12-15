@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- ViewModels e serviços da interface, sem WPF: roda e é testado fora do Windows.
+       As telas (XAML) ficam em ModStudio.App e só fazem binding com o que está aqui. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>ModStudio.Presentation</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ModStudio.Core\ModStudio.Core.csproj" />
+    <ProjectReference Include="..\ModStudio.Storage\ModStudio.Storage.csproj" />
+    <ProjectReference Include="..\ModStudio.Capture.Npcap\ModStudio.Capture.Npcap.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ModStudio.Core.Tests" />
+  </ItemGroup>
+
+</Project>

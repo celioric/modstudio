@@ -1,8 +1,11 @@
 using System.Text.Json.Serialization;
 using ModStudio.Core.Analysis;
 using ModStudio.Core.Capture;
+using ModStudio.Core.Data;
+using ModStudio.Core.Protocol;
 using ModStudio.Core.Master;
 using ModStudio.Core.Rtu;
+using ModStudio.Core.Slave;
 
 namespace ModStudio.Core.Devices;
 
@@ -32,6 +35,9 @@ public sealed class DeviceConfig
     /// <summary>"8N1", "8E1"…, o mesmo formato do GRTD2000.</summary>
     public string SerialFormat { get; set; } = "8N1";
 
+    /// <summary>Mestre RTU: descarta o eco do próprio pedido (RS-485 a 2 fios sem supressão de eco).</summary>
+    public bool IgnoreEcho { get; set; }
+
     /// <summary>Escravo: endereços atendidos. Mestre: endereço padrão para escritas avulsas.</summary>
     public List<byte> UnitIds { get; set; } = [1];
 
@@ -49,6 +55,22 @@ public sealed class DeviceConfig
 
     /// <summary>Escravo: atraso de resposta simulado.</summary>
     public TimeSpan SlaveResponseDelay { get; set; }
+    /// <summary>Escravo: fração (0–1) de pedidos ignorados, para simular timeout.</summary>
+    public double SlaveNoResponseRate { get; set; }
+    /// <summary>Escravo: fração (0–1) de respostas com CRC errado (RTU).</summary>
+    public double SlaveCorruptCrcRate { get; set; }
+    /// <summary>Escravo: responder sempre com esta exceção (nulo = normal).</summary>
+    public ExceptionCode? SlaveForcedException { get; set; }
+    /// <summary>Escravo: fora destas faixas responde exceção 02. Vazio = mapa inteiro válido.</summary>
+    public List<AddressRange> SlaveRanges { get; set; } = [];
+    /// <summary>Escravo: endereços que variam sozinhos.</summary>
+    public List<RegisterSimulation> Simulations { get; set; } = [];
+
+    /// <summary>Nomes, formatos e unidades dos endereços (tabela de dados, escravo e gráficos).</summary>
+    public List<RegisterTag> Tags { get; set; } = [];
+
+    public RegisterTag? FindTag(DataTable table, ushort address) =>
+        Tags.FirstOrDefault(t => t.Table == table && t.Address == address);
 
     [JsonIgnore]
     public SerialSettings Serial => SerialSettings.Parse(SerialFormat, PortName, BaudRate);
@@ -60,3 +82,9 @@ public sealed class DeviceConfig
 }
 
 public sealed record InitialValue(DataTable Table, ushort Address, ushort Value);
+
+/// <summary>Faixa de endereços de uma tabela (0-based, como no protocolo).</summary>
+public sealed record AddressRange(DataTable Table, ushort Start, int Count)
+{
+    public bool Contains(ushort address) => address >= Start && address < Start + Count;
+}

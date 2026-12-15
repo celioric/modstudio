@@ -1,4 +1,11 @@
+using System.Globalization;
+using System.IO;
 using System.Windows;
+using System.Windows.Markup;
+using System.Windows.Threading;
+using ModStudio.App.Services;
+using ModStudio.Presentation.Services;
+using ModStudio.Presentation.ViewModels;
 
 namespace ModStudio.App;
 
@@ -7,26 +14,85 @@ public partial class App : Application
     /// <summary>Tempo mínimo de splash, para não piscar em máquinas rápidas.</summary>
     private static readonly TimeSpan MinimumSplash = TimeSpan.FromMilliseconds(1800);
 
+    private Workspace? _workspace;
+    private MainViewModel? _main;
+
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        // Números e datas em pt-BR (vírgula decimal) em toda a interface.
+        var culture = CultureInfo.GetCultureInfo("pt-BR");
+        CultureInfo.DefaultThreadCurrentCulture = culture;
+        CultureInfo.DefaultThreadCurrentUICulture = culture;
+        Thread.CurrentThread.CurrentCulture = culture;
+        Thread.CurrentThread.CurrentUICulture = culture;
+        FrameworkElement.LanguageProperty.OverrideMetadata(typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(XmlLanguage.GetLanguage(culture.IetfLanguageTag)));
+
+        DispatcherUnhandledException += OnUnhandled;
 
         var splash = new SplashWindow();
         splash.Show();
         var started = DateTime.UtcNow;
 
-        // Inicialização real entra aqui nas próximas etapas (SQLite, configurações, portas COM, Npcap).
-        splash.SetStatus("Carregando núcleo de protocolo…");
-        await Task.Run(() => System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(Core.Rtu.Crc16).TypeHandle));
-        splash.SetStatus("Preparando a interface…");
+        try
+        {
+            splash.SetStatus("Lendo configurações…");
+            var settings = await Task.Run(() => AppSettings.Load());
+
+            splash.SetStatus("Preparando a base temporária…");
+            _workspace = await Task.Run(() => new Workspace(settings));
+
+            splash.SetStatus("Preparando a interface…");
+            var dialogs = new DialogService();
+            _main = new MainViewModel(_workspace, new WpfDispatcher(Dispatcher), dialogs);
+
+            var project = e.Args.FirstOrDefault(a => a.EndsWith(".modstudio", StringComparison.OrdinalIgnoreCase) && File.Exists(a));
+            if (project is not null)
+            {
+                splash.SetStatus($"Abrindo {Path.GetFileName(project)}…");
+                await _main.OpenPathAsync(project);
+            }
+        }
+        catch (Exception ex)
+        {
+            splash.Close();
+            MessageBox.Show($"O ModStudio não conseguiu iniciar:\n\n{ex.Message}", "Softenge ModStudio", MessageBoxButton.OK, MessageBoxImage.Error);
+            Shutdown(1);
+            return;
+        }
 
         var remaining = MinimumSplash - (DateTime.UtcNow - started);
         if (remaining > TimeSpan.Zero) await Task.Delay(remaining);
 
-        var main = new MainWindow();
+        var main = new MainWindow(_main);
         MainWindow = main;
         ShutdownMode = ShutdownMode.OnMainWindowClose;
         main.Show();
         splash.Close();
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        // Para devices, captura e timers e apaga a base temporária.
+        try
+        {
+            var cleanup = Task.Run(async () =>
+            {
+                if (_main is not null) await _main.DisposeAsync();
+                if (_workspace is not null) await _workspace.DisposeAsync();
+            });
+            cleanup.Wait(TimeSpan.FromSeconds(5));
+        }
+        catch (AggregateException) { /* saindo de qualquer jeito */ }
+        base.OnExit(e);
+    }
+
+    private void OnUnhandled(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        MessageBox.Show(MainWindow, $"Erro inesperado:\n\n{e.Exception.Message}\n\nO ModStudio vai continuar aberto; salve o projeto se possível.",
+            "Softenge ModStudio", MessageBoxButton.OK, MessageBoxImage.Error);
+        e.Handled = true;
     }
 }

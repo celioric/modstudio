@@ -1,0 +1,89 @@
+using System.Globalization;
+using ModStudio.Core.Analysis;
+
+namespace ModStudio.Core.Data;
+
+/// <summary>
+/// Nome e formato de um endereço, definidos pelo técnico: como o valor aparece na
+/// tabela de dados, no simulador de escravo e no gráfico. Fica salvo no projeto.
+/// </summary>
+public sealed class RegisterTag
+{
+    public DataTable        Table   { get; set; } = DataTable.HoldingRegister;
+    public ushort           Address { get; set; }
+    public string           Name    { get; set; } = "";
+    public RegisterDataType Type    { get; set; } = RegisterDataType.Int16;
+    public WordOrder        Order   { get; set; } = WordOrder.ABCD;
+    /// <summary>Valor exibido = bruto × Scale + Offset.</summary>
+    public double           Scale   { get; set; } = 1;
+    public double           Offset  { get; set; }
+    public string           Unit    { get; set; } = "";
+    /// <summary>Casas decimais; nulo = automático.</summary>
+    public int?             Decimals { get; set; }
+
+    public int RegisterCount => Table is DataTable.Coil or DataTable.DiscreteInput ? 1 : RegisterCodec.RegisterCount(Type);
+
+    /// <summary>Tipos que não fazem conta (hex e binário) ignoram escala e casas.</summary>
+    public bool IsNumeric => Type is not (RegisterDataType.Hex16 or RegisterDataType.Binary16);
+
+    public bool HasScaling => Scale != 1 || Offset != 0;
+}
+
+/// <summary>Formata valores segundo um <see cref="RegisterTag"/>, em pt-BR.</summary>
+public static class TagFormatter
+{
+    private static readonly CultureInfo PtBr = CultureInfo.GetCultureInfo("pt-BR");
+
+    /// <summary>Valor de engenharia (com escala) a partir dos registradores brutos.</summary>
+    public static double Value(RegisterTag tag, ReadOnlySpan<ushort> regs) =>
+        RegisterCodec.Decode(regs, tag.Type, tag.Order) * tag.Scale + tag.Offset;
+
+    public static string Format(RegisterTag tag, ReadOnlySpan<ushort> regs)
+    {
+        if (regs.Length < tag.RegisterCount) return "—";
+        if (!tag.IsNumeric || (!tag.HasScaling && tag.Decimals is null && tag.Type is not (RegisterDataType.Float32 or RegisterDataType.Float64)))
+        {
+            return tag.IsNumeric
+                ? RegisterCodec.Decode(regs, tag.Type, tag.Order).ToString("N0", PtBr)
+                : RegisterCodec.Format(regs, tag.Type, tag.Order);
+        }
+        double v = Value(tag, regs);
+        if (double.IsNaN(v) || double.IsInfinity(v)) return v.ToString(PtBr);
+        string fmt = tag.Decimals is int d ? "N" + Math.Clamp(d, 0, 9) : AutoFormat(v);
+        return v.ToString(fmt, PtBr);
+    }
+
+    /// <summary>Converte o texto digitado em registradores (desfaz a escala).</summary>
+    public static bool TryParse(RegisterTag tag, string text, out ushort[] regs)
+    {
+        regs = [];
+        text = text.Trim();
+        try
+        {
+            switch (tag.Type)
+            {
+                case RegisterDataType.Hex16:
+                    string h = text.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? text[2..] : text;
+                    if (!ushort.TryParse(h.Replace(" ", ""), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var hv)) return false;
+                    regs = [hv];
+                    return true;
+                case RegisterDataType.Binary16:
+                    regs = [Convert.ToUInt16(text.Replace(" ", "").Replace("_", ""), 2)];
+                    return true;
+            }
+            if (!double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, PtBr, out var eng)
+                && !double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out eng)) return false;
+            double raw = tag.Scale == 0 ? eng : (eng - tag.Offset) / tag.Scale;
+            if (tag.Type is not (RegisterDataType.Float32 or RegisterDataType.Float64)) raw = Math.Round(raw);
+            regs = RegisterCodec.Encode(raw, tag.Type, tag.Order);
+            return true;
+        }
+        catch (Exception e) when (e is FormatException or OverflowException or ArgumentException) { return false; }
+    }
+
+    private static string AutoFormat(double v)
+    {
+        // Sem zeros à direita: 68,4 e não 68,40. Valores pequenos ganham mais casas.
+        return Math.Abs(v) is > 0 and < 1 ? "#,##0.#####" : "#,##0.###";
+    }
+}

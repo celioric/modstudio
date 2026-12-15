@@ -1,0 +1,74 @@
+<UserControl x:Class="ModStudio.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Border Style="{StaticResource PageHeader}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="Salvar" Command="{Binding SaveCommand}" VerticalAlignment="Center" MinWidth="110" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Valem para todos os projetos" Style="{StaticResource PageSubtitle}" />
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24,16" MaxWidth="760" HorizontalAlignment="Left">
+                <TextBlock Text="{Binding Message}" Foreground="{StaticResource LaranjaEscuroBrush}" FontWeight="SemiBold" Margin="0,0,0,10"
+                           Visibility="{Binding Message, Converter={StaticResource NullToVis}}" />
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Endereços" Style="{StaticResource CardTitle}" />
+                        <Border BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1" CornerRadius="6" Width="520" HorizontalAlignment="Left">
+                            <UniformGrid Columns="2">
+                                <RadioButton Style="{StaticResource Segment}" GroupName="addr" Content="Modicon (40001, 30001…)" IsChecked="{Binding Modicon}" />
+                                <RadioButton Style="{StaticResource Segment}" GroupName="addr" Content="Protocolo (a partir de 0)" IsChecked="{Binding Protocol}" />
+                            </UniformGrid>
+                        </Border>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,8,0,0"
+                                   Text="Modicon é como o Modbus Poll e o Modscan mostram: o holding register 0 aparece como 40001. Protocolo é o número que vai no telegrama (o que o Wireshark mostra)." />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Análise" Style="{StaticResource CardTitle}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="140" /></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
+                            <TextBlock Text="Timeout: pedido sem resposta depois de (ms)" VerticalAlignment="Center" FontSize="13" />
+                            <TextBox Grid.Column="1" Style="{StaticResource MonoField}" Text="{Binding TimeoutMs, UpdateSourceTrigger=PropertyChanged}" Margin="0,4" />
+                            <TextBlock Grid.Row="1" Text="Marcar resposta lenta acima de (ms, 0 = desligado)" VerticalAlignment="Center" FontSize="13" />
+                            <TextBox Grid.Row="1" Grid.Column="1" Style="{StaticResource MonoField}" Text="{Binding SlowMs, UpdateSourceTrigger=PropertyChanged}" Margin="0,4" />
+                            <TextBlock Grid.Row="2" Text="Telegramas mantidos na lista" VerticalAlignment="Center" FontSize="13" />
+                            <TextBox Grid.Row="2" Grid.Column="1" Style="{StaticResource MonoField}" Text="{Binding MaxTelegrams, UpdateSourceTrigger=PropertyChanged}" Margin="0,4" />
+                            <TextBlock Grid.Row="3" Text="Portas Modbus TCP na captura de rede" VerticalAlignment="Center" FontSize="13" />
+                            <TextBox Grid.Row="3" Grid.Column="1" Style="{StaticResource MonoField}" Text="{Binding ServerPorts, UpdateSourceTrigger=PropertyChanged}" Margin="0,4" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Base temporária (gráficos)" Style="{StaticResource CardTitle}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="140" /></Grid.ColumnDefinitions>
+                            <TextBlock Text="Guardar os últimos (minutos, 0 = tudo)" VerticalAlignment="Center" FontSize="13" />
+                            <TextBox Grid.Column="1" Style="{StaticResource MonoField}" Text="{Binding RetentionMinutes, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,10,0,0">
+                            <Run Text="Arquivo desta sessão (apagado ao fechar): " /><Run Text="{Binding DatabasePath, Mode=OneWay}" FontFamily="{StaticResource MonoFont}" />
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0">
+                            <Run Text="Preferências: " /><Run Text="{Binding SettingsPath, Mode=OneWay}" FontFamily="{StaticResource MonoFont}" />
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

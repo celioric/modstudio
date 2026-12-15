@@ -11,9 +11,11 @@ modos mestre e escravo, em Modbus TCP e Modbus RTU. Substitui Modscan, Modsim e 
 | `src/ModStudio.Capture.Npcap` | Captura ao vivo de Modbus TCP pela placa de rede (precisa do Npcap). |
 | `src/ModStudio.Storage` | Banco SQLite da sessão: telegramas e séries de valores para os gráficos. |
 | `src/ModStudio.Generator` | Gerador de tráfego sintético para testes (não há capturas reais ainda). |
-| `src/ModStudio.App` | Aplicação WPF: por enquanto splash e janela vazia com a marca. |
+| `src/ModStudio.Presentation` | ViewModels e serviços das telas (net10.0, sem WPF, testados no Linux). |
+| `src/ModStudio.App` | Aplicação WPF: splash, janela principal, telas, diálogos e gráfico (ScottPlot). |
 | `tools/ModStudio.FrameGen` | Linha de comando do gerador, grava CSV de rastreio. |
-| `tests/ModStudio.Core.Tests` | Testes xUnit do núcleo, do gerador e dos mestres. |
+| `tests/ModStudio.Core.Tests` | Testes xUnit do núcleo, do gerador, de mestre/escravo e da lógica das telas. |
+| `installer/` | Instalador (Inno Setup 6) e `.zip` portátil. |
 
 ## Compilar e testar
 
@@ -89,8 +91,49 @@ Abre também no Visual Studio 2022 17.14+ / 2026 (`ModStudio.slnx`). Precisa do 
 O GRTD2000 usa o FluentModbus como mestre, que não expõe os frames crus nem o horário de cada
 telegrama, então o núcleo tem enquadramento próprio. Do simulador (`ModbusTcpSlave`) vieram o
 tratamento do PDU por função, os limites de quantidade e as exceções 01/02/03, que serão a base do
-modo escravo (etapa 3). Telas, mapa de registradores e gráfico de tendências (ScottPlot) entram na
-etapa 4.
+modo escravo (etapa 3). Da etapa 4 veio o gráfico de tendências com ScottPlot.WPF 5.1.58, na mesma
+versão do GRTD2000.
+
+## Interface (etapa 4)
+
+Layout aprovado: barra lateral grafite com a lista de devices (LED de estado, resumo e botão
+liga/desliga), as ferramentas e, no rodapé, Configurações e Sobre. Clique seleciona o device,
+duplo clique edita, botão direito duplica ou remove.
+
+- **Análise de telegramas** — lista ao vivo de todos os devices e da captura, com filtros rápidos
+  (erros, exceções, CRC, timeouts) e busca (`escravo=3 fc=16 end=40001 canal=… dir=req` ou texto/hex).
+  Detalhe do telegrama com os bytes coloridos por campo. Importa pcap, exporta CSV e pcap.
+- **Tabela de dados** (mestre) — uma aba por leitura cíclica, com tag por endereço (nome, tipo, ordem
+  dos bytes, escala, offset, unidade e casas). Duplo clique escreve (05/06/15/16). "Enviar ao gráfico".
+- **Gráficos** — séries gravadas na base SQLite da sessão, ao vivo ou por janela de tempo, um eixo por
+  unidade, cursor com valores, exporta CSV e PNG.
+- **Simulador de escravo** — mapa editável, faixas válidas (fora delas exceção 02), variação
+  automática (senoide, rampa, aleatório, onda quadrada, contador), atraso, sem resposta, CRC errado,
+  exceção forçada, conexões TCP ativas e importação/exportação do mapa em CSV.
+- **Captura (sniffer)** — porta COM em escuta passiva ou placa de rede pelo Npcap.
+- **Estatísticas** — por escravo, como no analisador.
+- **Projetos** — `.modstudio` guarda devices, leituras, tags, faixas, simulações e valores do escravo
+  (Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+Shift+S) e lista de recentes na faixa do projeto.
+
+Configurações do programa (notação de endereço Modicon 40001 ou protocolo 0-based, timeouts do
+analisador, portas TCP do sniffer, retenção) ficam em `%APPDATA%\Softenge\ModStudio\settings.json`.
+
+## Instalador
+
+```powershell
+winget install JRSoftware.InnoSetup
+powershell -ExecutionPolicy Bypass -File installer\build-setup.ps1
+```
+
+Saída em `installer\build\`: `setup\ModStudio-Setup-<versão>.exe` e o portátil
+`ModStudio-v<versão>-win-x64.zip`. Publicação self-contained em pasta (o PC de destino não precisa do
+.NET). A versão vem de `<Version>` em `Directory.Build.props`. Não troque o `AppId` em
+`installer/ModStudio.iss`: é por ele que uma versão nova encontra a instalada. O `.iss` precisa de
+UTF-8 com BOM, senão o Inno mostra os acentos trocados.
+
+O Npcap não vai junto (a licença gratuita não permite redistribuir). O instalador verifica se ele
+existe e, se não, oferece abrir https://npcap.com/#download. Sem Npcap só a captura de rede fica
+indisponível.
 
 ## Gerador de frames
 

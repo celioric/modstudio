@@ -1,0 +1,332 @@
+using System.Net;
+using System.Net.Sockets;
+using ModStudio.Core.Analysis;
+using ModStudio.Core.Capture;
+using ModStudio.Core.Data;
+using ModStudio.Core.Devices;
+using ModStudio.Core.Master;
+using ModStudio.Core.Protocol;
+using ModStudio.Core.Slave;
+using ModStudio.Presentation.Services;
+using ModStudio.Presentation.ViewModels;
+using ModStudio.Presentation.ViewModels.Dialogs;
+using ModStudio.Storage;
+
+namespace ModStudio.Core.Tests;
+
+/// <summary>Diálogos falsos: cada teste diz o que "o técnico" preenche.</summary>
+internal sealed class FakeDialogs : IDialogService
+{
+    public Func<DialogViewModel, bool>? OnShow;
+    public bool ConfirmAnswer = true;
+    public string? NextFile;
+    public List<string> Errors = [];
+    public List<string> Infos = [];
+
+    public string? OpenFile(string title, string filter) => NextFile;
+    public string? SaveFile(string title, string filter, string defaultName) => NextFile;
+    public bool Confirm(string title, string message) => ConfirmAnswer;
+    public void ShowError(string title, string message) => Errors.Add(message);
+    public void ShowInfo(string title, string message) => Infos.Add(message);
+    public bool Show(DialogViewModel dialog) => (OnShow?.Invoke(dialog) ?? false) && dialog.TryConfirm();
+    public void OpenUrl(string url) { }
+}
+
+public class AddressAndTagTests
+{
+    [Theory]
+    [InlineData(DataTable.HoldingRegister, 0, "40001")]
+    [InlineData(DataTable.HoldingRegister, 9998, "49999")]
+    [InlineData(DataTable.HoldingRegister, 9999, "410000")]
+    [InlineData(DataTable.InputRegister, 9, "30010")]
+    [InlineData(DataTable.Coil, 0, "00001")]
+    [InlineData(DataTable.DiscreteInput, 4, "10005")]
+    public void Modicon_format(DataTable t, int addr, string expected) =>
+        Assert.Equal(expected, AddressFormat.Format(t, addr, AddressNotation.Modicon));
+
+    [Theory]
+    [InlineData("40001", DataTable.HoldingRegister, 0)]
+    [InlineData("1", DataTable.HoldingRegister, 0)]
+    [InlineData("410000", DataTable.HoldingRegister, 9999)]
+    [InlineData("30010", DataTable.InputRegister, 9)]
+    [InlineData("00001", DataTable.Coil, 0)]
+    [InlineData("100", DataTable.HoldingRegister, 99)]
+    public void Modicon_parse(string text, DataTable t, int expected)
+    {
+        Assert.True(AddressFormat.TryParse(text, t, AddressNotation.Modicon, out var a));
+        Assert.Equal(expected, a);
+    }
+
+    [Fact]
+    public void Protocol_notation_is_zero_based()
+    {
+        Assert.Equal("0", AddressFormat.Format(DataTable.HoldingRegister, 0, AddressNotation.Protocol));
+        Assert.True(AddressFormat.TryParse("0", DataTable.HoldingRegister, AddressNotation.Protocol, out var a));
+        Assert.Equal(0, a);
+    }
+
+    [Fact]
+    public void Tag_formats_float_cdab_and_scaled_int()
+    {
+        var f = new RegisterTag { Type = RegisterDataType.Float32, Order = WordOrder.CDAB, Decimals = 1 };
+        var regs = RegisterCodec.Encode(13802.4, RegisterDataType.Float32, WordOrder.CDAB);
+        Assert.Equal("13.802,4", TagFormatter.Format(f, regs));
+
+        var t = new RegisterTag { Type = RegisterDataType.Int16, Scale = 0.1, Unit = "°C" };
+        Assert.Equal("68,4", TagFormatter.Format(t, [684]));
+        Assert.True(TagFormatter.TryParse(t, "68,4", out var raw));
+        Assert.Equal(new ushort[] { 684 }, raw);
+        Assert.True(TagFormatter.TryParse(t, "-0,3", out raw));
+        Assert.Equal(unchecked((ushort)-3), raw[0]);
+    }
+
+    [Fact]
+    public void Plain_int16_shows_signed_with_thousands()
+    {
+        var t = new RegisterTag { Type = RegisterDataType.Int16 };
+        Assert.Equal("-1", TagFormatter.Format(t, [0xFFFF]));
+        Assert.Equal("1.500", TagFormatter.Format(t, [1500]));
+        var h = new RegisterTag { Type = RegisterDataType.Hex16 };
+        Assert.True(TagFormatter.TryParse(h, "0x00FF", out var r));
+        Assert.Equal(255, r[0]);
+    }
+}
+
+public class SimulationTests
+{
+    [Fact]
+    public void Compute_shapes()
+    {
+        var sine = new RegisterSimulation { Kind = SimulationKind.Sine, Min = 0, Max = 100, PeriodSeconds = 4 };
+        Assert.Equal(50, RegisterSimulator.Compute(sine, 0, 0, () => 0), 6);
+        Assert.Equal(100, RegisterSimulator.Compute(sine, 1, 0, () => 0), 6);
+        var ramp = new RegisterSimulation { Kind = SimulationKind.Ramp, Min = 10, Max = 20, PeriodSeconds = 10 };
+        Assert.Equal(15, RegisterSimulator.Compute(ramp, 5, 0, () => 0), 6);
+        var counter = new RegisterSimulation { Kind = SimulationKind.Counter, Min = 0, Max = 2, PeriodSeconds = 1 };
+        Assert.Equal([0.0, 1, 2, 0], new[] { 0.5, 1.5, 2.5, 3.5 }.Select(t => RegisterSimulator.Compute(counter, t, 0, () => 0)));
+        var rnd = new RegisterSimulation { Kind = SimulationKind.Random, Min = 100, Max = 200 };
+        Assert.Equal(150, RegisterSimulator.Compute(rnd, 0, 0, () => 0.5), 6);
+    }
+
+    [Fact]
+    public void Step_writes_map_and_bits()
+    {
+        var map = new RegisterMap();
+        var sim = new RegisterSimulator(map);
+        sim.Step([
+            new RegisterSimulation { Table = DataTable.HoldingRegister, Address = 5, Kind = SimulationKind.Ramp, Min = 0, Max = 1000, PeriodSeconds = 10 },
+            new RegisterSimulation { Table = DataTable.Coil, Address = 1, Kind = SimulationKind.Square, Min = 0, Max = 1, PeriodSeconds = 2 },
+        ], 3.5);
+        Assert.Equal(350, map[DataTable.HoldingRegister, 5]);
+        Assert.Equal(0, map[DataTable.Coil, 1]);   // segunda metade do período: baixo
+    }
+}
+
+public class PresentationTests
+{
+    private static int FreePort()
+    {
+        var l = new TcpListener(IPAddress.Loopback, 0);
+        l.Start();
+        int p = ((IPEndPoint)l.LocalEndpoint).Port;
+        l.Stop();
+        return p;
+    }
+
+    private static async Task Until(Func<bool> cond, ImmediateDispatcher ui, int ms = 8000)
+    {
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        while (!cond())
+        {
+            if (sw.ElapsedMilliseconds > ms) throw new TimeoutException("Condição não atingida.");
+            ui.TickAll();
+            await Task.Delay(50);
+        }
+    }
+
+    private static (Workspace Ws, ImmediateDispatcher Ui, FakeDialogs Dialogs, MainViewModel Main) Create(string? settingsPath = null)
+    {
+        var settings = AppSettings.Load(settingsPath ?? Path.Combine(Path.GetTempPath(), $"ms-settings-{Guid.NewGuid():N}.json"));
+        var store = new CaptureStore(Path.Combine(Path.GetTempPath(), $"ms-test-{Guid.NewGuid():N}.db"), deleteOnDispose: true);
+        var ws = new Workspace(settings, store);
+        var ui = new ImmediateDispatcher();
+        var dialogs = new FakeDialogs();
+        return (ws, ui, dialogs, new MainViewModel(ws, ui, dialogs));
+    }
+
+    [Fact]
+    public async Task Master_and_slave_in_the_same_project_end_to_end()
+    {
+        var (ws, ui, dialogs, main) = Create();
+        await using var _ = ws;
+        await using var __ = main;
+        int port = FreePort();
+
+        // 1. Adiciona um escravo TCP pelo diálogo, como o técnico faria.
+        dialogs.OnShow = d =>
+        {
+            var e = (DeviceEditorViewModel)d;
+            e.Name = "Medidor simulado"; e.IsMaster = false; e.IsRtu = false; e.Host = "127.0.0.1"; e.Port = port.ToString(); e.UnitIds = "1";
+            return true;
+        };
+        await main.AddDeviceCommand.ExecuteAsync(null);
+        var slave = main.Devices.Single();
+        Assert.Same(main.Slave, main.CurrentPage);
+        await Until(() => slave.State == ConnectionState.Online, ui);
+
+        // Valor digitado no simulador, com tag de escala.
+        slave.Config.Tags.Add(new RegisterTag { Table = DataTable.HoldingRegister, Address = 2, Name = "Temperatura", Scale = 0.1, Unit = "°C" });
+        main.Slave.Rebuild();
+        var row = main.Slave.Rows.Single(r => r.Address == 2);
+        Assert.True(main.Slave.SetValue(row, "68,4"));
+        Assert.Equal(684, slave.Device.Map[DataTable.HoldingRegister, 2]);
+        Assert.True(ws.IsDirty);
+
+        // 2. Adiciona o mestre e uma leitura cíclica.
+        dialogs.OnShow = d =>
+        {
+            var e = (DeviceEditorViewModel)d;
+            e.Name = "CLP"; e.IsMaster = true; e.IsRtu = false; e.Host = "127.0.0.1"; e.Port = port.ToString(); e.UnitIds = "1";
+            return true;
+        };
+        await main.AddDeviceCommand.ExecuteAsync(null);
+        var master = main.Devices.Single(d => d.IsMaster);
+        Assert.Same(main.DataTable, main.CurrentPage);
+        master.Config.Tags.Add(new RegisterTag { Table = DataTable.HoldingRegister, Address = 2, Name = "Temperatura", Scale = 0.1, Unit = "°C" });
+
+        dialogs.OnShow = d =>
+        {
+            var p = (PollEditorViewModel)d;
+            p.Address = "40001"; p.Quantity = "10"; p.IntervalMs = "100";
+            return true;
+        };
+        main.DataTable.AddPollCommand.Execute(null);
+        Assert.Single(master.Config.Polls);
+        await Until(() => master.State == ConnectionState.Online, ui);
+        await Until(() => main.DataTable.SelectedTab!.Rows.Single(r => r.Address == 2).Value == "68,4", ui);
+        Assert.Equal("Temperatura", main.DataTable.SelectedTab!.Rows.Single(r => r.Address == 2).Name);
+
+        // 3. Escrita pelo mestre chega ao escravo.
+        dialogs.OnShow = d => { ((WriteValueViewModel)d).Value = "70,0"; return true; };
+        await main.DataTable.WriteCommand.ExecuteAsync(main.DataTable.SelectedTab!.Rows.Single(r => r.Address == 2));
+        Assert.False(main.DataTable.MessageIsError, main.DataTable.Message);
+        Assert.Equal(700, slave.Device.Map[DataTable.HoldingRegister, 2]);
+
+        // 4. Análise vê as transações dos dois lados, sem erros.
+        main.NavigateTo("analise");
+        await Until(() => main.Analysis.TotalCount >= 8, ui);
+        Assert.Equal(0, main.Analysis.ErrorCount);
+        Assert.Contains(main.Analysis.Rows, r => r.Channel == "CLP" && r.Status == "OK");
+        Assert.Contains(main.Analysis.Rows, r => r.Channel.StartsWith("Medidor simulado · ", StringComparison.Ordinal));
+        main.Analysis.SelectedQuickFilter = main.Analysis.QuickFilters[1];
+        Assert.Empty(main.Analysis.Rows);
+        main.Analysis.SelectedQuickFilter = main.Analysis.QuickFilters[0];
+        main.Analysis.FilterText = "canal=CLP fc=6";
+        Assert.All(main.Analysis.Rows, r => Assert.Equal("CLP", r.Channel));
+        Assert.Contains(main.Analysis.Rows, r => r.Function.StartsWith("06 ", StringComparison.Ordinal));
+        main.Analysis.FilterText = "";
+        main.Analysis.Selected = main.Analysis.Rows.First(r => r.IsRequest);
+        Assert.Contains(main.Analysis.Detail!.Bytes, b => b.Role == ByteRole.Function);
+
+        // 5. Gráfico: a série do mestre tem pontos com a escala da tag.
+        main.DataTable.SendToChartCommand.Execute(null);
+        Assert.Same(main.Charts, main.CurrentPage);
+        var serie = main.Charts.Series.Single(s => s.Key.Address == 2);
+        Assert.Equal("Temperatura", serie.Name);
+        await Until(() => main.Charts.Load(serie).Values.LastOrDefault() == 70.0, ui);
+
+        // 6. Escravo forçado a responder exceção: o mestre entra em "Online" (exceção é resposta) e a análise conta erro.
+        main.SelectedDevice = slave;
+        main.NavigateTo("escravo");
+        main.Slave.ForcedException = main.Slave.Exceptions.First(e => e.Code == ExceptionCode.ServerDeviceBusy);
+        await Until(() => main.Analysis.ErrorCount > 0, ui);
+        Assert.True(main.Tools[0].Badge is not null);
+        main.Slave.ForcedException = main.Slave.Exceptions[0];
+
+        // 7. Projeto salvo e reaberto.
+        string path = Path.Combine(Path.GetTempPath(), $"ms-{Guid.NewGuid():N}.modstudio");
+        try
+        {
+            dialogs.NextFile = path;
+            main.SaveProjectAsCommand.Execute(null);
+            Assert.False(ws.IsDirty);
+            await main.NewProjectCommand.ExecuteAsync(null);
+            Assert.Empty(main.Devices);
+            await main.OpenProjectCommand.ExecuteAsync(path);
+            Assert.Equal(2, main.Devices.Count);
+            var reopened = main.Devices.Single(d => d.IsMaster).Config;
+            Assert.Single(reopened.Polls);
+            Assert.Equal("Temperatura", reopened.FindTag(DataTable.HoldingRegister, 2)!.Name);
+            var slaveCfg = main.Devices.Single(d => d.IsSlave);
+            Assert.Equal(700, slaveCfg.Device.Map[DataTable.HoldingRegister, 2]);
+            Assert.All(main.Devices, d => Assert.Equal(ConnectionState.Offline, d.State));
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public async Task Slave_ranges_answer_exception_outside_and_simulation_runs()
+    {
+        var (ws, ui, dialogs, main) = Create();
+        await using var _ = ws;
+        await using var __ = main;
+        int port = FreePort();
+        var cfg = new DeviceConfig { Name = "Esc", Role = DeviceRole.Slave, Host = "127.0.0.1", Port = port, UnitIds = [1] };
+        cfg.SlaveRanges.Add(new AddressRange(DataTable.HoldingRegister, 0, 10));
+        cfg.Simulations.Add(new RegisterSimulation { Table = DataTable.HoldingRegister, Address = 0, Kind = SimulationKind.Counter, Min = 0, Max = 1000, PeriodSeconds = 0.1 });
+        var dev = ws.Devices.Add(cfg);
+        await dev.StartAsync();
+        main.SelectedDevice = main.Devices.Single();
+        main.NavigateTo("escravo");
+        Assert.Equal(10, main.Slave.Rows.Count);
+        await Until(() => dev.Map[DataTable.HoldingRegister, 0] > 2, ui);
+
+        await using var m = new Core.Transport.TcpMaster();
+        await m.ConnectAsync("127.0.0.1", port);
+        var ok = await m.ExecuteAsync(1, PduBuilder.ReadHoldingRegisters(0, 10));
+        Assert.Equal(Core.Transport.MasterStatus.Ok, ok.Status);
+        var bad = await m.ExecuteAsync(1, PduBuilder.ReadHoldingRegisters(5, 10));
+        Assert.Equal(Core.Transport.MasterStatus.Exception, bad.Status);
+
+        await Until(() => main.Slave.Log.Count >= 2, ui);
+        Assert.NotEmpty(main.Slave.Connections);
+        await Until(() => main.Slave.Rows[0].LastRead.Length > 0, ui);
+    }
+
+    [Fact]
+    public void Device_editor_validates()
+    {
+        var e = new DeviceEditorViewModel { Name = "X", IsMaster = true, IsRtu = false, Host = "10.0.0.1", Port = "70000" };
+        Assert.False(e.TryConfirm());
+        e.Port = "502";
+        e.UnitIds = "1, 2";
+        Assert.False(e.TryConfirm());   // mestre: um ID só
+        e.UnitIds = "3";
+        Assert.True(e.TryConfirm());
+        var c = e.ToConfig();
+        Assert.Equal([(byte)3], c.UnitIds);
+
+        var s = new DeviceEditorViewModel { Name = "S", IsMaster = false, IsRtu = false, Host = "0.0.0.0", Port = "1502", UnitIds = "1-3, 7" };
+        Assert.True(s.TryConfirm());
+        Assert.Equal([(byte)1, 2, 3, 7], s.ToConfig().UnitIds);
+    }
+
+    [Fact]
+    public void Write_dialog_builds_pdus()
+    {
+        var w = new WriteValueViewModel(AddressNotation.Modicon, 1, DataTable.HoldingRegister, 9,
+            new RegisterTag { Type = RegisterDataType.Float32, Order = WordOrder.CDAB }, null) { Value = "1,5" };
+        Assert.True(w.TryConfirm());
+        var pdu = w.BuildRequest();
+        Assert.Equal(FunctionCode.WriteMultipleRegisters, pdu.Function);
+        var info = PduDecoder.DecodeRequest(pdu);
+        Assert.Equal((ushort)9, info.Address!.Value);
+        Assert.Equal(RegisterCodec.Encode(1.5, RegisterDataType.Float32, WordOrder.CDAB), info.Registers);
+
+        var single = new WriteValueViewModel(AddressNotation.Modicon, 1, DataTable.HoldingRegister, 0, null, null) { Value = "1;2" };
+        Assert.False(single.TryConfirm());   // 06 só escreve um
+        var coil = new WriteValueViewModel(AddressNotation.Modicon, 1, DataTable.Coil, 3, null, null) { Value = "on" };
+        Assert.True(coil.TryConfirm());
+        Assert.Equal(FunctionCode.WriteSingleCoil, coil.BuildRequest().Function);
+    }
+}

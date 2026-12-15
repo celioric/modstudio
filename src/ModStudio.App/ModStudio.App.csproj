@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Aplicação WPF. Nesta etapa só tem a splash e a janela principal vazia;
-       o layout vem na etapa 4 (componentes do GRTD2000, WPF-UI, ScottPlot). -->
+  <!-- Aplicação WPF: só telas (XAML) e serviços do Windows.
+       A lógica das telas está em ModStudio.Presentation, que é testada fora do Windows. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
@@ -11,6 +11,9 @@
     <ApplicationIcon>Assets\modstudio.ico</ApplicationIcon>
     <!-- Permite compilar (não executar) fora do Windows, para CI. -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <!-- SkiaSharp.Views.WPF (dependência do ScottPlot) só declara .NET Framework, mas funciona no .NET 10, como no GRTD2000. -->
+    <NoWarn>$(NoWarn);NU1701</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -20,7 +23,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="ScottPlot.WPF" Version="5.1.58" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\ModStudio.Core\ModStudio.Core.csproj" />
+    <ProjectReference Include="..\ModStudio.Presentation\ModStudio.Presentation.csproj" />
   </ItemGroup>
 
 </Project>

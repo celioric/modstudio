@@ -1,18 +1,234 @@
 <Window x:Class="ModStudio.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Softenge ModStudio" Width="1200" Height="760" MinWidth="900" MinHeight="560"
+        xmlns:vm="clr-namespace:ModStudio.Presentation.ViewModels;assembly=ModStudio.Presentation"
+        xmlns:v="clr-namespace:ModStudio.App.Views"
+        Title="{Binding WindowTitle}" Width="1440" Height="900" MinWidth="1100" MinHeight="640"
         WindowStartupLocation="CenterScreen"
         Icon="pack://application:,,,/Assets/modstudio.ico"
-        Background="{StaticResource PapelBrush}" FontFamily="{StaticResource BrandFont}">
-    <!-- Provisória: o layout será planejado na etapa 4. -->
+        Background="{StaticResource PapelBrush}" FontFamily="{StaticResource UiFont}"
+        Foreground="{StaticResource TextBrush}">
+
+    <Window.InputBindings>
+        <KeyBinding Key="S" Modifiers="Control" Command="{Binding SaveProjectCommand}" />
+        <KeyBinding Key="S" Modifiers="Control+Shift" Command="{Binding SaveProjectAsCommand}" />
+        <KeyBinding Key="O" Modifiers="Control" Command="{Binding OpenProjectCommand}" />
+        <KeyBinding Key="N" Modifiers="Control" Command="{Binding NewProjectCommand}" />
+    </Window.InputBindings>
+
+    <Window.Resources>
+        <!-- Cada ViewModel de tela vira a sua View. -->
+        <DataTemplate DataType="{x:Type vm:AnalysisViewModel}"><v:AnalysisView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DataTableViewModel}"><v:DataTableView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ChartsViewModel}"><v:ChartsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SlaveViewModel}"><v:SlaveView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CaptureViewModel}"><v:CaptureView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:StatisticsViewModel}"><v:StatisticsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><v:SettingsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AboutViewModel}"><v:AboutView /></DataTemplate>
+
+        <!-- Ícone de traço 24×24 (o mesmo desenho do layout aprovado). -->
+        <DataTemplate x:Key="NavItemTemplate" DataType="{x:Type vm:NavItem}">
+            <Button Style="{StaticResource NavButton}"
+                    Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                    CommandParameter="{Binding}" ToolTip="{Binding Label}" Margin="0,1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Viewbox Width="18" Height="18" Margin="0,0,12,0">
+                        <Canvas Width="24" Height="24">
+                            <Path Data="{Binding Icon}" StrokeThickness="1.8" StrokeLineJoin="Round"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        </Canvas>
+                    </Viewbox>
+                    <TextBlock Grid.Column="1" Text="{Binding Label}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{Binding Badge}" Foreground="{StaticResource LaranjaBrush}"
+                               FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
+                </Grid>
+            </Button>
+        </DataTemplate>
+    </Window.Resources>
+
     <Grid>
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-            <Image Source="pack://application:,,,/Assets/simbolo.png" Width="96" Height="96" />
-            <TextBlock Text="ModStudio" FontSize="32" FontWeight="Bold" Foreground="{StaticResource GrafiteBrush}"
-                       HorizontalAlignment="Center" Margin="0,12,0,4" />
-            <TextBlock Text="Núcleo de protocolo pronto. A interface chega na etapa 4."
-                       Foreground="{StaticResource GrafiteBrush}" Opacity="0.7" HorizontalAlignment="Center" />
-        </StackPanel>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="290" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ═══ Barra lateral ═══ -->
+        <Border Background="{StaticResource GrafiteBrush}" Padding="14,16,14,12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />   <!-- marca -->
+                    <RowDefinition Height="Auto" />   <!-- cabeçalho devices -->
+                    <RowDefinition Height="*" MinHeight="90" />  <!-- lista de devices -->
+                    <RowDefinition Height="Auto" />   <!-- ferramentas -->
+                    <RowDefinition Height="Auto" />   <!-- rodapé -->
+                </Grid.RowDefinitions>
+
+                <!-- Marca: símbolo em negativo (barras papel, a última laranja e mais alta) -->
+                <StackPanel Orientation="Horizontal" Margin="6,0,0,16">
+                    <Viewbox Width="34" Height="34">
+                        <Canvas Width="64" Height="64">
+                            <Rectangle Canvas.Left="6" Canvas.Top="38" Width="13" Height="16" Fill="{StaticResource PapelBrush}" />
+                            <Rectangle Canvas.Left="25.5" Canvas.Top="24" Width="13" Height="30" Fill="{StaticResource PapelBrush}" />
+                            <Rectangle Canvas.Left="45" Canvas.Top="10" Width="13" Height="44" Fill="{StaticResource LaranjaBrush}" />
+                            <Rectangle Canvas.Left="6" Canvas.Top="56.5" Width="52" Height="3" Fill="{StaticResource PapelBrush}" />
+                        </Canvas>
+                    </Viewbox>
+                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="softenge" FontFamily="{StaticResource BrandFont}" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource SidebarMutedBrush}" />
+                        <TextBlock Text="ModStudio" FontFamily="{StaticResource BrandFont}" FontWeight="Bold" FontSize="22" Foreground="White" Margin="0,-3,0,0" />
+                    </StackPanel>
+                </StackPanel>
+
+                <DockPanel Grid.Row="1" Margin="6,0,0,8" LastChildFill="False">
+                    <TextBlock Text="DEVICES" Style="{StaticResource SectionLabel}" VerticalAlignment="Center" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Height="30" Padding="10,0"
+                            Command="{Binding AddDeviceCommand}" ToolTip="Adicionar device (mestre ou escravo, TCP ou RTU)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="+" FontWeight="Bold" Margin="0,0,6,0" />
+                            <TextBlock Text="Adicionar" />
+                        </StackPanel>
+                    </Button>
+                </DockPanel>
+
+                <!-- Devices -->
+                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="Nenhum device ainda. Use Adicionar para criar um mestre (que lê um equipamento) ou um escravo simulado."
+                                   Foreground="{StaticResource SidebarMutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="6,4,6,0"
+                                   Visibility="{Binding HasDevices, Converter={StaticResource BoolToVis}, ConverterParameter=inverso}" />
+                        <ItemsControl ItemsSource="{Binding Devices}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:DeviceItemViewModel}">
+                                    <Border x:Name="Item" CornerRadius="6" Padding="8,7,6,7" Margin="0,1" Background="Transparent" Cursor="Hand"
+                                            Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            ToolTip="{Binding ErrorText}">
+                                        <Border.InputBindings>
+                                            <MouseBinding MouseAction="LeftClick"
+                                                          Command="{Binding DataContext.SelectDeviceCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                          CommandParameter="{Binding}" />
+                                            <MouseBinding MouseAction="LeftDoubleClick"
+                                                          Command="{Binding DataContext.EditDeviceCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                          CommandParameter="{Binding}" />
+                                        </Border.InputBindings>
+                                        <Border.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="Editar…" Command="{Binding PlacementTarget.Tag.EditDeviceCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}" />
+                                                <MenuItem Header="Duplicar" Command="{Binding PlacementTarget.Tag.DuplicateDeviceCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}" />
+                                                <Separator />
+                                                <MenuItem Header="Remover" Command="{Binding PlacementTarget.Tag.RemoveDeviceCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}" />
+                                            </ContextMenu>
+                                        </Border.ContextMenu>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <!-- LED com halo -->
+                                            <Grid Width="16" Height="16" VerticalAlignment="Top" Margin="0,3,10,0">
+                                                <Ellipse Fill="{Binding State, Converter={StaticResource StateToLed}}" Opacity="0.25" />
+                                                <Ellipse Width="10" Height="10" Fill="{Binding State, Converter={StaticResource StateToLed}}" />
+                                            </Grid>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Name}" Foreground="White" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Summary}" Foreground="{StaticResource SidebarMutedBrush}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding StateText}" Foreground="{Binding State, Converter={StaticResource StateToText}}" FontSize="12" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <Button Grid.Column="2" Style="{StaticResource SidebarSmallButton}" VerticalAlignment="Center" Margin="6,0,0,0"
+                                                    Command="{Binding ToggleCommand}" ToolTip="{Binding ToggleTip}">
+                                                <Button.Background>
+                                                    <SolidColorBrush Color="Transparent" />
+                                                </Button.Background>
+                                                <Viewbox Width="16" Height="16">
+                                                    <Canvas Width="24" Height="24">
+                                                        <Path Data="M12 3v9M6.3 7.5a8 8 0 1 0 11.4 0" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                                    </Canvas>
+                                                </Viewbox>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                            <Setter TargetName="Item" Property="Background" Value="{StaticResource SidebarActiveBrush}" />
+                                        </DataTrigger>
+                                        <Trigger SourceName="Item" Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Item" Property="Background" Value="{StaticResource SidebarHoverBrush}" />
+                                        </Trigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Ferramentas -->
+                <StackPanel Grid.Row="3">
+                    <Rectangle Height="1" Fill="{StaticResource SidebarLineBrush}" Margin="6,12" />
+                    <TextBlock Text="FERRAMENTAS" Style="{StaticResource SectionLabel}" Margin="6,0,0,6" />
+                    <ItemsControl ItemsSource="{Binding Tools}" ItemTemplate="{StaticResource NavItemTemplate}" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="4" Margin="0,12,0,0">
+                    <ItemsControl ItemsSource="{Binding Footer}" ItemTemplate="{StaticResource NavItemTemplate}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ═══ Área de trabalho ═══ -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Faixa do projeto -->
+            <Border Background="{StaticResource SurfaceAltBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="24,6">
+                <DockPanel LastChildFill="True">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Style="{StaticResource ToolButton}" Height="28" Margin="6,0,0,0" Content="Novo" Command="{Binding NewProjectCommand}" ToolTip="Novo projeto (Ctrl+N)" />
+                        <Button Style="{StaticResource ToolButton}" Height="28" Margin="6,0,0,0" Content="Abrir…" Command="{Binding OpenProjectCommand}" ToolTip="Abrir projeto .modstudio (Ctrl+O)" />
+                        <Button Style="{StaticResource ToolButton}" Height="28" Margin="6,0,0,0" Content="Recentes ▾" Click="OnRecentClick"
+                                ToolTip="Projetos abertos recentemente">
+                            <Button.ContextMenu>
+                                <ContextMenu ItemsSource="{Binding RecentProjects}">
+                                    <ContextMenu.ItemContainerStyle>
+                                        <Style TargetType="MenuItem">
+                                            <Setter Property="Header" Value="{Binding Converter={StaticResource FileName}}" />
+                                            <Setter Property="ToolTip" Value="{Binding}" />
+                                            <Setter Property="Command" Value="{Binding DataContext.OpenProjectCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                            <Setter Property="CommandParameter" Value="{Binding}" />
+                                        </Style>
+                                    </ContextMenu.ItemContainerStyle>
+                                </ContextMenu>
+                            </Button.ContextMenu>
+                        </Button>
+                        <Button Style="{StaticResource ToolButton}" Height="28" Margin="6,0,0,0" Content="Salvar" Command="{Binding SaveProjectCommand}" ToolTip="Salvar projeto (Ctrl+S)" />
+                        <Button Style="{StaticResource ToolButton}" Height="28" Margin="6,0,0,0" Content="Salvar como…" Command="{Binding SaveProjectAsCommand}" ToolTip="Salvar com outro nome (Ctrl+Shift+S)" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Projeto" Style="{StaticResource PageSubtitle}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding ProjectName}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
+                        <TextBlock Text=" · alterações não salvas" Foreground="{StaticResource LaranjaEscuroBrush}" FontSize="12" VerticalAlignment="Center"
+                                   Visibility="{Binding IsDirty, Converter={StaticResource BoolToVis}}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Row="1" Style="{StaticResource ErrorBox}" Margin="24,8,24,0" CornerRadius="0"
+                    Visibility="{Binding StorageWarning, Converter={StaticResource NullToVis}}">
+                <TextBlock Text="{Binding StorageWarning}" TextWrapping="Wrap" />
+            </Border>
+
+            <ContentControl Grid.Row="2" Content="{Binding CurrentPage}" Focusable="False" />
+        </Grid>
     </Grid>
 </Window>

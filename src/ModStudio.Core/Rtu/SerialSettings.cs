@@ -48,5 +48,20 @@ public sealed record SerialSettings
         return new SerialSettings { PortName = portName, BaudRate = baudRate, DataBits = dataBits, Parity = parity, StopBits = stop };
     }
 
+    /// <summary>Porta do System.IO.Ports com estes parâmetros (ainda fechada).</summary>
+    public System.IO.Ports.SerialPort CreatePort() => new(PortName, BaudRate,
+        Parity switch
+        {
+            SerialParity.Odd => System.IO.Ports.Parity.Odd, SerialParity.Even => System.IO.Ports.Parity.Even,
+            SerialParity.Mark => System.IO.Ports.Parity.Mark, SerialParity.Space => System.IO.Ports.Parity.Space,
+            _ => System.IO.Ports.Parity.None,
+        },
+        DataBits,
+        StopBits switch
+        {
+            SerialStopBits.OnePointFive => System.IO.Ports.StopBits.OnePointFive, SerialStopBits.Two => System.IO.Ports.StopBits.Two,
+            _ => System.IO.Ports.StopBits.One,
+        });
+
     public override string ToString() => $"{PortName} {BaudRate.ToString(CultureInfo.InvariantCulture)} {Format}";
 }

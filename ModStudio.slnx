@@ -5,6 +5,7 @@
     <Project Path="src/ModStudio.Core/ModStudio.Core.csproj" />
     <Project Path="src/ModStudio.Generator/ModStudio.Generator.csproj" />
     <Project Path="src/ModStudio.Storage/ModStudio.Storage.csproj" />
+    <Project Path="src/ModStudio.Presentation/ModStudio.Presentation.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ModStudio.Core.Tests/ModStudio.Core.Tests.csproj" />

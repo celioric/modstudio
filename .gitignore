@@ -5,3 +5,8 @@ obj/
 TestResults/
 *.csv
 !tests/**/*.csv
+
+# Fora do git: instalador do Npcap (licença não permite redistribuir) e arquivos-fonte da marca
+npcap/
+Marca/
+installer/build/
