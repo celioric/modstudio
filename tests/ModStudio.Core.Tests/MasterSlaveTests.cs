@@ -199,6 +199,37 @@ public class MasterSlaveTcpTests
         var r = await m2.ExecuteAsync(5, PduBuilder.ReadCoils(0, 1));
         Assert.NotEqual(MasterStatus.Ok, r.Status);
     }
+
+    [Fact]
+    public async Task Connection_reset_by_slave_is_a_result_not_an_exception()
+    {
+        // Escravo que derruba com RST (como no Windows quando recusa a conexão): a leitura lança
+        // IOException, e o mestre precisa devolver resultado e marcar desconectado.
+        var listener = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        var accept = Task.Run(async () =>
+        {
+            using var s = await listener.AcceptSocketAsync();
+            var buf = new byte[256];
+            await s.ReceiveAsync(buf);                    // espera o pedido e responde com RST
+            s.LingerState = new System.Net.Sockets.LingerOption(true, 0);
+            s.Close();
+        });
+
+        await using var m = new TcpMaster { ResponseTimeout = TimeSpan.FromSeconds(2) };
+        await m.ConnectAsync("127.0.0.1", port);
+        var r = await m.ExecuteAsync(1, PduBuilder.ReadHoldingRegisters(0, 10));
+        await accept;
+        listener.Stop();
+
+        Assert.Equal(MasterStatus.InvalidResponse, r.Status);
+        Assert.Contains(r.Errors, e => e.Contains("Conexão fechada", StringComparison.Ordinal));
+        Assert.False(m.IsConnected);
+
+        // Depois disso o mestre está desconectado: novo pedido sem reconectar é erro de uso.
+        await Assert.ThrowsAsync<InvalidOperationException>(() => m.ExecuteAsync(1, PduBuilder.ReadHoldingRegisters(0, 1)));
+    }
 }
 
 public class MasterSlaveRtuTests

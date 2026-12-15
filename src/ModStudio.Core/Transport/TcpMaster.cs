@@ -65,7 +65,17 @@ public sealed class TcpMaster : IModbusMaster
             byte[] frame = TcpFrame.Encode(tid, unitId, request);
 
             DateTime sentAt = _clock.UtcNow;
-            await stream.WriteAsync(frame, ct).ConfigureAwait(false);
+            try
+            {
+                await stream.WriteAsync(frame, ct).ConfigureAwait(false);
+            }
+            catch (Exception e) when (e is IOException or ObjectDisposedException)
+            {
+                // A conexão já tinha caído: o pedido nem saiu. Não é exceção para quem chama,
+                // é um resultado (o device passa a "falha" ao ver IsConnected = false).
+                var lost = Telegram.FromTcpBytes(frame, sentAt, TelegramSource.MasterTx, PduDirection.Request, _endpoint, ++_seq);
+                return await ConnectionLostAsync(lost, e).ConfigureAwait(false);
+            }
             sentAt = _clock.UtcNow;
             var reqTg = Telegram.FromTcpBytes(frame, sentAt, TelegramSource.MasterTx, PduDirection.Request, _endpoint, ++_seq);
             TelegramObserved?.Invoke(reqTg);
@@ -100,11 +110,24 @@ public sealed class TcpMaster : IModbusMaster
             {
                 return new MasterResult { Status = MasterStatus.Timeout, Request = reqTg, Errors = [$"Sem resposta em {ResponseTimeout.TotalMilliseconds:0} ms."] };
             }
+            catch (Exception e) when (e is IOException or ObjectDisposedException)
+            {
+                // RST do escravo (ex.: limite de conexões, Unit ID recusado): no Windows a leitura
+                // lança "conexão forçadamente cancelada" em vez de devolver 0 bytes.
+                return await ConnectionLostAsync(reqTg, e).ConfigureAwait(false);
+            }
         }
         finally
         {
             _lock.Release();
         }
+    }
+
+    private async Task<MasterResult> ConnectionLostAsync(Telegram request, Exception e)
+    {
+        await DisconnectAsync().ConfigureAwait(false);
+        string why = e is IOException { InnerException: SocketException se } ? $"{se.SocketErrorCode}" : e.Message;
+        return new MasterResult { Status = MasterStatus.InvalidResponse, Request = request, Errors = [$"Conexão fechada pelo escravo ({why})."] };
     }
 
     private async Task<TcpStreamItem?> NextItemAsync(NetworkStream stream, CancellationToken ct)
