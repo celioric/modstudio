@@ -3,33 +3,46 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:sp="clr-namespace:ScottPlot.WPF;assembly=ScottPlot.WPF"
              xmlns:vm="clr-namespace:ModStudio.Presentation.ViewModels;assembly=ModStudio.Presentation">
+    <UserControl.Resources>
+        <!-- Colunas da tabela de penas: cabeçalho e linhas alinhados pelo SharedSizeGroup. -->
+        <Style x:Key="ColHead" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="ColVal" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="Margin" Value="0,0,10,0" />
+        </Style>
+        <Style x:Key="Sep" TargetType="Border">
+            <Setter Property="Width" Value="1" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Margin" Value="6,0,10,0" />
+            <Setter Property="Background" Value="{StaticResource BorderBrush}" />
+        </Style>
+    </UserControl.Resources>
+
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
+        <!-- ═══ Cabeçalho ═══ -->
         <Border Style="{StaticResource PageHeader}">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1" CornerRadius="6" Margin="0,0,8,0">
-                        <ItemsControl ItemsSource="{Binding Ranges}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="{x:Type vm:TimeRangeOption}">
-                                    <Button Style="{StaticResource Chip}" Content="{Binding Label}" Height="30" BorderThickness="0"
-                                            Tag="{Binding DataContext.SelectedRange, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            Command="{Binding DataContext.SetRangeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            CommandParameter="{Binding}" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </Border>
-                    <Button Style="{StaticResource ToolButton}" Margin="0,0,8,0" Content="{Binding LiveLabel}" Command="{Binding ToggleLiveCommand}" />
-                    <Button Style="{StaticResource ToolButton}" Margin="0,0,8,0" Content="Exportar CSV" Command="{Binding ExportCsvCommand}" />
-                    <Button Style="{StaticResource ToolButton}" Content="Imagem PNG" Command="{Binding SaveImageCommand}" />
+                    <Button Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Content="+ Adicionar série" Command="{Binding PickSeriesCommand}" />
+                    <Button Style="{StaticResource ToolButton}" Margin="0,0,8,0" Content="Exportar CSV" Command="{Binding ExportCsvCommand}"
+                            ToolTip="Exporta o trecho visível, com todas as amostras" />
+                    <Button Style="{StaticResource ToolButton}" Content="Imagem PNG" Command="{Binding SaveImageCommand}"
+                            ToolTip="Salva o gráfico com a tabela de leituras embaixo" />
                 </StackPanel>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="{Binding Subtitle}" Style="{StaticResource PageSubtitle}" />
@@ -38,85 +51,214 @@
             </DockPanel>
         </Border>
 
-        <Grid Grid.Row="1" Margin="24,16">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="16" />
-                <ColumnDefinition Width="330" />
-            </Grid.ColumnDefinitions>
-
-            <Border Style="{StaticResource Card}" Padding="8">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <sp:WpfPlot x:Name="Plot" />
-                    <Border Style="{StaticResource InfoBox}" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="460"
-                            Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
-                        <TextBlock TextWrapping="Wrap" Text="Nenhuma série no gráfico. Use &quot;+ Adicionar série&quot; ao lado, ou &quot;Enviar ao gráfico&quot; na Tabela de dados. Todo endereço lido por um device ou visto na captura vira série." />
-                    </Border>
-                    <TextBlock Grid.Row="1" x:Name="CursorText" Style="{StaticResource Muted}" Margin="8,6,8,2" FontFamily="{StaticResource MonoFont}" TextTrimming="CharacterEllipsis"
-                               Text="Roda do mouse: zoom · arrastar: desloca (pausa o ao vivo) · duplo clique: enquadra tudo" />
-                </Grid>
-            </Border>
-
-            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
-                <StackPanel>
-                    <Border Style="{StaticResource Card}">
-                        <StackPanel>
-                            <TextBlock Text="Séries" Style="{StaticResource CardTitle}" />
-                            <ItemsControl ItemsSource="{Binding Series}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate DataType="{x:Type vm:ChartSeriesViewModel}">
-                                        <Border x:Name="Row" Padding="6,6" CornerRadius="6" Background="Transparent" Cursor="Hand"
-                                                MouseLeftButtonUp="OnSeriesClick">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-                                                <CheckBox IsChecked="{Binding IsVisible}" VerticalAlignment="Center" Click="OnVisibilityClick" ToolTip="Mostrar ou esconder" />
-                                                <Border Grid.Column="1" Width="12" Height="12" CornerRadius="2" Margin="6,0,8,0" VerticalAlignment="Center"
-                                                        Background="{Binding Color, Converter={StaticResource HexToBrush}}" />
-                                                <StackPanel Grid.Column="2">
-                                                    <TextBlock Text="{Binding Name}" FontWeight="Medium" FontSize="13" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Text="{Binding Source}" Style="{StaticResource Muted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Source}" />
-                                                </StackPanel>
-                                                <TextBlock Grid.Column="3" Text="{Binding LastValue}" FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" Margin="8,0" />
-                                                <Button Grid.Column="4" Content="×" Style="{StaticResource LinkButton}" FontSize="16" VerticalAlignment="Center" ToolTip="Tirar do gráfico"
-                                                        Command="{Binding DataContext.RemoveSeriesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                            </Grid>
-                                        </Border>
-                                        <DataTemplate.Triggers>
-                                            <DataTrigger Value="True">
-                                                <DataTrigger.Binding>
-                                                    <MultiBinding Converter="{StaticResource EqualsConv}">
-                                                        <Binding />
-                                                        <Binding Path="DataContext.SelectedSeries" RelativeSource="{RelativeSource AncestorType=UserControl}" />
-                                                    </MultiBinding>
-                                                </DataTrigger.Binding>
-                                                <Setter TargetName="Row" Property="Background" Value="{StaticResource HighlightBrush}" />
-                                            </DataTrigger>
-                                        </DataTemplate.Triggers>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                            <Button Style="{StaticResource ToolButton}" Margin="0,12,0,0" HorizontalAlignment="Stretch" Content="+ Adicionar série" Command="{Binding PickSeriesCommand}" />
-                            <Button Style="{StaticResource LinkButton}" Margin="0,10,0,0" HorizontalAlignment="Left" Content="Tirar todas" Command="{Binding ClearSeriesCommand}" />
-                        </StackPanel>
-                    </Border>
-                    <Border Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="{Binding SelectedSeries, Converter={StaticResource NullToVis}}">
-                        <StackPanel>
-                            <TextBlock Text="{Binding SelectedSeries.Name}" Style="{StaticResource CardTitle}" />
-                            <TextBlock Text="{Binding WindowStats}" TextWrapping="Wrap" FontSize="13" />
-                        </StackPanel>
-                    </Border>
+        <!-- ═══ Barra de ferramentas (como no GRTD-2000) ═══ -->
+        <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="24,8">
+            <DockPanel>
+                <!-- Navegação no tempo -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource ToolButton}" Width="40" Padding="0" Margin="0,0,4,0" Content="◄"
+                            ToolTip="Recuar uma janela de tempo" Command="{Binding StepBackCommand}" />
+                    <Button Style="{StaticResource ToolButton}" MinWidth="86" Margin="0,0,4,0" Content="{Binding LiveLabel}"
+                            ToolTip="Pausar ou retomar a rolagem ao vivo (a gravação continua)" Command="{Binding ToggleLiveCommand}" />
+                    <Button Style="{StaticResource ToolButton}" Width="40" Padding="0" Content="►"
+                            ToolTip="Avançar uma janela de tempo (ao chegar no presente, volta ao vivo)" Command="{Binding StepForwardCommand}" />
                 </StackPanel>
-            </ScrollViewer>
-        </Grid>
+
+                <WrapPanel VerticalAlignment="Center">
+                    <!-- Selo AO VIVO / PAUSADO -->
+                    <Border x:Name="StatusBadge" Padding="10,3" CornerRadius="10" VerticalAlignment="Center" Margin="0,0,14,0">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="{StaticResource OkBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsLive}" Value="False">
+                                        <Setter Property="Background" Value="{StaticResource NeutralBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="{Binding StatusText}" FontSize="11" FontWeight="Bold" Foreground="White" />
+                    </Border>
+
+                    <!-- Base de tempo -->
+                    <TextBlock Text="Tempo" VerticalAlignment="Center" FontSize="13" Margin="0,0,6,0" Foreground="{StaticResource MutedTextBrush}" />
+                    <TextBox x:Name="WindowBox" Style="{StaticResource MonoField}" Width="64" Height="32" VerticalContentAlignment="Center"
+                             Text="{Binding WindowValue, UpdateSourceTrigger=LostFocus}" KeyDown="OnWindowBoxKeyDown"
+                             ToolTip="Largura da janela de tempo (Enter aplica). Não muda a taxa de leitura." />
+                    <ComboBox Style="{StaticResource Combo}" Width="70" Height="32" Margin="4,0,0,0" ItemsSource="{Binding WindowUnits}" SelectedItem="{Binding WindowUnit}" />
+                    <ItemsControl ItemsSource="{Binding Presets}" Margin="6,0,0,0" VerticalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource ToolButton}" Padding="8,0" Margin="0,0,4,0" Content="{Binding}"
+                                        Command="{Binding DataContext.SetPresetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Style="{StaticResource ToolButton}" Margin="0,0,4,0" Content="Período…" Command="{Binding PickPeriodCommand}"
+                            ToolTip="Escolher início e fim (data e hora) do trecho mostrado" />
+                    <Button Style="{StaticResource ToolButton}" Content="Tudo" Command="{Binding ShowAllCommand}"
+                            ToolTip="Mostra todo o período gravado das séries do gráfico (pausa o ao vivo)" />
+
+                    <Border Style="{StaticResource Sep}" />
+
+                    <!-- Zoom -->
+                    <Button Style="{StaticResource ToolButton}" Margin="0,0,4,0" Content="Zoom −" Click="OnZoomOut" ToolTip="Afastar (também: roda do mouse)" />
+                    <Button Style="{StaticResource ToolButton}" Margin="0,0,4,0" Content="Zoom +" Click="OnZoomIn" ToolTip="Aproximar (também: roda do mouse)" />
+                    <ToggleButton x:Name="AreaZoomToggle" Style="{StaticResource ToolToggle}" Margin="0,0,4,0" Content="Zoom por área"
+                                  Checked="OnAreaZoomChanged" Unchecked="OnAreaZoomChanged"
+                                  ToolTip="Arraste um retângulo com o botão esquerdo para ampliar aquele trecho (pausa o ao vivo)" />
+                    <Button Style="{StaticResource ToolButton}" Margin="0,0,4,0" Content="Encaixar" Command="{Binding FitCommand}"
+                            ToolTip="Volta ao vivo, na largura do campo Tempo, e reajusta os eixos" />
+
+                    <Border Style="{StaticResource Sep}" />
+
+                    <Button Margin="0,0,4,0" Content="Cursores" Click="OnCursorsClick"
+                            ToolTip="Mostra ou esconde os dois cursores de leitura. Arraste as linhas 1 e 2 para medir; as leituras aparecem na tabela.">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource ToolButton}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CursorsVisible}" Value="True">
+                                        <Setter Property="Background" Value="{StaticResource HighlightBrush}" />
+                                        <Setter Property="BorderBrush" Value="{StaticResource LaranjaBrush}" />
+                                        <Setter Property="Foreground" Value="{StaticResource LaranjaEscuroBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <ToggleButton Style="{StaticResource ToolToggle}" Content="Grade" IsChecked="{Binding GridVisible}"
+                                  Checked="OnGridChanged" Unchecked="OnGridChanged" ToolTip="Mostrar ou ocultar a grade" />
+                </WrapPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ═══ Gráfico ═══ -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" Margin="24,12,24,8" Padding="8">
+            <Grid>
+                <sp:WpfPlot x:Name="Plot" />
+                <Border Style="{StaticResource InfoBox}" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="460"
+                        Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
+                    <TextBlock TextWrapping="Wrap" Text="Nenhuma série no gráfico. Use &quot;+ Adicionar série&quot;, ou &quot;Enviar ao gráfico&quot; na Tabela de dados. Todo endereço lido por um device ou visto na captura vira série." />
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- ═══ Penas: leituras dos cursores e do trecho visível ═══ -->
+        <Border Grid.Row="3" Style="{StaticResource Card}" Margin="24,0,24,16" Padding="12,8" Grid.IsSharedSizeScope="True">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,6">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding CursorTimeText}" FontFamily="{StaticResource MonoFont}" FontSize="12" VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Séries" Style="{StaticResource CardTitle}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding InfoText}" Style="{StaticResource Muted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        <Button Style="{StaticResource LinkButton}" Margin="12,0,0,0" Content="Tirar todas" Command="{Binding ClearSeriesCommand}" VerticalAlignment="Center"
+                                Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}, ConverterParameter=inverso}" />
+                    </StackPanel>
+                </DockPanel>
+
+                <Grid Margin="0,0,0,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="52" />
+                        <ColumnDefinition Width="*" MinWidth="160" />
+                        <ColumnDefinition SharedSizeGroup="C1" Width="Auto" MinWidth="96" />
+                        <ColumnDefinition SharedSizeGroup="C2" Width="Auto" MinWidth="96" />
+                        <ColumnDefinition SharedSizeGroup="CD" Width="Auto" MinWidth="96" />
+                        <ColumnDefinition SharedSizeGroup="CA" Width="Auto" MinWidth="96" />
+                        <ColumnDefinition SharedSizeGroup="CMin" Width="Auto" MinWidth="90" />
+                        <ColumnDefinition SharedSizeGroup="CMax" Width="Auto" MinWidth="90" />
+                        <ColumnDefinition SharedSizeGroup="CMed" Width="Auto" MinWidth="90" />
+                        <ColumnDefinition Width="50" />
+                        <ColumnDefinition Width="28" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="1" Text="Série" Style="{StaticResource ColHead}" />
+                    <TextBlock Grid.Column="2" Text="Cursor 1" Style="{StaticResource ColHead}" Foreground="{StaticResource Cursor1Brush}" />
+                    <TextBlock Grid.Column="3" Text="Cursor 2" Style="{StaticResource ColHead}" Foreground="{StaticResource Cursor2Brush}" />
+                    <TextBlock Grid.Column="4" Text="Δ (C2 − C1)" Style="{StaticResource ColHead}" />
+                    <TextBlock Grid.Column="5" Text="Atual" Style="{StaticResource ColHead}" />
+                    <TextBlock Grid.Column="6" Text="Mín" Style="{StaticResource ColHead}" Foreground="{StaticResource StatMinBrush}" ToolTip="Do trecho visível" />
+                    <TextBlock Grid.Column="7" Text="Máx" Style="{StaticResource ColHead}" Foreground="{StaticResource StatMaxBrush}" ToolTip="Do trecho visível" />
+                    <TextBlock Grid.Column="8" Text="Média" Style="{StaticResource ColHead}" Foreground="{StaticResource StatMeanBrush}" ToolTip="Do trecho visível" />
+                    <TextBlock Grid.Column="9" Text="×(−1)" Style="{StaticResource ColHead}" ToolTip="Inverte o sinal da série" />
+                </Grid>
+
+                <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding Series}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:ChartSeriesViewModel}">
+                                <Border BorderBrush="{StaticResource RowLineBrush}" BorderThickness="0,1,0,0" Padding="0,4">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="52" />
+                                            <ColumnDefinition Width="*" MinWidth="160" />
+                                            <ColumnDefinition SharedSizeGroup="C1" Width="Auto" MinWidth="96" />
+                                            <ColumnDefinition SharedSizeGroup="C2" Width="Auto" MinWidth="96" />
+                                            <ColumnDefinition SharedSizeGroup="CD" Width="Auto" MinWidth="96" />
+                                            <ColumnDefinition SharedSizeGroup="CA" Width="Auto" MinWidth="96" />
+                                            <ColumnDefinition SharedSizeGroup="CMin" Width="Auto" MinWidth="90" />
+                                            <ColumnDefinition SharedSizeGroup="CMax" Width="Auto" MinWidth="90" />
+                                            <ColumnDefinition SharedSizeGroup="CMed" Width="Auto" MinWidth="90" />
+                                            <ColumnDefinition Width="50" />
+                                            <ColumnDefinition Width="28" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <CheckBox IsChecked="{Binding IsVisible}" VerticalAlignment="Center" ToolTip="Mostrar ou esconder a série" />
+                                            <Button Click="OnColorClick" Width="18" Height="18" Margin="6,0,0,0" Padding="0" BorderThickness="0" Background="Transparent"
+                                                    Cursor="Hand" ToolTip="Escolher a cor">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border Width="14" Height="14" CornerRadius="3" BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1"
+                                                                Background="{Binding Color, Converter={StaticResource HexToBrush}}" />
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="0,0,12,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontWeight="Medium" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Source}" Style="{StaticResource Muted}" FontSize="11" TextTrimming="CharacterEllipsis" ToolTip="{Binding Source}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" Text="{Binding Cursor1}" Style="{StaticResource ColVal}" FontWeight="SemiBold" />
+                                        <TextBlock Grid.Column="3" Text="{Binding Cursor2}" Style="{StaticResource ColVal}" FontWeight="SemiBold" />
+                                        <TextBlock Grid.Column="4" Text="{Binding Delta}" Style="{StaticResource ColVal}" />
+                                        <TextBlock Grid.Column="5" Text="{Binding LastValue}" Style="{StaticResource ColVal}" FontWeight="SemiBold" />
+                                        <TextBlock Grid.Column="6" Text="{Binding Min}" Style="{StaticResource ColVal}" Foreground="{StaticResource StatMinBrush}" />
+                                        <TextBlock Grid.Column="7" Text="{Binding Max}" Style="{StaticResource ColVal}" Foreground="{StaticResource StatMaxBrush}" />
+                                        <TextBlock Grid.Column="8" Text="{Binding Mean}" Style="{StaticResource ColVal}" Foreground="{StaticResource StatMeanBrush}" />
+                                        <CheckBox Grid.Column="9" IsChecked="{Binding Invert}" VerticalAlignment="Center" ToolTip="Inverter o sinal desta série (×−1)" />
+                                        <Button Grid.Column="10" Content="×" Style="{StaticResource LinkButton}" FontSize="16" VerticalAlignment="Center" ToolTip="Tirar do gráfico"
+                                                Command="{Binding DataContext.RemoveSeriesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </StackPanel>
+        </Border>
+
+        <!-- Paleta de cores da série -->
+        <Popup x:Name="ColorPopup" StaysOpen="False" AllowsTransparency="True" Placement="Top">
+            <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="6" Margin="4">
+                <ItemsControl ItemsSource="{x:Static vm:ChartsViewModel.Palette}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><UniformGrid Columns="6" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Width="26" Height="26" Margin="2" Cursor="Hand" Click="OnColorChosen" Tag="{Binding}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Width="20" Height="20" CornerRadius="3" BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1"
+                                                Background="{Binding Converter={StaticResource HexToBrush}}" />
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+        </Popup>
     </Grid>
 </UserControl>

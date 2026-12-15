@@ -7,99 +7,279 @@ using ModStudio.Presentation.ViewModels.Dialogs;
 
 namespace ModStudio.Presentation.ViewModels;
 
-/// <summary>Uma curva no gráfico.</summary>
+/// <summary>Uma curva no gráfico (uma "pena", como no GRTD-2000).</summary>
 public sealed partial class ChartSeriesViewModel : ObservableObject
 {
     public required SeriesKey Key { get; init; }
-    public required string Color { get; init; }
+    [ObservableProperty] private string _color = "#F5821F";
     [ObservableProperty] private string _name = "";
     [ObservableProperty] private string _source = "";
     [ObservableProperty] private string _unit = "";
     [ObservableProperty] private bool _isVisible = true;
+    /// <summary>Multiplica por −1 (ex.: potência que é negativa em operação normal).</summary>
+    [ObservableProperty] private bool _invert;
     [ObservableProperty] private string _lastValue = "—";
+    [ObservableProperty] private string _cursor1 = "—";
+    [ObservableProperty] private string _cursor2 = "—";
+    [ObservableProperty] private string _delta = "—";
+    [ObservableProperty] private string _min = "—";
+    [ObservableProperty] private string _max = "—";
+    [ObservableProperty] private string _mean = "—";
     public RegisterTag? Tag { get; set; }
 }
 
-public sealed record TimeRangeOption(string Label, TimeSpan? Span);
-
 /// <summary>Pontos já convertidos para o gráfico (horário local, valor de engenharia).</summary>
-public sealed record SeriesData(DateTime[] Times, double[] Values);
+public sealed record SeriesData(DateTime[] Times, double[] Values)
+{
+    public static readonly SeriesData Empty = new([], []);
+
+    /// <summary>Índice da amostra mais próxima de <paramref name="t"/> (−1 se vazia).</summary>
+    public int Nearest(DateTime t)
+    {
+        if (Times.Length == 0) return -1;
+        int i = Array.BinarySearch(Times, t);
+        if (i >= 0) return i;
+        i = ~i;
+        if (i <= 0) return 0;
+        if (i >= Times.Length) return Times.Length - 1;
+        return t - Times[i - 1] <= Times[i] - t ? i - 1 : i;
+    }
+}
 
 /// <summary>
-/// Tela "Gráficos de tendência": séries de endereços lidas do banco temporário. O
-/// desenho (ScottPlot) fica na tela; aqui ficam a escolha das séries e os dados.
+/// Tela "Gráficos de tendência", com os recursos do gráfico do GRTD-2000: base de tempo
+/// (valor + s/min/h), ao vivo ou pausado, voltar/avançar uma janela, dois cursores de
+/// leitura com Δ e Δt, e por pena Atual, Mín, Máx e Média do trecho visível.
+/// Os dados vêm do banco temporário; o desenho (ScottPlot) fica na tela.
 /// </summary>
 public sealed partial class ChartsViewModel : PageViewModel, IDisposable
 {
     private static readonly CultureInfo PtBr = CultureInfo.GetCultureInfo("pt-BR");
-    private static readonly string[] Palette = ["#F5821F", "#2F7DB8", "#7A8790", "#2E9E5B", "#8E5BB5", "#C0392B", "#1A9C9C", "#9C6B3C"];
+    public static readonly IReadOnlyList<string> Palette =
+        ["#F5821F", "#2F7DB8", "#2E9E5B", "#8E5BB5", "#C0392B", "#1A9C9C", "#9C6B3C", "#7A8790", "#D4A017", "#E84393", "#2F3A42", "#00A8E8"];
     private readonly Workspace _ws;
     private readonly IDialogService _dialogs;
     private readonly IDisposable _timer;
+    private readonly Dictionary<ChartSeriesViewModel, SeriesData> _data = [];
+    private DateTime _loadedFrom, _loadedTo;
     private int _colorIndex;
+    private DateTime? _c1, _c2;
+    private Func<DateTime> _now = () => DateTime.Now;
 
     public ChartsViewModel(Workspace ws, IUiDispatcher ui, IDialogService dialogs)
     {
         _ws = ws;
         _dialogs = dialogs;
-        _selectedRange = Ranges[1];
+        _viewTo = DateTime.Now;
+        _viewFrom = _viewTo - TimeSpan.FromMinutes(5);
         _timer = ui.StartTimer(TimeSpan.FromSeconds(1), () => { if (IsVisible && IsLive) Refresh(); });
         Subtitle = "Dados da base temporária (SQLite) · atualização ao vivo";
     }
 
+    /// <summary>Relógio substituível nos testes.</summary>
+    internal Func<DateTime> Clock { get => _now; set => _now = value; }
+
     public override string Title => "Gráficos de tendência";
 
-    public IReadOnlyList<TimeRangeOption> Ranges { get; } =
-    [
-        new("5 min", TimeSpan.FromMinutes(5)), new("15 min", TimeSpan.FromMinutes(15)), new("1 h", TimeSpan.FromHours(1)),
-        new("8 h", TimeSpan.FromHours(8)), new("Tudo", null),
-    ];
-
     public ObservableCollection<ChartSeriesViewModel> Series { get; } = [];
-    [ObservableProperty] private TimeRangeOption _selectedRange;
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(LiveLabel))] private bool _isLive = true;
-    [ObservableProperty] private ChartSeriesViewModel? _selectedSeries;
-    [ObservableProperty] private string _windowStats = "";
+    public IReadOnlyList<string> WindowUnits { get; } = ["s", "min", "h"];
 
-    public string LiveLabel => IsLive ? "Pausar ao vivo" : "Voltar ao vivo";
+    // ── Base de tempo ────────────────────────────────────────────────────────
+
+    /// <summary>Largura da janela no campo "Tempo" (com <see cref="WindowUnit"/>).</summary>
+    [ObservableProperty] private double _windowValue = 5;
+    [ObservableProperty] private string _windowUnit = "min";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(LiveLabel), nameof(StatusText))] private bool _isLive = true;
+    [ObservableProperty] private ChartSeriesViewModel? _selectedSeries;
+    [ObservableProperty] private string _cursorTimeText = "";
+    [ObservableProperty] private string _infoText = "";
+    [ObservableProperty] private bool _cursorsVisible;
+    /// <summary>Posição dos cursores como fração da largura visível: ficam parados enquanto os
+    /// dados rolam, e sobrevivem à troca de tela (a tela do gráfico é recriada a cada visita).</summary>
+    public double CursorFrac1 { get; set; } = 1.0 / 3.0;
+    public double CursorFrac2 { get; set; } = 2.0 / 3.0;
+    [ObservableProperty] private bool _gridVisible = true;
+
+    /// <summary>Trecho mostrado no eixo X (horário local).</summary>
+    [ObservableProperty] private DateTime _viewFrom;
+    [ObservableProperty] private DateTime _viewTo;
+
+    public TimeSpan WindowSpan => WindowUnit switch
+    {
+        "s" => TimeSpan.FromSeconds(Math.Clamp(WindowValue, 1, 86400)),
+        "h" => TimeSpan.FromHours(Math.Clamp(WindowValue, 1.0 / 60, 72)),
+        _   => TimeSpan.FromMinutes(Math.Clamp(WindowValue, 1.0 / 60, 4320)),
+    };
+
+    public string LiveLabel => IsLive ? "Pausar" : "Ao vivo";
+    public string StatusText => IsLive ? "● AO VIVO" : "❚❚ PAUSADO";
     public bool IsEmpty => Series.Count == 0;
 
-    /// <summary>Dados mudaram: a tela redesenha. O bool diz se deve reenquadrar o eixo X.</summary>
+    /// <summary>Dados ou trecho mudaram: a tela redesenha. O bool diz se deve reajustar o eixo Y.</summary>
     public event Action<bool>? Invalidated;
 
-    partial void OnSelectedRangeChanged(TimeRangeOption value) => Refresh(refit: true);
-    partial void OnSelectedSeriesChanged(ChartSeriesViewModel? value) => UpdateStats();
+    private bool _suspendApply;
+    partial void OnWindowValueChanged(double value) { if (!_suspendApply) ApplyWindow(); }
+    partial void OnWindowUnitChanged(string value) { if (!_suspendApply) ApplyWindow(); }
 
-    protected override void OnShown() => Refresh(refit: true);
-
-    [RelayCommand] private void SetRange(TimeRangeOption r) => SelectedRange = r;
-    [RelayCommand] private void ToggleLive() { IsLive = !IsLive; if (IsLive) Refresh(refit: true); }
-
-    public (DateTime? From, DateTime? To) Window()
+    /// <summary>Novo valor no campo Tempo: ao vivo ancora no agora; pausado mantém a borda direita.</summary>
+    private void ApplyWindow()
     {
-        var to = DateTime.UtcNow;
-        return SelectedRange.Span is { } span ? (to - span, IsLive ? null : to) : (null, null);
+        var right = IsLive ? _now() : ViewTo;
+        SetViewCore(right - WindowSpan, right);
+        Refresh(refitY: true);
     }
 
-    public void Refresh(bool refit = false)
+    protected override void OnShown() => Refresh(refitY: true);
+
+    [RelayCommand]
+    private void ToggleLive()
     {
-        foreach (var s in Series)
+        IsLive = !IsLive;
+        if (IsLive) Refresh(refitY: true);
+    }
+
+    /// <summary>Encaixar: volta ao vivo, na largura do campo Tempo.</summary>
+    [RelayCommand]
+    private void Fit()
+    {
+        IsLive = true;
+        Refresh(refitY: true);
+    }
+
+    /// <summary>Tudo o que há no banco para as séries do gráfico.</summary>
+    [RelayCommand]
+    private void ShowAll()
+    {
+        var keys = Series.Select(s => s.Key).ToHashSet();
+        var infos = _ws.Store.ListSeries().Where(i => keys.Contains(new SeriesKey(i.Channel, i.UnitId, i.Table, i.Address))).ToList();
+        if (infos.Count == 0) return;
+        IsLive = false;
+        var from = infos.Min(i => i.First).ToLocalTime();
+        var to = infos.Max(i => i.Last).ToLocalTime();
+        if (to - from < TimeSpan.FromSeconds(10)) to = from + TimeSpan.FromSeconds(10);
+        SetViewCore(from, to);
+        Refresh(refitY: true);
+    }
+
+    /// <summary>Atalhos da base de tempo (5 min, 15 min, 1 h, 8 h).</summary>
+    public IReadOnlyList<string> Presets { get; } = ["1 min", "5 min", "15 min", "1 h", "8 h"];
+
+    [RelayCommand]
+    private void SetPreset(string preset)
+    {
+        var parts = preset.Split(' ');
+        _suspendApply = true;
+        WindowUnit = parts[1];
+        WindowValue = double.Parse(parts[0], CultureInfo.InvariantCulture);
+        _suspendApply = false;
+        ApplyWindow();
+    }
+
+    /// <summary>Seleção de período De / Até.</summary>
+    [RelayCommand]
+    private void PickPeriod()
+    {
+        var keys = Series.Select(s => s.Key).ToHashSet();
+        var infos = _ws.Store.ListSeries().Where(i => keys.Contains(new SeriesKey(i.Channel, i.UnitId, i.Table, i.Address))).ToList();
+        var dlg = new PeriodPickerViewModel(ViewFrom, ViewTo,
+            infos.Count > 0 ? infos.Min(i => i.First).ToLocalTime() : null,
+            infos.Count > 0 ? infos.Max(i => i.Last).ToLocalTime() : null);
+        if (!_dialogs.Show(dlg)) return;
+        SetPeriod(dlg.FromValue, dlg.ToValue);
+    }
+
+    /// <summary>Mostra um período fixo (pausa o ao vivo e recarrega do banco).</summary>
+    public void SetPeriod(DateTime from, DateTime to)
+    {
+        if (to <= from) return;
+        IsLive = false;
+        SetViewCore(from, to);
+        Refresh(refitY: true);
+    }
+
+    [RelayCommand] private void StepBack() => StepWindow(-1);
+    [RelayCommand] private void StepForward() => StepWindow(+1);
+
+    /// <summary>◄ ►: anda uma largura de janela; ao alcançar o presente, volta ao vivo.</summary>
+    private void StepWindow(int dir)
+    {
+        var span = ViewTo - ViewFrom;
+        var from = ViewFrom + dir * span;
+        var to = from + span;
+        var now = _now();
+        if (dir > 0 && to >= now)
         {
-            var d = Load(s, 2);
-            s.LastValue = d.Values.Length > 0 ? FormatValue(s, d.Values[^1]) : "—";
+            IsLive = true;
+            Refresh(refitY: true);
+            return;
         }
-        UpdateStats();
-        Invalidated?.Invoke(refit || IsLive);
+        IsLive = false;
+        SetViewCore(from, to);
+        Refresh(refitY: true);
     }
 
-    /// <summary>Pontos da série na janela atual, reduzidos a no máximo ~<paramref name="maxPoints"/>.</summary>
-    public SeriesData Load(ChartSeriesViewModel s, int maxPoints = 4000)
+    /// <summary>
+    /// A tela mudou o trecho (zoom, arrasto, roda do mouse, zoom por área). Sai do ao vivo
+    /// e recarrega só se o trecho saiu do que já está carregado ou mudou muito de escala.
+    /// </summary>
+    public void SetView(DateTime from, DateTime to)
     {
-        var (from, to) = Window();
+        if (to <= from) return;
+        IsLive = false;
+        SetViewCore(from, to);
+        var span = to - from;
+        var loaded = _loadedTo - _loadedFrom;
+        bool reload = from < _loadedFrom || to > _loadedTo || span.Ticks * 6 < loaded.Ticks;
+        if (reload) Reload();
+        UpdateReadings();
+        Invalidated?.Invoke(false);
+    }
+
+    private void SetViewCore(DateTime from, DateTime to)
+    {
+        ViewFrom = from;
+        ViewTo = to;
+    }
+
+    // ── Dados ────────────────────────────────────────────────────────────────
+
+    public void Refresh(bool refitY = false)
+    {
+        if (IsLive)
+        {
+            var now = _now();
+            SetViewCore(now - WindowSpan, now);
+        }
+        Reload();
+        UpdateReadings();
+        Invalidated?.Invoke(refitY || IsLive);
+    }
+
+    /// <summary>Carrega o trecho visível com folga de uma janela para cada lado (pan sem recarregar).</summary>
+    private void Reload()
+    {
+        var span = ViewTo - ViewFrom;
+        _loadedFrom = ViewFrom - span;
+        _loadedTo = IsLive ? ViewTo : ViewTo + span;
+        _data.Clear();
+        foreach (var s in Series) _data[s] = LoadRange(s, _loadedFrom, _loadedTo, 6000);
+    }
+
+    /// <summary>Pontos já carregados da série (horário local, valor exibido).</summary>
+    public SeriesData DataOf(ChartSeriesViewModel s) => _data.TryGetValue(s, out var d) ? d : SeriesData.Empty;
+
+    /// <summary>Pontos da série no trecho visível (testes e exportação).</summary>
+    public SeriesData Load(ChartSeriesViewModel s, int maxPoints = 4000) =>
+        LoadRange(s, IsLive ? _now() - WindowSpan : ViewFrom, IsLive ? null : ViewTo, maxPoints);
+
+    private SeriesData LoadRange(ChartSeriesViewModel s, DateTime fromLocal, DateTime? toLocal, int maxPoints)
+    {
+        DateTime from = fromLocal.ToUniversalTime();
+        DateTime? to = toLocal?.ToUniversalTime();
         var k = s.Key;
-        bool latestOnly = maxPoints <= 2;
-        var raw = _ws.Store.GetSeries(k.Channel, k.Unit, k.Table, k.Address, latestOnly ? DateTime.UtcNow.AddMinutes(-10) : from, to, latestOnly ? null : maxPoints);
-        if (latestOnly && raw.Count > 1) raw = raw.Skip(raw.Count - 1).ToList();
+        var raw = _ws.Store.GetSeries(k.Channel, k.Unit, k.Table, k.Address, from, to, maxPoints == int.MaxValue ? null : maxPoints);
+        double sign = s.Invert ? -1 : 1;
 
         var tag = s.Tag;
         int count = tag?.RegisterCount ?? 1;
@@ -110,9 +290,9 @@ public sealed partial class ChartsViewModel : PageViewModel, IDisposable
             for (int i = 0; i < raw.Count; i++)
             {
                 times[i] = raw[i].Timestamp.ToLocalTime();
-                values[i] = k.Table is DataTable.Coil or DataTable.DiscreteInput ? raw[i].Value
+                values[i] = sign * (k.Table is DataTable.Coil or DataTable.DiscreteInput ? raw[i].Value
                           : tag is null ? (short)raw[i].Value
-                          : TagFormatter.Value(tag, [raw[i].Value]);
+                          : TagFormatter.Value(tag, [raw[i].Value]));
             }
             return new SeriesData(times, values);
         }
@@ -134,24 +314,86 @@ public sealed partial class ChartsViewModel : PageViewModel, IDisposable
             for (int j = 1; j < count && ok; j++) ok = parts[j - 1].TryGetValue(ts.Ticks, out regs[j]);
             if (!ok) continue;
             t2.Add(ts.ToLocalTime());
-            v2.Add(TagFormatter.Value(tag!, regs));
+            v2.Add(sign * TagFormatter.Value(tag!, regs));
         }
         return new SeriesData(t2.ToArray(), v2.ToArray());
     }
 
-    private static string FormatValue(ChartSeriesViewModel s, double v)
+    public string FormatValue(ChartSeriesViewModel s, double v)
     {
         string txt = s.Tag?.Decimals is int d ? v.ToString("N" + d, PtBr) : v.ToString("0.###", PtBr);
         return s.Unit.Length > 0 ? $"{txt} {s.Unit}" : txt;
     }
 
-    private void UpdateStats()
+    // ── Cursores de leitura e estatísticas do trecho visível ─────────────────
+
+    /// <summary>A tela informa onde estão os dois cursores (null = escondidos).</summary>
+    public void SetCursors(DateTime? c1, DateTime? c2)
     {
-        if (SelectedSeries is not { } s) { WindowStats = ""; return; }
-        var d = Load(s, 20000);
-        if (d.Values.Length == 0) { WindowStats = "Sem amostras na janela."; return; }
-        WindowStats = $"Mín. {FormatValue(s, d.Values.Min())} · Máx. {FormatValue(s, d.Values.Max())} · Média {FormatValue(s, d.Values.Average())} · {d.Values.Length.ToString("N0", PtBr)} amostras";
+        _c1 = c1;
+        _c2 = c2;
+        CursorsVisible = c1 is not null && c2 is not null;
+        UpdateCursorReadings();
     }
+
+    private void UpdateReadings()
+    {
+        foreach (var s in Series)
+        {
+            var d = DataOf(s);
+            s.LastValue = d.Values.Length > 0 ? FormatValue(s, d.Values[^1]) : "—";
+            double mn = double.MaxValue, mx = double.MinValue, sum = 0;
+            int n = 0;
+            for (int i = 0; i < d.Times.Length; i++)
+            {
+                if (d.Times[i] < ViewFrom || d.Times[i] > ViewTo) continue;
+                double v = d.Values[i];
+                if (v < mn) mn = v;
+                if (v > mx) mx = v;
+                sum += v;
+                n++;
+            }
+            s.Min = n > 0 ? FormatValue(s, mn) : "—";
+            s.Max = n > 0 ? FormatValue(s, mx) : "—";
+            s.Mean = n > 0 ? FormatValue(s, sum / n) : "—";
+        }
+        UpdateCursorReadings();
+        int visible = Series.Count(s => s.IsVisible);
+        long points = Series.Sum(s => (long)DataOf(s).Times.Length);
+        InfoText = $"{visible} de {Series.Count} série(s) · janela {FormatSpan(ViewTo - ViewFrom)} · {points.ToString("N0", PtBr)} pontos carregados";
+    }
+
+    private void UpdateCursorReadings()
+    {
+        if (_c1 is not { } c1 || _c2 is not { } c2)
+        {
+            CursorTimeText = "";
+            foreach (var s in Series) { s.Cursor1 = "—"; s.Cursor2 = "—"; s.Delta = "—"; }
+            return;
+        }
+        foreach (var s in Series)
+        {
+            var d = DataOf(s);
+            int i1 = d.Nearest(c1), i2 = d.Nearest(c2);
+            if (i1 < 0 || i2 < 0) { s.Cursor1 = "—"; s.Cursor2 = "—"; s.Delta = "—"; continue; }
+            s.Cursor1 = FormatValue(s, d.Values[i1]);
+            s.Cursor2 = FormatValue(s, d.Values[i2]);
+            // Sinal preservado: C2 − C1 diz também a direção da variação.
+            s.Delta = FormatValue(s, d.Values[i2] - d.Values[i1]);
+        }
+        var dt = c2 > c1 ? c2 - c1 : c1 - c2;
+        CursorTimeText = $"C1 {c1:HH:mm:ss.f}  ·  C2 {c2:HH:mm:ss.f}  ·  Δt {FormatSpan(dt)}";
+    }
+
+    /// <summary>Intervalo curto: 2,4 s · 1m 38s · 1h 05m.</summary>
+    public static string FormatSpan(TimeSpan d)
+    {
+        if (d.TotalSeconds < 60) return d.TotalSeconds.ToString("0.#", PtBr) + " s";
+        if (d.TotalMinutes < 60) return $"{(int)d.TotalMinutes}m {d.Seconds:00}s";
+        return $"{(int)d.TotalHours}h {d.Minutes:00}m";
+    }
+
+    partial void OnSelectedSeriesChanged(ChartSeriesViewModel? value) { }
 
     // ── Séries ───────────────────────────────────────────────────────────────
 
@@ -160,13 +402,34 @@ public sealed partial class ChartsViewModel : PageViewModel, IDisposable
         foreach (var k in keys)
         {
             if (Series.Any(s => s.Key == k)) continue;
-            var s = new ChartSeriesViewModel { Key = k, Color = Palette[_colorIndex++ % Palette.Length] };
+            var s = new ChartSeriesViewModel { Key = k, Color = Palette[_colorIndex++ % Palette.Count] };
             Describe(s);
+            s.PropertyChanged += OnSeriesPropertyChanged;
             Series.Add(s);
         }
         OnPropertyChanged(nameof(IsEmpty));
         SelectedSeries ??= Series.FirstOrDefault();
-        Refresh(refit: true);
+        Refresh(refitY: true);
+    }
+
+    private void OnSeriesPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (sender is not ChartSeriesViewModel s) return;
+        switch (e.PropertyName)
+        {
+            case nameof(ChartSeriesViewModel.Invert):
+                _data[s] = LoadRange(s, _loadedFrom, _loadedTo, 6000);
+                UpdateReadings();
+                Invalidated?.Invoke(true);
+                break;
+            case nameof(ChartSeriesViewModel.IsVisible):
+                UpdateReadings();
+                Invalidated?.Invoke(true);
+                break;
+            case nameof(ChartSeriesViewModel.Color):
+                Invalidated?.Invoke(false);
+                break;
+        }
     }
 
     /// <summary>Nome e formato vêm da tag do device (se o canal for um device com tags).</summary>
@@ -192,7 +455,7 @@ public sealed partial class ChartsViewModel : PageViewModel, IDisposable
             .Where(k => !existing.Contains(k))
             .Select(k =>
             {
-                var probe = new ChartSeriesViewModel { Key = k, Color = "" };
+                var probe = new ChartSeriesViewModel { Key = k };
                 Describe(probe);
                 return new SeriesOption { Key = k.Id, Name = probe.Name, Source = probe.Source, Points = "" };
             }).ToList();
@@ -206,20 +469,24 @@ public sealed partial class ChartsViewModel : PageViewModel, IDisposable
     {
         s ??= SelectedSeries;
         if (s is null) return;
+        s.PropertyChanged -= OnSeriesPropertyChanged;
         Series.Remove(s);
+        _data.Remove(s);
         if (SelectedSeries == s) SelectedSeries = Series.FirstOrDefault();
         OnPropertyChanged(nameof(IsEmpty));
-        Refresh(refit: true);
+        Refresh(refitY: true);
     }
 
     [RelayCommand]
     private void ClearSeries()
     {
+        foreach (var s in Series) s.PropertyChanged -= OnSeriesPropertyChanged;
         Series.Clear();
+        _data.Clear();
         SelectedSeries = null;
         _colorIndex = 0;
         OnPropertyChanged(nameof(IsEmpty));
-        Refresh(refit: true);
+        Refresh(refitY: true);
     }
 
     [RelayCommand]
@@ -227,6 +494,7 @@ public sealed partial class ChartsViewModel : PageViewModel, IDisposable
     {
         var visible = Series.Where(s => s.IsVisible).ToList();
         if (visible.Count == 0) { _dialogs.ShowInfo("Exportar CSV", "Nenhuma série visível."); return; }
+        // Exporta o trecho visível (o que está na tela), com todas as amostras, sem redução.
         var path = _dialogs.SaveFile("Exportar CSV", "CSV (*.csv)|*.csv", $"tendencias-{DateTime.Now:yyyyMMdd-HHmmss}.csv");
         if (path is null) return;
         try
@@ -235,7 +503,7 @@ public sealed partial class ChartsViewModel : PageViewModel, IDisposable
             w.WriteLine("Horario;Serie;Origem;Valor;Unidade");
             foreach (var s in visible)
             {
-                var d = Load(s, int.MaxValue);
+                var d = LoadRange(s, ViewFrom, IsLive ? null : ViewTo, int.MaxValue);
                 for (int i = 0; i < d.Times.Length; i++)
                     w.WriteLine($"{d.Times[i]:dd/MM/yyyy HH:mm:ss.fff};{s.Name};{s.Source};{d.Values[i].ToString("0.######", PtBr)};{s.Unit}");
             }
@@ -257,7 +525,7 @@ public sealed partial class ChartsViewModel : PageViewModel, IDisposable
     public void RefreshNames()
     {
         foreach (var s in Series) Describe(s);
-        Refresh(refit: false);
+        Refresh(refitY: false);
     }
 
     public void Dispose() => _timer.Dispose();

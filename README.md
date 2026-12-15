@@ -105,8 +105,11 @@ duplo clique edita, botão direito duplica ou remove.
   Detalhe do telegrama com os bytes coloridos por campo. Importa pcap, exporta CSV e pcap.
 - **Tabela de dados** (mestre) — uma aba por leitura cíclica, com tag por endereço (nome, tipo, ordem
   dos bytes, escala, offset, unidade e casas). Duplo clique escreve (05/06/15/16). "Enviar ao gráfico".
-- **Gráficos** — séries gravadas na base SQLite da sessão, ao vivo ou por janela de tempo, um eixo por
-  unidade, cursor com valores, exporta CSV e PNG.
+- **Gráficos** — com os recursos do gráfico de tendência do GRTD-2000: base de tempo (campo Tempo em
+  s/min/h, atalhos 1 min a 8 h, Período… com De/Até e Tudo), ao vivo ou pausado, ◄ ► uma janela por
+  vez, Zoom −/+, zoom por área, Encaixar, grade, dois cursores de leitura arrastáveis com Δ e Δt, e por
+  série Atual, Mín, Máx e Média do trecho visível, ×(−1) e cor. Um eixo Y por unidade. Exporta o
+  trecho em CSV e PNG com a tabela de leituras.
 - **Simulador de escravo** — mapa editável, faixas válidas (fora delas exceção 02), variação
   automática (senoide, rampa, aleatório, onda quadrada, contador), atraso, sem resposta, CRC errado,
   exceção forçada, conexões TCP ativas e importação/exportação do mapa em CSV.

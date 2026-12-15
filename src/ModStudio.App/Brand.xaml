@@ -53,6 +53,13 @@
     <SolidColorBrush x:Key="StateFaultTextBrush"      Color="#FF9C91" />
 
     <!-- Bytes do telegrama -->
+    <!-- Gráfico: cursores de leitura (mesmas cores do GRTD-2000, escurecidas para fundo claro) e estatísticas -->
+    <SolidColorBrush x:Key="Cursor1Brush" Color="#B87800" />
+    <SolidColorBrush x:Key="Cursor2Brush" Color="#8E24AA" />
+    <SolidColorBrush x:Key="StatMinBrush" Color="#2F7DB8" />
+    <SolidColorBrush x:Key="StatMaxBrush" Color="#C0392B" />
+    <SolidColorBrush x:Key="StatMeanBrush" Color="#1E8E4F" />
+
     <SolidColorBrush x:Key="ByteHeaderBg"   Color="#ECEEF0" />
     <SolidColorBrush x:Key="ByteUnitBg"     Color="#DCE3E8" />
     <SolidColorBrush x:Key="ByteFunctionBg" Color="#FDE3CC" />

@@ -122,6 +122,17 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <!-- Botão liga/desliga da barra de ferramentas (zoom por área, grade). -->
+    <Style x:Key="ToolToggle" TargetType="ToggleButton" BasedOn="{StaticResource ToolButton}">
+        <Style.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter Property="Background" Value="{StaticResource HighlightBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource LaranjaBrush}" />
+                <Setter Property="Foreground" Value="{StaticResource LaranjaEscuroBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
     <Style x:Key="PrimaryButton" TargetType="ButtonBase" BasedOn="{StaticResource ToolButton}">
         <Setter Property="Background" Value="{StaticResource LaranjaBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource LaranjaBrush}" />

@@ -267,6 +267,25 @@
             </StackPanel>
         </DataTemplate>
 
+        <!-- ═══ Período do gráfico ═══ -->
+        <DataTemplate DataType="{x:Type d:PeriodPickerViewModel}">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="De" Style="{StaticResource L}" />
+                        <TextBox Style="{StaticResource MonoField}" Text="{Binding From, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Até" Style="{StaticResource L}" />
+                        <TextBox Style="{StaticResource MonoField}" Text="{Binding To, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                </Grid>
+                <TextBlock Text="{Binding Available}" Margin="0,12,0,0" TextWrapping="Wrap" FontSize="13" />
+                <TextBlock Text="{Binding Hint}" Style="{StaticResource Muted}" Margin="0,6,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+        </DataTemplate>
+
         <!-- ═══ Séries ═══ -->
         <DataTemplate DataType="{x:Type d:SeriesPickerViewModel}">
             <StackPanel>

@@ -330,3 +330,138 @@ public class PresentationTests
         Assert.Equal(FunctionCode.WriteSingleCoil, coil.BuildRequest().Function);
     }
 }
+
+public class ChartsTests
+{
+    private static (Workspace Ws, ChartsViewModel Vm, FakeDialogs Dialogs, DateTime Start) Create()
+    {
+        var settings = AppSettings.Load(Path.Combine(Path.GetTempPath(), $"ms-settings-{Guid.NewGuid():N}.json"));
+        var store = new CaptureStore(Path.Combine(Path.GetTempPath(), $"ms-chart-{Guid.NewGuid():N}.db"), deleteOnDispose: true);
+        var ws = new Workspace(settings, store);
+        // 10 minutos de amostras, uma por segundo: valor = segundo (0..599); endereço 1 = −segundo.
+        var now0 = DateTime.UtcNow.AddMinutes(-10);
+        var start = new DateTime(now0.Ticks - now0.Ticks % TimeSpan.TicksPerSecond, DateTimeKind.Utc);
+        var samples = new List<ValueSample>();
+        for (int i = 0; i < 600; i++)
+        {
+            samples.Add(new ValueSample(start.AddSeconds(i), "CLP", 1, DataTable.HoldingRegister, 0, (ushort)i));
+            samples.Add(new ValueSample(start.AddSeconds(i), "CLP", 1, DataTable.HoldingRegister, 1, (ushort)(i * 2)));
+        }
+        store.AddSamples(samples);
+        var dialogs = new FakeDialogs();
+        var vm = new ChartsViewModel(ws, new ImmediateDispatcher(), dialogs);
+        var now = start.AddSeconds(599).ToLocalTime();
+        vm.Clock = () => now;
+        vm.AddSeries([new SeriesKey("CLP", 1, DataTable.HoldingRegister, 0), new SeriesKey("CLP", 1, DataTable.HoldingRegister, 1)]);
+        return (ws, vm, dialogs, start.ToLocalTime());
+    }
+
+    [Fact]
+    public async Task Time_base_presets_and_window_navigation()
+    {
+        var (ws, vm, _, start) = Create();
+        await using var _ws = ws;
+        var s = vm.Series[0];
+
+        // Ao vivo, 5 min: Atual é o último, Mín/Máx do trecho visível.
+        Assert.True(vm.IsLive);
+        Assert.Equal(TimeSpan.FromMinutes(5), vm.ViewTo - vm.ViewFrom);
+        Assert.Equal("599", s.LastValue);
+        Assert.Equal("299", s.Min);
+        Assert.Equal("599", s.Max);
+
+        // Base de tempo: 2 min pelo campo, 1 min pelo atalho.
+        vm.WindowValue = 2;
+        Assert.Equal(TimeSpan.FromMinutes(2), vm.ViewTo - vm.ViewFrom);
+        Assert.Equal("479", s.Min);
+        vm.SetPresetCommand.Execute("1 min");
+        Assert.Equal("min", vm.WindowUnit);
+        Assert.Equal(TimeSpan.FromMinutes(1), vm.ViewTo - vm.ViewFrom);
+        vm.WindowUnit = "s";
+        vm.WindowValue = 30;
+        Assert.Equal(TimeSpan.FromSeconds(30), vm.ViewTo - vm.ViewFrom);
+
+        // ◄ recua uma janela e pausa; ► volta e, ao alcançar o presente, retoma o ao vivo.
+        vm.StepBackCommand.Execute(null);
+        Assert.False(vm.IsLive);
+        Assert.Equal("569", s.Max);   // janela anterior: 539..569 s
+        Assert.Equal("539", s.Min);
+        vm.StepForwardCommand.Execute(null);
+        Assert.True(vm.IsLive);
+
+        // Período De/Até pelo diálogo.
+        var from = start.AddSeconds(100);
+        var to = start.AddSeconds(200);
+        var dlg = new PeriodPickerViewModel(from, to);
+        Assert.True(dlg.TryConfirm());
+        vm.SetPeriod(dlg.FromValue, dlg.ToValue);
+        Assert.False(vm.IsLive);
+        Assert.Equal("100", s.Min);
+        Assert.Equal("200", s.Max);
+        Assert.Equal("150", s.Mean);
+
+        // Tudo: o período inteiro gravado.
+        vm.ShowAllCommand.Execute(null);
+        Assert.Equal("0", s.Min);
+        Assert.Equal("599", s.Max);
+
+        // Encaixar volta ao vivo.
+        vm.FitCommand.Execute(null);
+        Assert.True(vm.IsLive);
+    }
+
+    [Fact]
+    public async Task Reading_cursors_delta_and_invert()
+    {
+        var (ws, vm, _, start) = Create();
+        await using var _ws = ws;
+        var a = vm.Series[0];
+        var b = vm.Series[1];
+
+        vm.SetCursors(start.AddSeconds(400), start.AddSeconds(450.4));
+        Assert.True(vm.CursorsVisible);
+        Assert.Equal("400", a.Cursor1);
+        Assert.Equal("450", a.Cursor2);       // amostra mais próxima
+        Assert.Equal("50", a.Delta);
+        Assert.Equal("100", b.Delta);
+        Assert.Contains("Δt 50,4 s", vm.CursorTimeText);
+
+        // ×(−1): inverte leituras, cursores e estatísticas.
+        a.Invert = true;
+        Assert.Equal("-400", a.Cursor1);
+        Assert.Equal("-50", a.Delta);
+        Assert.Equal("-599", a.LastValue);
+        Assert.Equal("-599", a.Min);
+
+        // Zoom/arrasto da tela: pausa e recarrega se sair do que está carregado.
+        vm.SetView(start.AddSeconds(10), start.AddSeconds(20));
+        Assert.False(vm.IsLive);
+        Assert.Equal("-20", a.Min);
+        Assert.Equal("-10", a.Max);
+
+        vm.SetCursors(null, null);
+        Assert.False(vm.CursorsVisible);
+        Assert.Equal("—", a.Cursor1);
+        Assert.Equal("", vm.CursorTimeText);
+    }
+
+    [Theory]
+    [InlineData("15/12/2026 10:00:00", "15/12/2026 11:00", null)]
+    [InlineData("15/12/2026 11:00", "15/12/2026 10:00", "O fim precisa ser depois do início.")]
+    [InlineData("ontem", "15/12/2026 10:00", "Início inválido. Use dd/mm/aaaa hh:mm:ss.")]
+    [InlineData("01/10/2026 10:00", "15/12/2026 10:00", "Período máximo de 31 dias.")]
+    public void Period_dialog_validation(string from, string to, string? error)
+    {
+        var d = new PeriodPickerViewModel(DateTime.Now.AddHours(-1), DateTime.Now) { From = from, To = to };
+        Assert.Equal(error is null, d.TryConfirm());
+        Assert.Equal(error, d.Error);
+    }
+
+    [Fact]
+    public void Span_format()
+    {
+        Assert.Equal("2,4 s", ChartsViewModel.FormatSpan(TimeSpan.FromSeconds(2.4)));
+        Assert.Equal("1m 38s", ChartsViewModel.FormatSpan(TimeSpan.FromSeconds(98)));
+        Assert.Equal("1h 05m", ChartsViewModel.FormatSpan(TimeSpan.FromMinutes(65)));
+    }
+}
