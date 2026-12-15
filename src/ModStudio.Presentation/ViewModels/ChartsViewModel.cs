@@ -3,6 +3,7 @@ using System.Text;
 using ModStudio.Core.Analysis;
 using ModStudio.Core.Data;
 using ModStudio.Presentation.Services;
+using ModStudio.Storage;
 using ModStudio.Presentation.ViewModels.Dialogs;
 
 namespace ModStudio.Presentation.ViewModels;
@@ -338,10 +339,14 @@ public sealed partial class ChartsViewModel : PageViewModel, IDisposable
 
     private void UpdateReadings()
     {
+        // "Atual" é a última leitura gravada, mesmo com o gráfico pausado mostrando o passado.
+        var infos = IsLive ? null : _ws.Store.ListSeries();
         foreach (var s in Series)
         {
             var d = DataOf(s);
-            s.LastValue = d.Values.Length > 0 ? FormatValue(s, d.Values[^1]) : "—";
+            s.LastValue = IsLive
+                ? (d.Values.Length > 0 ? FormatValue(s, d.Values[^1]) : "—")
+                : LatestText(s, infos!);
             double mn = double.MaxValue, mx = double.MinValue, sum = 0;
             int n = 0;
             for (int i = 0; i < d.Times.Length; i++)
@@ -361,6 +366,15 @@ public sealed partial class ChartsViewModel : PageViewModel, IDisposable
         int visible = Series.Count(s => s.IsVisible);
         long points = Series.Sum(s => (long)DataOf(s).Times.Length);
         InfoText = $"{visible} de {Series.Count} série(s) · janela {FormatSpan(ViewTo - ViewFrom)} · {points.ToString("N0", PtBr)} pontos carregados";
+    }
+
+    private string LatestText(ChartSeriesViewModel s, IReadOnlyList<SeriesInfo> infos)
+    {
+        var k = s.Key;
+        var info = infos.FirstOrDefault(i => i.Channel == k.Channel && i.UnitId == k.Unit && i.Table == k.Table && i.Address == k.Address);
+        if (info is null) return "—";
+        var last = LoadRange(s, info.Last.ToLocalTime().AddSeconds(-2), null, int.MaxValue);
+        return last.Values.Length > 0 ? FormatValue(s, last.Values[^1]) : "—";
     }
 
     private void UpdateCursorReadings()

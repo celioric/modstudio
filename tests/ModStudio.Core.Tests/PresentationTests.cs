@@ -399,6 +399,7 @@ public class ChartsTests
         Assert.Equal("100", s.Min);
         Assert.Equal("200", s.Max);
         Assert.Equal("150", s.Mean);
+        Assert.Equal("599", s.LastValue);   // Atual é a última leitura, não o fim do trecho mostrado
 
         // Tudo: o período inteiro gravado.
         vm.ShowAllCommand.Execute(null);
@@ -438,6 +439,7 @@ public class ChartsTests
         Assert.False(vm.IsLive);
         Assert.Equal("-20", a.Min);
         Assert.Equal("-10", a.Max);
+        Assert.Equal("-599", a.LastValue);
 
         vm.SetCursors(null, null);
         Assert.False(vm.CursorsVisible);

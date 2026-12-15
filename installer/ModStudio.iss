@@ -58,6 +58,8 @@ UninstallDisplayName={#AppName}
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
+; O Inno 6 esconde a tela de boas-vindas por padrão; ela é onde aparece a faixa com a marca.
+DisableWelcomePage=no
 ; Marca Softenge nas etapas do assistente: faixa grafite com o símbolo nas telas de
 ; boas-vindas e de conclusão, e o símbolo no topo das demais. Vários tamanhos para o
 ; Inno escolher conforme a escala do Windows (100% a 250%). Feitos a partir de
