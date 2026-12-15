@@ -1,0 +1,18 @@
+<Window x:Class="ModStudio.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Softenge ModStudio" Width="1200" Height="760" MinWidth="900" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Icon="pack://application:,,,/Assets/modstudio.ico"
+        Background="{StaticResource PapelBrush}" FontFamily="{StaticResource BrandFont}">
+    <!-- Provisória: o layout será planejado na etapa 4. -->
+    <Grid>
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Image Source="pack://application:,,,/Assets/simbolo.png" Width="96" Height="96" />
+            <TextBlock Text="ModStudio" FontSize="32" FontWeight="Bold" Foreground="{StaticResource GrafiteBrush}"
+                       HorizontalAlignment="Center" Margin="0,12,0,4" />
+            <TextBlock Text="Núcleo de protocolo pronto. A interface chega na etapa 4."
+                       Foreground="{StaticResource GrafiteBrush}" Opacity="0.7" HorizontalAlignment="Center" />
+        </StackPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,13 @@
+<!-- Identidade visual Softenge Reports (Manual da Marca). Use só estes recursos para cor. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Color x:Key="GrafiteColor">#2F3A42</Color>
+    <Color x:Key="LaranjaColor">#F5821F</Color>
+    <Color x:Key="PapelColor">#F2F2F3</Color>
+    <SolidColorBrush x:Key="GrafiteBrush" Color="{StaticResource GrafiteColor}" />
+    <SolidColorBrush x:Key="LaranjaBrush" Color="{StaticResource LaranjaColor}" />
+    <SolidColorBrush x:Key="PapelBrush"   Color="{StaticResource PapelColor}" />
+    <SolidColorBrush x:Key="PapelSuaveBrush" Color="{StaticResource PapelColor}" Opacity="0.65" />
+    <!-- A marca usa Gantari; o Windows não a traz, então cai no Segoe UI. -->
+    <FontFamily x:Key="BrandFont">Gantari, Segoe UI Variable Display, Segoe UI</FontFamily>
+</ResourceDictionary>

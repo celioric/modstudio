@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Biblioteca sem WPF nem banco: núcleo de protocolo e transporte.
+       Alvo net10.0 (não -windows) para os testes rodarem em qualquer máquina/CI;
+       a aplicação WPF (net10.0-windows) referencia esta biblioteca normalmente. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>ModStudio.Core</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.IO.Ports" Version="10.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ModStudio.Core.Tests" />
+  </ItemGroup>
+
+</Project>

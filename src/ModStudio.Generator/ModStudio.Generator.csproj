@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Gerador de telegramas Modbus para testes: não há capturas reais ainda. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>ModStudio.Generator</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ModStudio.Core\ModStudio.Core.csproj" />
+  </ItemGroup>
+
+</Project>

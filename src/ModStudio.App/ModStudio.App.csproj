@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Aplicação WPF. Nesta etapa só tem a splash e a janela principal vazia;
+       o layout vem na etapa 4 (componentes do GRTD2000, WPF-UI, ScottPlot). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>ModStudio.App</RootNamespace>
+    <AssemblyName>ModStudio</AssemblyName>
+    <ApplicationIcon>Assets\modstudio.ico</ApplicationIcon>
+    <!-- Permite compilar (não executar) fora do Windows, para CI. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\*.png" />
+    <Resource Include="Assets\modstudio.ico" />
+    <None Include="Assets\favicon.ico" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ModStudio.Core\ModStudio.Core.csproj" />
+  </ItemGroup>
+
+</Project>
