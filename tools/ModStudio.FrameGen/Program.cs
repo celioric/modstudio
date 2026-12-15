@@ -24,6 +24,7 @@ if (args2.ContainsKey("ajuda") || args2.ContainsKey("help") || args2.ContainsKey
           --sem-falhas             (nenhuma falha injetada)
           --taxa-falhas X          (multiplica as taxas padrão de falha; ex.: 2 = o dobro)
           --saida arquivo.csv      (padrão: saída na tela)
+          --pcap arquivo.pcap      (também grava em pcap, para o Wireshark ou o importador)
         """);
     return 0;
 }
@@ -63,6 +64,14 @@ try
     else
     {
         TraceFile.Write(Console.Out, telegrams);
+    }
+
+    if (args2.TryGetValue("pcap", out var pcapPath))
+    {
+        using var fs = File.Create(pcapPath);
+        var tgs = telegrams.Select(t => t.ToTelegram()).ToList();
+        int n = transport == TransportKind.Tcp ? ModStudio.Core.Export.PcapExporter.ExportTcp(fs, tgs) : ModStudio.Core.Export.PcapExporter.ExportRtu(fs, tgs);
+        Console.Error.WriteLine($"{n} pacotes gravados em {pcapPath}");
     }
 
     foreach (var g in telegrams.GroupBy(t => t.Fault).OrderBy(g => g.Key))

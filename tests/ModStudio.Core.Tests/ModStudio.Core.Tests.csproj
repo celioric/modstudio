@@ -19,6 +19,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\ModStudio.Core\ModStudio.Core.csproj" />
     <ProjectReference Include="..\..\src\ModStudio.Generator\ModStudio.Generator.csproj" />
+    <ProjectReference Include="..\..\src\ModStudio.Storage\ModStudio.Storage.csproj" />
   </ItemGroup>
 
 </Project>

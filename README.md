@@ -8,6 +8,8 @@ modos mestre e escravo, em Modbus TCP e Modbus RTU. Substitui Modscan, Modsim e 
 | Projeto | O que é |
 | --- | --- |
 | `src/ModStudio.Core` | Núcleo de protocolo e transporte (net10.0, sem WPF). |
+| `src/ModStudio.Capture.Npcap` | Captura ao vivo de Modbus TCP pela placa de rede (precisa do Npcap). |
+| `src/ModStudio.Storage` | Banco SQLite da sessão: telegramas e séries de valores para os gráficos. |
 | `src/ModStudio.Generator` | Gerador de tráfego sintético para testes (não há capturas reais ainda). |
 | `src/ModStudio.App` | Aplicação WPF: por enquanto splash e janela vazia com a marca. |
 | `tools/ModStudio.FrameGen` | Linha de comando do gerador, grava CSV de rastreio. |
@@ -43,6 +45,29 @@ Abre também no Visual Studio 2022 17.14+ / 2026 (`ModStudio.slnx`). Precisa do 
   telegramas, inclusive respostas atrasadas, lixo e eco, saem em `TelegramObserved`.
 - `Data/RegisterCodec` — Int16/32/64, UInt, Float32/64, hex e binário, com ordens ABCD/CDAB/BADC/DCBA.
 
+## Captura e análise (etapa 2)
+
+- `Analysis/TelegramAnalyzer` — liga pedido à resposta. No RTU, um pedido pendente por porta e o
+  sentido é deduzido pelo contexto e pelo formato (eco de 05/06 incluído; frame com CRC errado depois
+  de um pedido conta como a resposta dele). No TCP, casa por conexão + Transaction ID, com vários
+  pedidos em voo. Status: Ok, Exceção, Timeout, Erro de CRC, Inválida, Broadcast, Resposta sem pedido.
+- `Analysis/AnalyzerStatistics` — por escravo: transações, falhas por tipo, exceções por código,
+  funções, tempo de resposta mínimo/médio/máximo e taxa de sucesso.
+- `Analysis/TelegramFilter` — escravo, função, sentido, canal, intervalo, só erros, só exceções,
+  endereço dentro da faixa lida/escrita e busca de bytes em hex.
+- `Analysis/ValueExtractor` — tira de cada transação boa os valores por endereço (bobinas, entradas,
+  registradores), que viram as séries dos gráficos sem configurar nada.
+- `Capture/RtuBusCapture` — escuta passiva da porta COM (nunca transmite).
+- `Capture/Network` — decodificação Ethernet/VLAN/loopback/IPv4/IPv6/TCP, `TcpFlowTracker`
+  (remontagem por conexão, retransmissões e fora de ordem), leitura e escrita de pcap e importador.
+- `ModStudio.Capture.Npcap/NetworkCapture` — captura ao vivo com filtro BPF `tcp port 502`. Para ver
+  tráfego entre outros equipamentos é preciso porta espelho (SPAN) no switch ou um TAP.
+- `Export/` — CSV (`;`, UTF-8 com BOM, abre direto no Excel) e pcap. RTU vai como DLT User 0: no
+  Wireshark, Preferências › Protocolos › DLT_USER › User 0 = `mbrtu`.
+- `ModStudio.Storage` — `CaptureStore` (SQLite em WAL, banco temporário em `%TEMP%\ModStudio` apagado
+  ao fechar, séries com redução que preserva picos) e `CaptureRecorder` (grava em lote, fora da
+  thread de captura).
+
 ### O que veio do GRTD2000
 
 O GRTD2000 usa o FluentModbus como mestre, que não expõe os frames crus nem o horário de cada
@@ -59,7 +84,8 @@ dotnet run --project tools/ModStudio.FrameGen -- --transporte tcp --transacoes 5
 ```
 
 Falhas injetadas (com taxa configurável): exceção, sem resposta, CRC errado, frame truncado, ruído e
-byte count incoerente. A coluna `falha` do CSV é o gabarito para testar o analisador.
+byte count incoerente. A coluna `falha` do CSV é o gabarito para testar o analisador. Com
+`--pcap arquivo.pcap` grava também em pcap, para abrir no Wireshark ou testar o importador.
 
 ## Marca
 

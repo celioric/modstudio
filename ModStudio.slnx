@@ -1,8 +1,10 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/ModStudio.App/ModStudio.App.csproj" />
+    <Project Path="src/ModStudio.Capture.Npcap/ModStudio.Capture.Npcap.csproj" />
     <Project Path="src/ModStudio.Core/ModStudio.Core.csproj" />
     <Project Path="src/ModStudio.Generator/ModStudio.Generator.csproj" />
+    <Project Path="src/ModStudio.Storage/ModStudio.Storage.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ModStudio.Core.Tests/ModStudio.Core.Tests.csproj" />

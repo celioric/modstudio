@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Captura ao vivo de Modbus TCP pela placa de rede. Precisa do Npcap instalado
+       no Windows (https://npcap.com), com "WinPcap API-compatible mode" marcado.
+       Fica separada do Core para que o resto não dependa do Npcap. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>ModStudio.Capture.Npcap</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SharpPcap" Version="6.3.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ModStudio.Core\ModStudio.Core.csproj" />
+  </ItemGroup>
+
+</Project>

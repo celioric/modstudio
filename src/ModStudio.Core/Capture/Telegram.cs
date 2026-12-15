@@ -27,7 +27,7 @@ public enum TelegramSource
 /// Um telegrama (ADU) com horário: a unidade que o analisador, o SQLite e a exportação
 /// manipulam. Guarda os bytes crus sempre, mesmo quando não deu para decodificar.
 /// </summary>
-public sealed class Telegram
+public sealed record Telegram
 {
     public long           Sequence  { get; init; }
     /// <summary>Horário do primeiro byte (UTC).</summary>
@@ -49,6 +49,12 @@ public sealed class Telegram
     public bool?          CrcValid  { get; init; }
     /// <summary>Origem/destino legível: "COM3", "192.168.0.10:502 → 192.168.0.5:50122".</summary>
     public string?        Endpoint  { get; init; }
+    /// <summary>
+    /// Canal onde pedido e resposta se encontram: a porta COM no RTU, a conexão TCP
+    /// (nos dois sentidos) no TCP. O analisador só casa pedido com resposta do mesmo canal.
+    /// Se nulo, usa <see cref="Endpoint"/>.
+    /// </summary>
+    public string?        Channel   { get; init; }
     /// <summary>Silêncio antes deste frame (RTU).</summary>
     public TimeSpan?      GapBefore { get; init; }
     /// <summary>Erros de enquadramento (CRC, MBAP, tempos). Erros de conteúdo do PDU vêm de <see cref="Decode"/>.</summary>
