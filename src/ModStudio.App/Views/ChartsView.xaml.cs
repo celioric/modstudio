@@ -17,6 +17,9 @@ public partial class ChartsView : UserControl
     private static readonly CultureInfo PtBr = CultureInfo.GetCultureInfo("pt-BR");
     private ChartsViewModel? _vm;
     private readonly List<(ChartSeriesViewModel Series, SeriesData Data)> _drawn = [];
+    /// <summary>Eixos à direita criados para unidades extras. O eixo direito padrão do ScottPlot
+    /// fica sempre (escondido): sem ele, <c>Axes.Right</c> lança "Sequence contains no matching element".</summary>
+    private readonly List<IYAxis> _extraAxes = [];
     private bool _dragging;
     private Point _downAt;
 
@@ -59,8 +62,10 @@ public partial class ChartsView : UserControl
         if (_vm is null) return;
         var p = Plot.Plot;
         p.Clear();
-        foreach (var axis in p.Axes.GetAxes().OfType<ScottPlot.AxisPanels.RightAxis>().ToList()) p.Axes.Remove(axis);
+        foreach (var axis in _extraAxes) p.Axes.Remove(axis);
+        _extraAxes.Clear();
         p.Axes.Right.IsVisible = false;
+        p.Axes.Left.Label.Text = "";
         _drawn.Clear();
 
         var axes = new Dictionary<string, IYAxis>();
@@ -81,7 +86,7 @@ public partial class ChartsView : UserControl
             if (!axes.TryGetValue(unit, out var y))
             {
                 if (axes.Count == 0) { y = p.Axes.Left; }
-                else { y = p.Axes.AddRightAxis(); }
+                else { y = p.Axes.AddRightAxis(); _extraAxes.Add(y); }
                 y.Label.Text = unit;
                 axes[unit] = y;
             }

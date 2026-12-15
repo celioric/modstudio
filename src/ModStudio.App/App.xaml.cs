@@ -89,10 +89,34 @@ public partial class App : Application
         base.OnExit(e);
     }
 
+    private bool _showingError;
+
     private void OnUnhandled(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        MessageBox.Show(MainWindow, $"Erro inesperado:\n\n{e.Exception.Message}\n\nO ModStudio vai continuar aberto; salve o projeto se possível.",
-            "Softenge ModStudio", MessageBoxButton.OK, MessageBoxImage.Error);
         e.Handled = true;
+        string log = LogError(e.Exception);
+        // Um erro que se repete a cada atualização da tela não pode empilhar caixas: só a primeira aparece.
+        if (_showingError) return;
+        _showingError = true;
+        try
+        {
+            MessageBox.Show(MainWindow, $"Erro inesperado:\n\n{e.Exception.Message}\n\nDetalhes em {log}\n\nO ModStudio vai continuar aberto; salve o projeto se possível.",
+                "Softenge ModStudio", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally { _showingError = false; }
+    }
+
+    /// <summary>Grava o erro completo (com a pilha) em %LOCALAPPDATA%\Softenge\ModStudio\erros.log.</summary>
+    private static string LogError(Exception ex)
+    {
+        string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Softenge", "ModStudio");
+        string path = Path.Combine(dir, "erros.log");
+        try
+        {
+            Directory.CreateDirectory(dir);
+            File.AppendAllText(path, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}  v{typeof(App).Assembly.GetName().Version?.ToString(3)}\n{ex}\n\n");
+        }
+        catch (Exception io) when (io is IOException or UnauthorizedAccessException) { /* sem log, segue */ }
+        return path;
     }
 }
