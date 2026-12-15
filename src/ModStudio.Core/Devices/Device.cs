@@ -1,0 +1,239 @@
+using System.Net;
+using ModStudio.Core.Capture;
+using ModStudio.Core.Master;
+using ModStudio.Core.Rtu;
+using ModStudio.Core.Slave;
+using ModStudio.Core.Transport;
+
+namespace ModStudio.Core.Devices;
+
+public enum ConnectionState
+{
+    /// <summary>Desligado pelo técnico.</summary>
+    Offline,
+    Connecting,
+    /// <summary>Comunicando normalmente (mestre com respostas, escravo escutando).</summary>
+    Online,
+    /// <summary>Não conecta, conexão caiu ou falhas seguidas no polling. Tenta reconectar se configurado.</summary>
+    Fault,
+}
+
+/// <summary>
+/// Um device da lista lateral: configuração + o que está rodando (mestre com polling
+/// ou escravo simulado) + o estado de conexão que a tela mostra com o indicador.
+/// <see cref="StartAsync"/> e <see cref="StopAsync"/> são o botão de acesso rápido.
+/// </summary>
+public sealed class Device : IAsyncDisposable
+{
+    private readonly SemaphoreSlim _gate = new(1, 1);
+    private CancellationTokenSource? _runCts;
+    private Task? _supervisor;
+    private IModbusMaster? _master;
+    private TcpSlave? _tcpSlave;
+    private RtuSlave? _rtuSlave;
+
+    public Device(DeviceConfig config)
+    {
+        Config = config;
+        Map = new RegisterMap();
+        foreach (var v in config.InitialValues) Map[v.Table, v.Address] = v.Value;
+        Processor = new SlaveProcessor(Map, new SlaveBehavior { ResponseDelay = config.SlaveResponseDelay, DeviceName = config.Name });
+    }
+
+    public DeviceConfig Config { get; }
+    public ConnectionState State { get; private set; } = ConnectionState.Offline;
+    public string?   LastError   { get; private set; }
+    public DateTime? LastErrorAt { get; private set; }
+    public DateTime? OnlineSince { get; private set; }
+
+    /// <summary>Mestre: o polling (nulo quando offline).</summary>
+    public Poller? Poller { get; private set; }
+    /// <summary>Escravo: o mapa simulado (existe mesmo offline, para editar antes de ligar).</summary>
+    public RegisterMap    Map       { get; }
+    public SlaveProcessor Processor { get; }
+
+    public bool IsStarted => _runCts is not null;
+
+    public event Action<Device>?   StateChanged;
+    public event Action<Telegram>? TelegramObserved;
+
+    /// <summary>Para testes: substitui a porta serial por um stream.</summary>
+    internal Func<Stream>? SerialStreamFactory { get; set; }
+
+    public async Task StartAsync()
+    {
+        await _gate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            if (_runCts is not null) return;
+            _runCts = new CancellationTokenSource();
+            _supervisor = Task.Run(() => SuperviseAsync(_runCts.Token));
+        }
+        finally { _gate.Release(); }
+    }
+
+    public async Task StopAsync()
+    {
+        await _gate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            if (_runCts is null) return;
+            _runCts.Cancel();
+            if (_supervisor is not null) await _supervisor.ConfigureAwait(false);
+            _runCts.Dispose();
+            _runCts = null;
+            await TearDownAsync().ConfigureAwait(false);
+            SetState(ConnectionState.Offline);
+        }
+        finally { _gate.Release(); }
+    }
+
+    /// <summary>Escrita avulsa do mestre. Falha se o device não estiver rodando como mestre.</summary>
+    public Task<MasterResult> ExecuteAsync(byte unitId, Protocol.ModbusPdu request, CancellationToken ct = default) =>
+        (_master ?? throw new InvalidOperationException("Device não está online como mestre.")).ExecuteAsync(unitId, request, ct);
+
+    // ── Supervisão: conecta, observa e reconecta ─────────────────────────────
+
+    private async Task SuperviseAsync(CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            SetState(ConnectionState.Connecting);
+            try
+            {
+                await BringUpAsync(ct).ConfigureAwait(false);
+                if (Config.Role == DeviceRole.Slave || Config.Polls.Count == 0) SetState(ConnectionState.Online);
+
+                // Fica aqui enquanto estiver tudo bem; sai se a conexão cair.
+                while (!ct.IsCancellationRequested && !ConnectionLost())
+                    await Task.Delay(100, ct).ConfigureAwait(false);
+                if (ct.IsCancellationRequested) break;
+                SetFault("Conexão perdida.");
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { break; }
+            catch (Exception e)
+            {
+                SetFault(Describe(e));
+            }
+
+            await TearDownAsync().ConfigureAwait(false);
+            if (!Config.AutoReconnect) break;
+            try { await Task.Delay(Config.ReconnectInterval, ct).ConfigureAwait(false); }
+            catch (OperationCanceledException) { break; }
+        }
+    }
+
+    private bool ConnectionLost() => _master is TcpMaster { IsConnected: false };
+
+    private async Task BringUpAsync(CancellationToken ct)
+    {
+        if (Config.Role == DeviceRole.Master)
+        {
+            IModbusMaster master;
+            if (Config.Transport == TransportKind.Tcp)
+            {
+                var tcp = new TcpMaster { ResponseTimeout = Config.ResponseTimeout };
+                using var connectTimeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                connectTimeout.CancelAfter(TimeSpan.FromSeconds(5));
+                try { await tcp.ConnectAsync(Config.Host, Config.Port, connectTimeout.Token).ConfigureAwait(false); }
+                catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+                {
+                    await tcp.DisposeAsync().ConfigureAwait(false);
+                    throw new TimeoutException($"Sem resposta de {Config.Host}:{Config.Port} ao conectar.");
+                }
+                catch { await tcp.DisposeAsync().ConfigureAwait(false); throw; }
+                master = tcp;
+            }
+            else
+            {
+                var rtu = SerialStreamFactory is { } f
+                    ? new RtuMaster(f(), RtuTiming.From(Config.Serial), Config.PortName)
+                    : RtuMaster.OpenSerial(Config.Serial);
+                rtu.ResponseTimeout = Config.ResponseTimeout;
+                master = rtu;
+            }
+            master.TelegramObserved += Forward;
+            _master = master;
+
+            var poller = new Poller(master);
+            poller.PollCompleted += OnPoll;
+            foreach (var p in Config.Polls) poller.Add(p);
+            Poller = poller;
+            poller.Start();
+        }
+        else if (Config.Transport == TransportKind.Tcp)
+        {
+            var slave = new TcpSlave(Processor);
+            foreach (var u in Config.UnitIds) slave.UnitIds.Add(u);
+            slave.TelegramObserved += Forward;
+            slave.Start(IPAddress.Parse(Config.Host), Config.Port);
+            _tcpSlave = slave;
+        }
+        else
+        {
+            var slave = SerialStreamFactory is { } f
+                ? new RtuSlave(f(), RtuTiming.From(Config.Serial), Processor, Config.PortName)
+                : RtuSlave.OpenSerial(Config.Serial, Processor);
+            slave.UnitIds.Clear();
+            foreach (var u in Config.UnitIds) slave.UnitIds.Add(u);
+            slave.TelegramObserved += Forward;
+            slave.Start();
+            _rtuSlave = slave;
+        }
+    }
+
+    private void OnPoll(PollState st)
+    {
+        if (st.LastResult?.Status is MasterStatus.Ok or MasterStatus.Exception)
+        {
+            // Exceção é resposta: o equipamento está vivo.
+            SetState(ConnectionState.Online);
+        }
+        else if (st.ConsecutiveFailures >= Config.FaultAfterFailures)
+        {
+            var why = st.LastResult?.Errors.FirstOrDefault() ?? st.LastResult?.Status.ToString();
+            SetFault($"{st.ConsecutiveFailures} falhas seguidas em \"{st.Definition}\": {why}");
+        }
+    }
+
+    private void Forward(Telegram t) => TelegramObserved?.Invoke(t);
+
+    private async Task TearDownAsync()
+    {
+        if (Poller is { } p) { p.PollCompleted -= OnPoll; await p.DisposeAsync().ConfigureAwait(false); Poller = null; }
+        if (_master is { } m) { m.TelegramObserved -= Forward; await m.DisposeAsync().ConfigureAwait(false); _master = null; }
+        if (_tcpSlave is { } ts) { ts.TelegramObserved -= Forward; await ts.DisposeAsync().ConfigureAwait(false); _tcpSlave = null; }
+        if (_rtuSlave is { } rs) { rs.TelegramObserved -= Forward; await rs.DisposeAsync().ConfigureAwait(false); _rtuSlave = null; }
+    }
+
+    private void SetFault(string error)
+    {
+        LastError = error;
+        LastErrorAt = DateTime.Now;
+        SetState(ConnectionState.Fault, force: true);
+    }
+
+    private void SetState(ConnectionState s, bool force = false)
+    {
+        if (State == s && !force) return;
+        if (s == ConnectionState.Online && State != ConnectionState.Online) OnlineSince = DateTime.Now;
+        State = s;
+        StateChanged?.Invoke(this);
+    }
+
+    private static string Describe(Exception e) => e switch
+    {
+        System.Net.Sockets.SocketException se => $"Falha de rede: {se.SocketErrorCode} ({se.Message})",
+        UnauthorizedAccessException => "Porta serial em uso por outro programa.",
+        FileNotFoundException or IOException when e.Message.Contains("COM", StringComparison.OrdinalIgnoreCase) => $"Porta serial indisponível: {e.Message}",
+        _ => e.Message,
+    };
+
+    public async ValueTask DisposeAsync()
+    {
+        await StopAsync().ConfigureAwait(false);
+        _gate.Dispose();
+    }
+
+    public override string ToString() => $"{Config.Name} ({Config.Summary}) — {State}";
+}

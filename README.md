@@ -68,6 +68,22 @@ Abre também no Visual Studio 2022 17.14+ / 2026 (`ModStudio.slnx`). Precisa do 
   ao fechar, séries com redução que preserva picos) e `CaptureRecorder` (grava em lote, fora da
   thread de captura).
 
+## Mestre e escravo (etapa 3)
+
+- `Slave/RegisterMap` — as quatro tabelas (65536 posições cada), editáveis pela tela e pela rede,
+  com faixas válidas opcionais (fora delas: exceção 02) e evento de alteração (local × remota).
+- `Slave/SlaveProcessor` — responde 01–06, 07, 08/00, 0B, 0F, 10, 11, 16, 17 e 2B/0E. `SlaveBehavior`
+  simula atraso, silêncio (timeout), exceção forçada e funções desabilitadas.
+- `Slave/TcpSlave` e `Slave/RtuSlave` — escravo em TCP (limite de conexões, filtro de Unit ID) e em
+  RTU (endereços atendidos, broadcast sem resposta, CRC errado ignorado). Publicam os telegramas.
+- `Master/Poller` — leituras cíclicas (`PollDefinition`: escravo, função 01–04, endereço,
+  quantidade, intervalo) com últimos valores e contadores, e escritas avulsas entre as leituras.
+- `Devices/Device` — o item da barra lateral: configuração, `StartAsync`/`StopAsync` (o botão
+  rápido) e `State` = Offline, Connecting, Online ou Fault, com `LastError` e reconexão automática.
+  O mestre entra em falha quando não conecta, quando a conexão cai ou após N falhas seguidas no polling.
+- `Devices/DeviceManager` e `ProjectFile` — a lista de devices, os telegramas de todos num evento
+  só (para o analisador) e o arquivo de projeto `.modstudio` em JSON.
+
 ### O que veio do GRTD2000
 
 O GRTD2000 usa o FluentModbus como mestre, que não expõe os frames crus nem o horário de cada
