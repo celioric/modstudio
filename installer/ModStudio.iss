@@ -58,6 +58,12 @@ UninstallDisplayName={#AppName}
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
+; Marca Softenge nas etapas do assistente: faixa grafite com o símbolo nas telas de
+; boas-vindas e de conclusão, e o símbolo no topo das demais. Vários tamanhos para o
+; Inno escolher conforme a escala do Windows (100% a 250%). Feitos a partir de
+; src\ModStudio.App\Assets, em BMP 24 bits (formato que todas as versões do Inno aceitam).
+WizardImageFile=img\wizard-164x314.bmp,img\wizard-192x386.bmp,img\wizard-246x459.bmp,img\wizard-273x556.bmp,img\wizard-328x604.bmp,img\wizard-355x700.bmp,img\wizard-410x797.bmp
+WizardSmallImageFile=img\wizard-small-55x55.bmp,img\wizard-small-64x68.bmp,img\wizard-small-83x80.bmp,img\wizard-small-92x97.bmp,img\wizard-small-110x106.bmp,img\wizard-small-119x123.bmp,img\wizard-small-138x140.bmp
 ; Associação do .modstudio: avisa o Explorer para atualizar os ícones.
 ChangesAssociations=yes
 ; Fecha o ModStudio aberto antes de substituir o executável (Restart Manager).
