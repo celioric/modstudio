@@ -899,10 +899,12 @@ public class NavigationMenuTests
         Directory.CreateDirectory(dir);
         var ws = new Workspace(AppSettings.Load(Path.Combine(dir, "s.json")), new CaptureStore(Path.Combine(dir, "t.db"), deleteOnDispose: true));
         var main = new MainViewModel(ws, new ImmediateDispatcher(), new FakeDialogs());
-        Assert.DoesNotContain(main.Tools, n => n.Key == "tabela");
+        Assert.DoesNotContain(main.Tools, n => n.Key is "tabela" or "escravo");
         main.NavigateTo("tabela");
         Assert.Same(main.DataTable, main.CurrentPage);
         Assert.All(main.Tools, n => Assert.False(n.IsActive));
+        main.NavigateTo("escravo");
+        Assert.Same(main.Slave, main.CurrentPage);
         main.NavigateTo("graficos");
         Assert.Same(main.Charts, main.CurrentPage);
     }

@@ -47,12 +47,15 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         [
             new() { Key = "analise",  Label = "Análise de telegramas", Page = Analysis,   Icon = "M4 6h16M4 12h10M4 18h7M18 15l3 3-3 3" },
             new() { Key = "graficos", Label = "Gráficos",              Page = Charts,     Icon = "M3 3v18h18M7 15l4-5 3 3 5-7" },
-            new() { Key = "escravo",  Label = "Simulador de escravo",  Page = Slave,      Icon = "M5 4h14v6H5zM5 14h14v6H5zM9 7h.01M9 17h.01" },
             new() { Key = "captura",  Label = "Captura (sniffer)",     Page = Capture,    Icon = "M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 12l7-7" },
             new() { Key = "estat",    Label = "Estatísticas",          Page = Statistics, Icon = "M6 20V10M12 20V4M18 20v-7" },
         ];
-        // A Tabela de dados abre pelo clique no device mestre da barra lateral: fora do menu.
-        _hidden = [new() { Key = "tabela", Label = "Tabela de dados", Page = DataTable, Icon = "M3 5h18v14H3zM3 10h18M9 5v14" }];
+        // Tabela de dados e Simulador abrem pelo clique no device (mestre / escravo) da barra lateral: fora do menu.
+        _hidden =
+        [
+            new() { Key = "tabela",  Label = "Tabela de dados",      Page = DataTable, Icon = "M3 5h18v14H3zM3 10h18M9 5v14" },
+            new() { Key = "escravo", Label = "Simulador de escravo", Page = Slave,     Icon = "M5 4h14v6H5zM5 14h14v6H5zM9 7h.01M9 17h.01" },
+        ];
         Footer =
         [
             new() { Key = "config", Label = "Configurações", Page = Settings, Icon = "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" },
