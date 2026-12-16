@@ -51,16 +51,52 @@
             </ItemsControl>
         </Border>
 
-        <!-- Contadores da leitura selecionada -->
-        <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="24,8"
-                Visibility="{Binding HasTab, Converter={StaticResource BoolToVis}}">
-            <DockPanel DataContext="{Binding SelectedTab}">
-                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" TextBlock.FontSize="13">
-                    <TextBlock Text="Tx " /><TextBlock Text="{Binding Tx}" FontWeight="SemiBold" FontFamily="{StaticResource MonoFont}" Margin="0,0,18,0" />
-                    <TextBlock Text="Erros " /><TextBlock Text="{Binding Errors}" FontWeight="SemiBold" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource ErrorBrush}" Margin="0,0,18,0" />
-                    <TextBlock Text="Última resposta " /><TextBlock Text="{Binding LastResponse}" FontWeight="SemiBold" FontFamily="{StaticResource MonoFont}" />
+        <!-- Device em destaque (nome, estado) e contadores da leitura selecionada -->
+        <Border Grid.Row="2" Background="{StaticResource SurfaceAltBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="24,12"
+                Visibility="{Binding HasDevice, Converter={StaticResource BoolToVis}}">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center" TextBlock.FontSize="13"
+                            DataContext="{Binding SelectedTab}" Visibility="{Binding Converter={StaticResource NullToVis}}">
+                    <TextBlock Text="Tx " Foreground="{StaticResource MutedTextBrush}" /><TextBlock Text="{Binding Tx}" FontWeight="SemiBold" FontFamily="{StaticResource MonoFont}" Margin="0,0,18,0" />
+                    <TextBlock Text="Erros " Foreground="{StaticResource MutedTextBrush}" /><TextBlock Text="{Binding Errors}" FontWeight="SemiBold" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource ErrorBrush}" Margin="0,0,18,0" />
+                    <TextBlock Text="Última resposta " Foreground="{StaticResource MutedTextBrush}" /><TextBlock Text="{Binding LastResponse}" FontWeight="SemiBold" FontFamily="{StaticResource MonoFont}" />
                 </StackPanel>
-                <TextBlock Text="{Binding LastError}" Foreground="{StaticResource ErrorBrush}" FontSize="13" VerticalAlignment="Center" />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <!-- LED de estado, como na barra lateral -->
+                    <Grid Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <Ellipse Fill="{Binding DeviceState, Converter={StaticResource StateToLed}}" Opacity="0.25" />
+                        <Ellipse Width="10" Height="10" Fill="{Binding DeviceState, Converter={StaticResource StateToLed}}" />
+                    </Grid>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding DeviceName}" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis" />
+                            <Border Background="{StaticResource GrafiteBrush}" CornerRadius="4" Padding="8,2" Margin="12,0,0,0" VerticalAlignment="Center"
+                                    Visibility="{Binding SelectedTab, Converter={StaticResource NullToVis}}" ToolTip="ID do escravo (Unit ID) consultado nesta leitura">
+                                <TextBlock Text="{Binding SelectedTab.UnitIdText}" Foreground="{StaticResource PapelBrush}" FontFamily="{StaticResource MonoFont}" FontSize="13" FontWeight="SemiBold" />
+                            </Border>
+                            <TextBlock Text="{Binding DeviceStateText}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="14,2,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{StaticResource NeutralBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding DeviceState}" Value="Online"><Setter Property="Foreground" Value="{StaticResource OkBrush}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding DeviceState}" Value="Connecting"><Setter Property="Foreground" Value="{StaticResource WarnBrush}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding DeviceState}" Value="Fault"><Setter Property="Foreground" Value="{StaticResource ErrorBrush}" /></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                        <TextBlock Text="{Binding DeviceSummary}" Style="{StaticResource Muted}" FontSize="13" Margin="0,1,0,0" />
+                        <TextBlock Text="{Binding SelectedTab.LastError}" Foreground="{StaticResource ErrorBrush}" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"
+                                   Visibility="{Binding SelectedTab.LastError, Converter={StaticResource NullToVis}}" />
+                    </StackPanel>
+                </Grid>
             </DockPanel>
         </Border>
 
@@ -98,6 +134,11 @@
                         </Style>
                     </DataGrid.RowStyle>
                     <DataGrid.Columns>
+                        <DataGridTextColumn Header="ID" Binding="{Binding UnitId}" Width="48">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Mono}" />
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
                         <DataGridTextColumn Header="Endereço" Binding="{Binding AddressText}" Width="100">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}" /><Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" /></Style>

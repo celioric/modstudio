@@ -15,6 +15,8 @@ public sealed partial class RegisterRowViewModel : ObservableObject
 {
     public required DataTable Table { get; init; }
     public required ushort Address { get; init; }
+    /// <summary>ID do escravo (Unit ID) que responde por este endereço.</summary>
+    public byte UnitId { get; init; }
     [ObservableProperty] private string _addressText = "";
     [ObservableProperty] private string _name = "";
     [ObservableProperty] private string _format = "";
@@ -37,6 +39,8 @@ public sealed partial class PollTabViewModel : ObservableObject
 
     public PollDefinition Definition { get; }
     public ObservableCollection<RegisterRowViewModel> Rows { get; } = [];
+    public string UnitIdText => $"ID {Definition.UnitId}";
+    internal void DefinitionChanged() => OnPropertyChanged(nameof(UnitIdText));
 
     [ObservableProperty] private string _header = "";
     [ObservableProperty] private string _tx = "0";
@@ -82,6 +86,23 @@ public sealed partial class DataTableViewModel : PageViewModel, IDisposable
     public bool HasTab => SelectedTab is not null;
     public bool IsOnline => Device?.State == ConnectionState.Online;
 
+    // Faixa de destaque do device acima da grade.
+    public string DeviceName => Device?.Config.Name ?? "";
+    public string DeviceSummary => Device is { } d ? DeviceItemViewModel.Describe(d.Config) : "";
+    public ConnectionState DeviceState => Device?.State ?? ConnectionState.Offline;
+    public string DeviceStateText => Device is { } d
+        ? DeviceItemViewModel.StateTextOf(d) + (d.State == ConnectionState.Fault && d.LastError is { Length: > 0 } e ? $" · {e}" : "")
+        : "";
+
+    private void NotifyDevice()
+    {
+        OnPropertyChanged(nameof(IsOnline));
+        OnPropertyChanged(nameof(DeviceName));
+        OnPropertyChanged(nameof(DeviceSummary));
+        OnPropertyChanged(nameof(DeviceState));
+        OnPropertyChanged(nameof(DeviceStateText));
+    }
+
     public string EmptyMessage => Device switch
     {
         null => "Selecione um device mestre na barra lateral, ou adicione um.",
@@ -96,7 +117,8 @@ public sealed partial class DataTableViewModel : PageViewModel, IDisposable
     {
         var keepId = SelectedTab?.Definition.Id;
         Tabs.Clear();
-        Subtitle = Device is { } d ? $"{d.Config.Name} · {DeviceItemViewModel.Describe(d.Config)}" : "";
+        Subtitle = "Leituras cíclicas do device mestre";
+        NotifyDevice();
         if (HasDevice)
         {
             foreach (var p in Device!.Config.Polls) Tabs.Add(BuildTab(p));
@@ -118,7 +140,7 @@ public sealed partial class DataTableViewModel : PageViewModel, IDisposable
         var n = _ws.Settings.AddressNotation;
         var table = PollEditorViewModel.TableOf(p.Function);
         string first = AddressFormat.Format(table, p.Address, n), last = AddressFormat.Format(table, p.Address + p.Quantity - 1, n);
-        tab.Header = (string.IsNullOrWhiteSpace(p.Name) ? $"Escravo {p.UnitId} · {(byte)p.Function:X2}" : p.Name) + $" · {first}–{last}";
+        tab.Header = (string.IsNullOrWhiteSpace(p.Name) ? $"FC{(byte)p.Function:X2}" : p.Name) + $" · ID {p.UnitId} · {first}–{last}";
         tab.Rows.Clear();
         int skip = 0;
         RegisterTag? spanning = null;
@@ -126,7 +148,7 @@ public sealed partial class DataTableViewModel : PageViewModel, IDisposable
         {
             ushort addr = (ushort)(p.Address + i);
             var tag = Device!.Config.FindTag(table, addr);
-            var row = new RegisterRowViewModel { Table = table, Address = addr, AddressText = AddressFormat.Format(table, addr, n) };
+            var row = new RegisterRowViewModel { Table = table, Address = addr, UnitId = p.UnitId, AddressText = AddressFormat.Format(table, addr, n) };
             if (skip > 0)
             {
                 row.IsContinuation = true;
@@ -167,7 +189,7 @@ public sealed partial class DataTableViewModel : PageViewModel, IDisposable
     /// <summary>Copia os valores do poller para as linhas (timer de 250 ms com a tela visível).</summary>
     public void Update()
     {
-        OnPropertyChanged(nameof(IsOnline));
+        NotifyDevice();
         if (Device?.Poller is not { } poller) { foreach (var t in Tabs) { t.LastError = null; t.HasError = false; } return; }
         var states = poller.Polls.ToDictionary(s => s.Definition.Id);
         var now = DateTime.UtcNow;
@@ -261,6 +283,7 @@ public sealed partial class DataTableViewModel : PageViewModel, IDisposable
         Device.Poller?.Add(tab.Definition);
         _ws.MarkDirty();
         tab.LastUpdate = null;
+        tab.DefinitionChanged();
         FillTab(tab);
         Update();
     }

@@ -43,17 +43,20 @@ public sealed partial class DeviceItemViewModel : ObservableObject, IDisposable
         State = Device.State;
         IsOn = Device.IsStarted;
         ErrorText = Device.State == ConnectionState.Fault ? Device.LastError : null;
-        StateText = Device.State switch
-        {
-            ConnectionState.Online     => Device.OnlineSince is { } since ? $"Online desde {since:HH:mm:ss}" : "Online",
-            ConnectionState.Connecting => "Conectando…",
-            ConnectionState.Fault      => Config.AutoReconnect && Device.IsStarted ? $"Falha · tentando de novo a cada {Config.ReconnectInterval.TotalSeconds:0} s" : "Falha",
-            _                          => "Offline",
-        };
+        StateText = StateTextOf(Device);
         OnPropertyChanged(nameof(ToggleTip));
         OnPropertyChanged(nameof(IsMaster));
         OnPropertyChanged(nameof(IsSlave));
     }
+
+    /// <summary>Estado em texto curto (barra lateral e faixa do device na Tabela de dados).</summary>
+    public static string StateTextOf(Device d) => d.State switch
+    {
+        ConnectionState.Online     => d.OnlineSince is { } since ? $"Online desde {since:HH:mm:ss}" : "Online",
+        ConnectionState.Connecting => "Conectando…",
+        ConnectionState.Fault      => d.Config.AutoReconnect && d.IsStarted ? $"Falha · tentando de novo a cada {d.Config.ReconnectInterval.TotalSeconds:0} s" : "Falha",
+        _                          => "Offline",
+    };
 
     public static string Describe(DeviceConfig c)
     {

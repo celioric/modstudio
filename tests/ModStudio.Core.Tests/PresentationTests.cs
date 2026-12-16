@@ -205,6 +205,13 @@ public class PresentationTests
         await Until(() => master.State == ConnectionState.Online, ui);
         await Until(() => main.DataTable.SelectedTab!.Rows.Single(r => r.Address == 2).Value == "68,4", ui);
         Assert.Equal("Temperatura", main.DataTable.SelectedTab!.Rows.Single(r => r.Address == 2).Name);
+        // Device em destaque acima da grade, com o ID do escravo na faixa, na aba e em cada linha.
+        Assert.Equal("CLP", main.DataTable.DeviceName);
+        Assert.Equal(ConnectionState.Online, main.DataTable.DeviceState);
+        Assert.StartsWith("Online", main.DataTable.DeviceStateText);
+        Assert.Equal("ID 1", main.DataTable.SelectedTab!.UnitIdText);
+        Assert.Contains("ID 1", main.DataTable.SelectedTab!.Header);
+        Assert.All(main.DataTable.SelectedTab!.Rows, r => Assert.Equal(1, r.UnitId));
 
         // 3. Escrita pelo mestre chega ao escravo.
         dialogs.OnShow = d => { ((WriteValueViewModel)d).Value = "70,0"; return true; };
