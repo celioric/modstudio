@@ -868,3 +868,21 @@ public class BitsPanelTests
         Assert.False(b.SwapWords);
     }
 }
+
+public class NavigationMenuTests
+{
+    [Fact]
+    public void Data_table_is_not_in_the_menu_but_still_opens()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), $"ms-nav-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(dir);
+        var ws = new Workspace(AppSettings.Load(Path.Combine(dir, "s.json")), new CaptureStore(Path.Combine(dir, "t.db"), deleteOnDispose: true));
+        var main = new MainViewModel(ws, new ImmediateDispatcher(), new FakeDialogs());
+        Assert.DoesNotContain(main.Tools, n => n.Key == "tabela");
+        main.NavigateTo("tabela");
+        Assert.Same(main.DataTable, main.CurrentPage);
+        Assert.All(main.Tools, n => Assert.False(n.IsActive));
+        main.NavigateTo("graficos");
+        Assert.Same(main.Charts, main.CurrentPage);
+    }
+}
