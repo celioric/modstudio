@@ -1,4 +1,6 @@
 ﻿# Gera o instalador do Softenge ModStudio e a versão portátil (um único .exe).
+# DESCONTINUADO (16/12/2026): a distribuição é só portátil, gerada por build-portatil.ps1 na raiz.
+# Mantido como referência; não é mais executado.
 #
 # Pré-requisitos (só nesta máquina, não no PC de destino):
 #   - SDK do .NET 10:  winget install Microsoft.DotNet.SDK.10

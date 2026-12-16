@@ -15,7 +15,8 @@ modos mestre e escravo, em Modbus TCP e Modbus RTU. Substitui Modscan, Modsim e 
 | `src/ModStudio.App` | Aplicação WPF: splash, janela principal, telas, diálogos e gráfico (ScottPlot). |
 | `tools/ModStudio.FrameGen` | Linha de comando do gerador, grava CSV de rastreio. |
 | `tests/ModStudio.Core.Tests` | Testes xUnit do núcleo, do gerador, de mestre/escravo e da lógica das telas. |
-| `installer/` | Instalador (Inno Setup 6) e `.zip` portátil. |
+| `build-portatil.ps1` | Gera a versão portátil em `dist\`. |
+| `installer/` | Instalador Inno Setup 6, **descontinuado** (mantido só como referência). |
 
 ## Compilar e testar
 
@@ -119,29 +120,34 @@ duplo clique edita, botão direito duplica ou remove.
   (Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+Shift+S) e lista de recentes na faixa do projeto.
 
 Configurações do programa (notação de endereço Modicon 40001 ou protocolo 0-based, timeouts do
-analisador, portas TCP do sniffer, retenção) ficam em `%APPDATA%\Softenge\ModStudio\settings.json`.
+analisador, portas TCP do sniffer, retenção) ficam em `ModStudio-dados\settings.json`, ao lado do
+`.exe` portátil. Rodando pelo `dotnet run`, ficam em `%APPDATA%\Softenge\ModStudio\settings.json`.
 
-## Instalador
+## Versão portátil
+
+A distribuição é **só portátil** (decidido em 16/12/2026): um único `.exe`, sem instalação.
 
 ```powershell
-winget install JRSoftware.InnoSetup
-powershell -ExecutionPolicy Bypass -File installer\build-setup.ps1
+powershell -ExecutionPolicy Bypass -File build-portatil.ps1
 ```
 
-Saída em `installer\build\`: `setup\ModStudio-Setup-<versão>.exe` e a versão portátil
-`ModStudio-v<versão>-portatil.exe`. As duas levam o .NET junto (o PC de destino não precisa de nada).
+Saída: `dist\ModStudio-v<versão>-portatil.exe` (~71 MB, leva o .NET junto; o PC de destino não
+precisa de nada). A versão vem de `<Version>` em `Directory.Build.props`.
 
-**Portátil:** um único `.exe`, roda sem instalar (pendrive, PC sem administrador). Grava
-configurações, base temporária e `erros.log` em `ModStudio-dados\` ao lado do `.exe`; se essa pasta
-não aceitar escrita, usa as pastas do usuário. Não associa `.modstudio` nem cria atalhos. A primeira
-execução demora um pouco mais (extrai as bibliotecas nativas). A versão em pasta também vira portátil
-com um arquivo `modstudio.portable` ao lado do executável. A versão vem de `<Version>` em `Directory.Build.props`. Não troque o `AppId` em
-`installer/ModStudio.iss`: é por ele que uma versão nova encontra a instalada. O `.iss` precisa de
-UTF-8 com BOM, senão o Inno mostra os acentos trocados.
+- Roda de qualquer pasta, inclusive pendrive, sem administrador.
+- Grava configurações, base temporária e `erros.log` em `ModStudio-dados\` ao lado do `.exe`; se
+  essa pasta não aceitar escrita, usa as pastas do usuário (`%APPDATA%`, `%TEMP%`).
+- Na 1ª execução o .NET extrai ~23 MB de bibliotecas nativas em `%TEMP%\.net` (pode ser apagado;
+  é recriado quando preciso). Por isso a primeira abertura demora um pouco mais.
+- Ao abrir, apaga bases temporárias de sessões que não fecharam direito.
+- Não associa `.modstudio` nem cria atalhos: abra projetos com Ctrl+O ou pelo botão Recentes.
+- Uma publicação em pasta também vira portátil com um arquivo `modstudio.portable` ao lado do executável.
 
-O Npcap não vai junto (a licença gratuita não permite redistribuir). O instalador verifica se ele
-existe e, se não, oferece abrir https://npcap.com/#download. Sem Npcap só a captura de rede fica
-indisponível.
+O Npcap não vai junto (a licença gratuita não permite redistribuir). Sem ele só a captura de rede
+fica indisponível; as telas Captura e Sobre avisam e oferecem abrir https://npcap.com/#download.
+
+O instalador antigo (`installer/`, Inno Setup) não é mais gerado. Se voltar a ser usado, não troque
+o `AppId` em `installer/ModStudio.iss`.
 
 ## Gerador de frames
 
