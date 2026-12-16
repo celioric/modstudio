@@ -17,13 +17,11 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!-- Nome do produto. "reports" nunca ganha mais peso que "softenge" (regra 6),
-                 então a assinatura completa fica discreta, no canto superior direito. -->
+            <!-- Nome do produto. A marca aparece só na assinatura do canto superior direito
+                 (grande o bastante para "reports" ficar legível). -->
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="softenge" Foreground="{StaticResource PapelSuaveBrush}"
-                           FontSize="18" FontWeight="SemiBold" />
                 <TextBlock Text="ModStudio" Foreground="{StaticResource PapelBrush}"
-                           FontSize="52" FontWeight="Bold" Margin="-2,-6,0,0" />
+                           FontSize="52" FontWeight="Bold" Margin="-2,0,0,0" />
                 <Rectangle Width="56" Height="4" Fill="{StaticResource LaranjaBrush}"
                            HorizontalAlignment="Left" Margin="0,10,0,14" />
                 <TextBlock Text="Modbus Tools for Automation"
@@ -31,7 +29,7 @@
             </StackPanel>
 
             <Image Source="pack://application:,,,/Assets/assinatura-horizontal-negativa.png"
-                   Height="34" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-16,0,0"
+                   Height="52" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-18,0,0"
                    RenderOptions.BitmapScalingMode="HighQuality" />
 
             <StackPanel Grid.Row="1" Margin="0,0,0,10">
