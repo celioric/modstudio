@@ -140,7 +140,9 @@ precisa de nada). A versão vem de `<Version>` em `Directory.Build.props`.
 - Na 1ª execução o .NET extrai ~23 MB de bibliotecas nativas em `%TEMP%\.net` (pode ser apagado;
   é recriado quando preciso). Por isso a primeira abertura demora um pouco mais.
 - Ao abrir, apaga bases temporárias de sessões que não fecharam direito.
-- Não associa `.modstudio` nem cria atalhos: abra projetos com Ctrl+O ou pelo botão Recentes.
+- Duplo clique em `.modstudio`: Configurações › Arquivos de projeto › "Abrir .modstudio com este ModStudio"
+  (grava em HKCU, sem administrador). Se o `.exe` mudar de pasta, a associação é corrigida ao abrir.
+  Não cria atalhos.
 - Uma publicação em pasta também vira portátil com um arquivo `modstudio.portable` ao lado do executável.
 
 O Npcap não vai junto (a licença gratuita não permite redistribuir). Sem ele só a captura de rede

@@ -47,16 +47,31 @@
                 <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}" Style="{StaticResource PageSubtitle}" VerticalAlignment="Center" FontSize="13" />
                 <StackPanel Orientation="Horizontal">
                     <Grid Width="360">
-                        <TextBox Style="{StaticResource Field}" Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged, Delay=300}" Padding="28,0,8,0"
+                        <TextBox x:Name="FilterBox" Style="{StaticResource Field}" Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged, Delay=300}" Padding="28,0,8,0"
                                  ToolTip="Ex.: escravo=3 fc=3 end=40001 canal=CLP — ou um trecho de hex (01 03 00)" />
                         <Viewbox Width="14" Height="14" HorizontalAlignment="Left" Margin="10,0,0,0" IsHitTestVisible="False">
                             <Canvas Width="24" Height="24">
                                 <Path Data="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5" Stroke="{StaticResource MutedTextBrush}" StrokeThickness="2" />
                             </Canvas>
                         </Viewbox>
+                        <!-- Texto de exemplo: some assim que o campo recebe o foco (não espera digitar). -->
                         <TextBlock Text="Filtro: escravo=3 fc=3 end=40001 canal=CLP" Foreground="{StaticResource MutedTextBrush}" FontSize="13"
-                                   Margin="29,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
-                                   Visibility="{Binding FilterText, Converter={StaticResource NullToVis}, ConverterParameter=inverso}" />
+                                   Margin="29,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding Text, ElementName=FilterBox}" Value="" />
+                                                <Condition Binding="{Binding IsKeyboardFocused, ElementName=FilterBox}" Value="False" />
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                     </Grid>
                     <ItemsControl ItemsSource="{Binding QuickFilters}" Margin="10,0,0,0">
                         <ItemsControl.ItemsPanel>

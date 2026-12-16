@@ -534,3 +534,88 @@ public class TempStoreCleanupTests
         finally { Directory.Delete(dir, recursive: true); }
     }
 }
+
+internal sealed class FakeAssociation(string current) : IFileAssociation
+{
+    public string? Registered;
+    public int Registrations;
+    public string CurrentExe { get; } = current;
+    public string? RegisteredExe() => Registered;
+    public void Register() { Registered = CurrentExe; Registrations++; }
+    public void Unregister() => Registered = null;
+}
+
+public class FileAssociationTests
+{
+    [Theory]
+    [InlineData("\"C:\\Ferramentas\\ModStudio v1\\ModStudio.exe\" \"%1\"", "C:\\Ferramentas\\ModStudio v1\\ModStudio.exe")]
+    [InlineData("C:\\ModStudio.exe \"%1\"", "C:\\ModStudio.exe")]
+    [InlineData("C:\\ModStudio.exe", "C:\\ModStudio.exe")]
+    [InlineData("", null)]
+    [InlineData(null, null)]
+    public void Exe_from_command(string? command, string? expected) =>
+        Assert.Equal(expected, FileAssociation.ExeFromCommand(command));
+
+    [Fact]
+    public void Command_round_trip() =>
+        Assert.Equal(@"D:\pen drive\ModStudio.exe", FileAssociation.ExeFromCommand(FileAssociation.CommandFor(@"D:\pen drive\ModStudio.exe")));
+
+    private static (SettingsViewModel Vm, FakeAssociation Assoc, string Exe) Create(string? registered)
+    {
+        string dir = Path.Combine(Path.GetTempPath(), $"ms-assoc-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(dir);
+        string exe = Path.Combine(dir, "ModStudio.exe");
+        File.WriteAllText(exe, "");
+        var assoc = new FakeAssociation(exe) { Registered = registered };
+        var settings = AppSettings.Load(Path.Combine(dir, "settings.json"));
+        var ws = new Workspace(settings, new CaptureStore(Path.Combine(dir, "t.db"), deleteOnDispose: true));
+        return (new SettingsViewModel(ws, new FakeDialogs(), assoc), assoc, exe);
+    }
+
+    [Fact]
+    public void Associate_and_remove()
+    {
+        var (vm, assoc, exe) = Create(null);
+        Assert.True(vm.AssociationAvailable);
+        Assert.False(vm.AssociatedHere);
+        Assert.Contains("ainda não abrem", vm.AssociationText);
+
+        vm.AssociateCommand.Execute(null);
+        Assert.Equal(exe, assoc.Registered);
+        Assert.True(vm.AssociatedHere);
+
+        vm.RemoveAssociationCommand.Execute(null);
+        Assert.Null(assoc.Registered);
+        Assert.False(vm.AssociatedHere);
+    }
+
+    [Fact]
+    public void Moved_exe_is_repaired_on_start()
+    {
+        var (vm, assoc, exe) = Create(@"Z:\nao-existe\ModStudio.exe");
+        Assert.Contains("não existe mais", vm.AssociationText);
+        Assert.True(vm.RepairStaleAssociation());
+        Assert.Equal(exe, assoc.Registered);
+        Assert.True(vm.AssociatedHere);
+    }
+
+    [Fact]
+    public void Another_existing_copy_is_left_alone()
+    {
+        string other = Path.Combine(Path.GetTempPath(), $"ms-outro-{Guid.NewGuid():N}.exe");
+        File.WriteAllText(other, "");
+        try
+        {
+            var (vm, assoc, _) = Create(other);
+            Assert.False(vm.RepairStaleAssociation());
+            Assert.Equal(0, assoc.Registrations);
+            Assert.Contains("outra cópia", vm.AssociationText);
+        }
+        finally { File.Delete(other); }
+    }
+
+    [Fact]
+    public void Without_association_service_nothing_shows() =>
+        Assert.False(new SettingsViewModel(new Workspace(AppSettings.Load(Path.Combine(Path.GetTempPath(), $"ms-{Guid.NewGuid():N}.json")),
+            new CaptureStore(Path.Combine(Path.GetTempPath(), $"ms-{Guid.NewGuid():N}.db"), deleteOnDispose: true)), new FakeDialogs()).AssociationAvailable);
+}

@@ -9,11 +9,15 @@ public sealed partial class SettingsViewModel : PageViewModel
     private readonly Workspace _ws;
     private readonly IDialogService _dialogs;
 
-    public SettingsViewModel(Workspace ws, IDialogService dialogs)
+    private readonly IFileAssociation? _assoc;
+
+    public SettingsViewModel(Workspace ws, IDialogService dialogs, IFileAssociation? associations = null)
     {
         _ws = ws;
         _dialogs = dialogs;
+        _assoc = associations;
         Load();
+        LoadAssociation();
     }
 
     public override string Title => "Configurações";
@@ -35,7 +39,78 @@ public sealed partial class SettingsViewModel : PageViewModel
     public string DatabasePath => _ws.Store.Path;
     public string SettingsPath => _ws.Settings.FilePath ?? "";
 
-    protected override void OnShown() { Load(); Message = null; }
+    protected override void OnShown() { Load(); LoadAssociation(); Message = null; }
+
+    // ── Arquivos .modstudio (duplo clique) ────────────────────────────────
+
+    /// <summary>Falso quando o app não sabe mexer na associação (testes, outro sistema).</summary>
+    public bool AssociationAvailable => _assoc is not null;
+    [ObservableProperty] private bool _associatedHere;
+    [ObservableProperty] private string _associationText = "";
+
+    private void LoadAssociation()
+    {
+        if (_assoc is null) return;
+        string? exe = _assoc.RegisteredExe();
+        AssociatedHere = FileAssociation.SamePath(exe, _assoc.CurrentExe);
+        AssociationText = exe is null
+            ? "Os arquivos .modstudio ainda não abrem com o ModStudio."
+            : AssociatedHere
+                ? "Duplo clique em um arquivo .modstudio abre o projeto neste ModStudio."
+                : File.Exists(exe)
+                    ? $"Os arquivos .modstudio abrem com outra cópia do ModStudio: {exe}"
+                    : $"A associação aponta para um ModStudio que não existe mais: {exe}";
+    }
+
+    [RelayCommand]
+    private void Associate()
+    {
+        if (_assoc is null) return;
+        try
+        {
+            _assoc.Register();
+            Message = "Pronto: duplo clique em um arquivo .modstudio abre o projeto neste ModStudio.";
+        }
+        catch (Exception e) when (e is UnauthorizedAccessException or IOException or System.Security.SecurityException)
+        {
+            _dialogs.ShowError("Arquivos .modstudio", $"Não foi possível gravar a associação: {e.Message}");
+        }
+        LoadAssociation();
+    }
+
+    [RelayCommand]
+    private void RemoveAssociation()
+    {
+        if (_assoc is null) return;
+        try
+        {
+            _assoc.Unregister();
+            Message = "Associação removida: os arquivos .modstudio não abrem mais com duplo clique.";
+        }
+        catch (Exception e) when (e is UnauthorizedAccessException or IOException or System.Security.SecurityException)
+        {
+            _dialogs.ShowError("Arquivos .modstudio", $"Não foi possível remover a associação: {e.Message}");
+        }
+        LoadAssociation();
+    }
+
+    /// <summary>
+    /// Na abertura: se a associação aponta para um ModStudio que foi movido ou apagado (comum na
+    /// versão portátil), passa a apontar para este. Não mexe em associação com outra cópia que existe.
+    /// </summary>
+    public bool RepairStaleAssociation()
+    {
+        if (_assoc is null) return false;
+        try
+        {
+            string? exe = _assoc.RegisteredExe();
+            if (exe is null || File.Exists(exe) || FileAssociation.SamePath(exe, _assoc.CurrentExe)) return false;
+            _assoc.Register();
+            return true;
+        }
+        catch (Exception e) when (e is UnauthorizedAccessException or IOException or System.Security.SecurityException) { return false; }
+        finally { LoadAssociation(); }
+    }
 
     private void Load()
     {

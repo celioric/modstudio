@@ -29,7 +29,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     private readonly IUiDispatcher _ui;
     private readonly IDialogService _dialogs;
 
-    public MainViewModel(Workspace ws, IUiDispatcher ui, IDialogService dialogs)
+    public MainViewModel(Workspace ws, IUiDispatcher ui, IDialogService dialogs, IFileAssociation? associations = null)
     {
         _ws = ws;
         _ui = ui;
@@ -40,7 +40,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         Slave      = new SlaveViewModel(ws, ui, dialogs);
         Capture    = new CaptureViewModel(ws, ui, dialogs);
         Statistics = new StatisticsViewModel(ws, ui);
-        Settings   = new SettingsViewModel(ws, dialogs);
+        Settings   = new SettingsViewModel(ws, dialogs, associations);
         About      = new AboutViewModel(dialogs);
 
         Tools =

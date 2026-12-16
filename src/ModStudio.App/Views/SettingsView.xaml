@@ -52,6 +52,21 @@
                     </StackPanel>
                 </Border>
 
+                <Border Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="{Binding AssociationAvailable, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="Arquivos de projeto (.modstudio)" Style="{StaticResource CardTitle}" />
+                        <TextBlock Text="{Binding AssociationText}" TextWrapping="Wrap" FontSize="13" />
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <Button Style="{StaticResource PrimaryButton}" Content="Abrir .modstudio com este ModStudio" Command="{Binding AssociateCommand}"
+                                    Visibility="{Binding AssociatedHere, Converter={StaticResource BoolToVis}, ConverterParameter=inverso}" />
+                            <Button Style="{StaticResource ToolButton}" Content="Remover associação" Command="{Binding RemoveAssociationCommand}"
+                                    Visibility="{Binding AssociatedHere, Converter={StaticResource BoolToVis}}" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                   Text="Vale só para o seu usuário do Windows e não pede administrador. Se mover o .exe de pasta, a associação é corrigida na próxima vez que o ModStudio abrir." />
+                    </StackPanel>
+                </Border>
+
                 <Border Style="{StaticResource Card}" Margin="0,16,0,0">
                     <StackPanel>
                         <TextBlock Text="Base temporária (gráficos)" Style="{StaticResource CardTitle}" />

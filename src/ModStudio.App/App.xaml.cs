@@ -53,7 +53,9 @@ public partial class App : Application
 
             splash.SetStatus("Preparando a interface…");
             var dialogs = new DialogService();
-            _main = new MainViewModel(_workspace, new WpfDispatcher(Dispatcher), dialogs);
+            _main = new MainViewModel(_workspace, new WpfDispatcher(Dispatcher), dialogs, new RegistryFileAssociation());
+            // Portátil movido de pasta: a associação do .modstudio passa a apontar para este .exe.
+            _main.Settings.RepairStaleAssociation();
             _main.About.DataLocation = _paths.IsPortable
                 ? $"Versão portátil: configurações e base temporária em {Path.GetDirectoryName(_paths.SettingsFile)}"
                 : $"Configurações em {Path.GetDirectoryName(_paths.SettingsFile)}";
