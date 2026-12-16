@@ -25,15 +25,6 @@ public partial class TelegramListPanel : UserControl
         if (_vm is not null) { _vm.ScrollToEndRequested += ScrollToEnd; _vm.PropertyChanged += OnVmChanged; }
     }
 
-    /// <summary>Mantém o detalhe dentro do espaço: lista com pelo menos 360 px + divisor de 16.</summary>
-    private void ListArea_SizeChanged(object sender, SizeChangedEventArgs e)
-    {
-        double room = ListArea.ActualWidth - 360 - 16;
-        DetailColumn.MaxWidth = Math.Max(DetailColumn.MinWidth, Math.Min(460, room));
-        if (DetailColumn.ActualWidth > DetailColumn.MaxWidth)
-            DetailColumn.Width = new GridLength(DetailColumn.MaxWidth);
-    }
-
     private void ScrollToEnd()
     {
         if (List.Items.Count > 0) List.ScrollIntoView(List.Items[^1]);
