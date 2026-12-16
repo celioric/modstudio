@@ -55,12 +55,62 @@
         <Border Grid.Row="2" Background="{StaticResource SurfaceAltBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="24,12"
                 Visibility="{Binding HasDevice, Converter={StaticResource BoolToVis}}">
             <DockPanel>
-                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center" TextBlock.FontSize="13"
-                            DataContext="{Binding SelectedTab}" Visibility="{Binding Converter={StaticResource NullToVis}}">
-                    <TextBlock Text="Tx " Foreground="{StaticResource MutedTextBrush}" /><TextBlock Text="{Binding Tx}" FontWeight="SemiBold" FontFamily="{StaticResource MonoFont}" Margin="0,0,18,0" />
-                    <TextBlock Text="Erros " Foreground="{StaticResource MutedTextBrush}" /><TextBlock Text="{Binding Errors}" FontWeight="SemiBold" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource ErrorBrush}" Margin="0,0,18,0" />
-                    <TextBlock Text="Última resposta " Foreground="{StaticResource MutedTextBrush}" /><TextBlock Text="{Binding LastResponse}" FontWeight="SemiBold" FontFamily="{StaticResource MonoFont}" />
-                </StackPanel>
+                <!-- Contadores da leitura selecionada: rótulo pequeno em cima, valor grande embaixo,
+                     colunas separadas por linhas finas e alinhadas à direita. -->
+                <Grid DockPanel.Dock="Right" VerticalAlignment="Center" Margin="24,0,0,0"
+                      DataContext="{Binding SelectedTab}" Visibility="{Binding Converter={StaticResource NullToVis}, FallbackValue=Collapsed}">
+                    <Grid.Resources>
+                        <Style x:Key="StatLabel" TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+                            <Setter Property="FontSize" Value="12" />
+                            <Setter Property="HorizontalAlignment" Value="Right" />
+                        </Style>
+                        <Style x:Key="StatValue" TargetType="TextBlock">
+                            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+                            <Setter Property="FontSize" Value="22" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                            <Setter Property="HorizontalAlignment" Value="Right" />
+                            <Setter Property="Margin" Value="0,2,0,0" />
+                        </Style>
+                        <Style x:Key="StatDivider" TargetType="Rectangle">
+                            <Setter Property="Width" Value="1" />
+                            <Setter Property="Fill" Value="{StaticResource BorderBrush}" />
+                            <Setter Property="Margin" Value="20,2" />
+                        </Style>
+                    </Grid.Resources>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" MinWidth="64" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" MinWidth="64" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" MinWidth="110" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Tx" Style="{StaticResource StatLabel}" />
+                        <TextBlock Text="{Binding Tx}" Style="{StaticResource StatValue}" />
+                    </StackPanel>
+                    <Rectangle Grid.Column="1" Style="{StaticResource StatDivider}" />
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Erros" Style="{StaticResource StatLabel}" />
+                        <TextBlock Text="{Binding Errors}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource StatValue}">
+                                    <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Errors}" Value="0">
+                                            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                    <Rectangle Grid.Column="3" Style="{StaticResource StatDivider}" />
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="Última resposta" Style="{StaticResource StatLabel}" />
+                        <TextBlock Text="{Binding LastResponse}" Style="{StaticResource StatValue}" />
+                    </StackPanel>
+                </Grid>
 
                 <Grid>
                     <Grid.ColumnDefinitions>
