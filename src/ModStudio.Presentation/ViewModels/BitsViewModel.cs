@@ -44,6 +44,7 @@ public sealed partial class BitsViewModel : ObservableObject
     [ObservableProperty] private string _title = "";
     [ObservableProperty] private string _hexText = "—";
     [ObservableProperty] private string _unsignedText = "—";
+    [ObservableProperty] private string _signedText = "—";
     [ObservableProperty] private string? _note;
 
     public bool IsWord { get => !IsDword; set => IsDword = !value; }
@@ -64,12 +65,10 @@ public sealed partial class BitsViewModel : ObservableObject
         _table = table; _address = address; _notation = notation; _hasSecond = hasNext;
         // Abre no tamanho do formato do endereço: 32 bits ou mais → dword, com a ordem das words dele.
         _loading = true;
-        if (tag is not null && tag.RegisterCount >= 2 && hasNext)
-        {
-            IsDword = true;
-            SwapWords = tag.Order is WordOrder.CDAB or WordOrder.DCBA;
-        }
-        else if (!hasNext) IsDword = false;
+        // Segue o formato da linha: 32 bits ou mais → dword na ordem dela; senão word.
+        bool wide = tag is not null && tag.RegisterCount >= 2 && hasNext;
+        IsDword = wide;
+        SwapWords = wide && tag!.Order is WordOrder.CDAB or WordOrder.DCBA;
         _loading = false;
         _first = _second = null;
         Refresh();
@@ -102,6 +101,8 @@ public sealed partial class BitsViewModel : ObservableObject
         foreach (var c in High) { c.IsKnown = value is not null && dword; c.IsOn = dword && value is uint v && (v >> c.Index & 1) == 1; }
 
         HexText = value is uint x ? "0x" + x.ToString(dword ? "X8" : "X4", CultureInfo.InvariantCulture) : "—";
-        UnsignedText = value is uint u ? u.ToString("N0", CultureInfo.GetCultureInfo("pt-BR")) : "—";
+        var pt = CultureInfo.GetCultureInfo("pt-BR");
+        UnsignedText = value is uint u ? u.ToString("N0", pt) : "—";
+        SignedText = value is uint s ? (dword ? ((int)s).ToString("N0", pt) : ((short)s).ToString("N0", pt)) : "—";
     }
 }

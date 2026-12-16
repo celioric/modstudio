@@ -831,6 +831,7 @@ public class BitsPanelTests
         Assert.Equal("1000000000000101", Bits(b.Low));
         Assert.Equal("0x8005", b.HexText);
         Assert.Equal("32.773", b.UnsignedText);
+        Assert.Equal("-32.763", b.SignedText.Replace('\u2212', '-'));
         Assert.Equal("40001", b.Title);
     }
 
@@ -860,5 +861,10 @@ public class BitsPanelTests
         b.Target(DataTable.HoldingRegister, 9, AddressNotation.Modicon, hasNext: false, tag: null);
         Assert.False(b.IsDword);
         Assert.False(b.CanDword);
+        // De um float CDAB para uma linha de 16 bits: volta a word, sem troca.
+        b.Target(DataTable.HoldingRegister, 0, AddressNotation.Modicon, hasNext: true, tag);
+        b.Target(DataTable.HoldingRegister, 2, AddressNotation.Modicon, hasNext: true, tag: null);
+        Assert.False(b.IsDword);
+        Assert.False(b.SwapWords);
     }
 }

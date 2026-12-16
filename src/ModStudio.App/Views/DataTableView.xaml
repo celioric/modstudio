@@ -289,7 +289,8 @@
                                     Command="{Binding DataContext.CloseBitsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                             <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,16,0" FontSize="13">
                                 <Run Text="Hex " Foreground="{DynamicResource MutedTextBrush}" /><Run Text="{Binding HexText, Mode=OneWay}" FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold" />
-                                <Run Text="   Decimal " Foreground="{DynamicResource MutedTextBrush}" /><Run Text="{Binding UnsignedText, Mode=OneWay}" FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold" />
+                                <Run Text="   Sem sinal " Foreground="{DynamicResource MutedTextBrush}" /><Run Text="{Binding UnsignedText, Mode=OneWay}" FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold" />
+                                <Run Text="   Com sinal " Foreground="{DynamicResource MutedTextBrush}" /><Run Text="{Binding SignedText, Mode=OneWay}" FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold" />
                             </TextBlock>
                         </DockPanel>
                         <ItemsControl ItemsSource="{Binding High}" ItemTemplate="{StaticResource BitCellTemplate}" ItemsPanel="{StaticResource BitRow}" Margin="0,12,0,0">
