@@ -133,7 +133,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     private void SelectDevice(DeviceItemViewModel item)
     {
         SelectedDevice = item;
-        if (CurrentPage is not (DataTableViewModel or SlaveViewModel)) NavigateTo(item.IsMaster ? "tabela" : "escravo");
+        // Clicar no device sempre abre a tela dele (a Tabela de dados só abre por aqui).
+        NavigateTo(item.IsMaster ? "tabela" : "escravo");
     }
 
     private void SyncDevices()

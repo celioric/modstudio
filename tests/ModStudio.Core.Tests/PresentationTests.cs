@@ -157,6 +157,27 @@ public class PresentationTests
     }
 
     [Fact]
+    public async Task Clicking_the_selected_master_returns_to_its_table()
+    {
+        var (ws, ui, dialogs, main) = Create();
+        await using var _ = ws;
+        await using var __ = main;
+        dialogs.OnShow = d =>
+        {
+            var e = (DeviceEditorViewModel)d;
+            e.Name = "CLP"; e.IsMaster = true; e.IsRtu = false; e.Host = "127.0.0.1"; e.Port = FreePort().ToString(); e.UnitIds = "1";
+            return true;
+        };
+        await main.AddDeviceCommand.ExecuteAsync(null);
+        var master = main.Devices.Single();
+        Assert.Same(main.DataTable, main.CurrentPage);
+
+        main.NavigateTo("escravo");                  // Simulador aberto pelo menu, mestre ainda selecionado
+        main.SelectDeviceCommand.Execute(master);
+        Assert.Same(main.DataTable, main.CurrentPage);
+    }
+
+    [Fact]
     public async Task Master_and_slave_in_the_same_project_end_to_end()
     {
         var (ws, ui, dialogs, main) = Create();
