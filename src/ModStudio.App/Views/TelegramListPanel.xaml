@@ -64,7 +64,8 @@
         <!-- Lista + detalhe -->
         <Grid Grid.Row="1" Margin="24,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
+                <!-- MinWidth: o divisor para antes de esconder colunas da lista. -->
+                <ColumnDefinition Width="*" MinWidth="730" />
                 <ColumnDefinition Width="16" />
                 <ColumnDefinition Width="320" MinWidth="260" MaxWidth="640" />
             </Grid.ColumnDefinitions>
@@ -76,12 +77,12 @@
                         <KeyBinding Key="C" Modifiers="Control" Command="{Binding CopyHexCommand}" />
                     </DataGrid.InputBindings>
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="#" Binding="{Binding Seq}" Width="52">
+                        <DataGridTextColumn Header="#" Binding="{Binding Seq}" Width="52" MinWidth="52">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}" /><Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" /></Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Header="Hora" Binding="{Binding Time}" Width="96">
+                        <DataGridTextColumn Header="Hora" Binding="{Binding Time}" Width="96" MinWidth="96">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}" /></Style>
                             </DataGridTextColumn.ElementStyle>
@@ -91,24 +92,24 @@
                                 <Style TargetType="TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis" /><Setter Property="ToolTip" Value="{Binding Channel}" /></Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Header="Sentido" Binding="{Binding Direction}" Width="58" FontWeight="SemiBold" />
-                        <DataGridTextColumn Header="Escravo" Binding="{Binding Unit}" Width="58" />
+                        <DataGridTextColumn Header="Dir." Binding="{Binding Direction}" Width="48" MinWidth="48" FontWeight="SemiBold" />
+                        <DataGridTextColumn Header="ID" Binding="{Binding Unit}" Width="46" MinWidth="46" />
                         <DataGridTextColumn Header="Função" Binding="{Binding Function}" Width="2*" MinWidth="130">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis" /><Setter Property="ToolTip" Value="{Binding Function}" /></Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Header="Endereço / qtd." Binding="{Binding Address}" Width="1.4*" MinWidth="100">
+                        <DataGridTextColumn Header="Endereço" Binding="{Binding Address}" Width="1.4*" MinWidth="100">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}" /><Setter Property="TextTrimming" Value="CharacterEllipsis" /></Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Header="Resposta" Binding="{Binding ResponseTime}" Width="74">
+                        <DataGridTextColumn Header="Resposta" Binding="{Binding ResponseTime}" Width="74" MinWidth="74">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}" /><Setter Property="HorizontalAlignment" Value="Right" /></Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
-                        <DataGridTemplateColumn Header="Estado" Width="104">
+                        <DataGridTemplateColumn Header="Estado" Width="104" MinWidth="104">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate DataType="{x:Type vm:TelegramRowViewModel}">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -201,8 +202,8 @@
                                 <TextBlock Grid.Column="1" Text="Trans." TextAlignment="Right" />
                                 <TextBlock Grid.Column="2" Text="Timeout" TextAlignment="Right" />
                                 <TextBlock Grid.Column="3" Text="CRC" TextAlignment="Right" />
-                                <TextBlock Grid.Column="4" Text="Exceç." TextAlignment="Right" />
-                                <TextBlock Grid.Column="5" Text="Resp. méd." TextAlignment="Right" />
+                                <TextBlock Grid.Column="4" Text="Exc." TextAlignment="Right" ToolTip="Respostas de exceção" />
+                                <TextBlock Grid.Column="5" Text="Média" TextAlignment="Right" ToolTip="Tempo médio de resposta" />
                             </Grid>
                             <ItemsControl ItemsSource="{Binding UnitStats}">
                                 <ItemsControl.ItemTemplate>
