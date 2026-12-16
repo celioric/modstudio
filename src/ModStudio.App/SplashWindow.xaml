@@ -7,7 +7,7 @@
         Icon="pack://application:,,,/Assets/modstudio.ico"
         FontFamily="{StaticResource BrandFont}">
     <!-- 720 x 410 + 10 px de margem para a sombra. Fundo: Assets/splash-fundo.jpg,
-         gerado por tools/art/splash_bg.py (rede de nós e trilhas nas cores da marca). -->
+         gerado por tools/art/splash_bg.py (diagrama de rede industrial nas cores da marca). -->
     <Border Margin="10" CornerRadius="10">
         <Border.Background>
             <ImageBrush ImageSource="pack://application:,,,/Assets/splash-fundo.jpg" Stretch="UniformToFill" />
