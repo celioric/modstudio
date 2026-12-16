@@ -30,7 +30,7 @@
                             </UniformGrid>
                         </Border>
                         <TextBlock Style="{StaticResource Muted}" Margin="0,8,0,0"
-                                   Text="Modicon é como o Modbus Poll e o Modscan mostram: o holding register 0 aparece como 40001. Protocolo é o número que vai no telegrama (o que o Wireshark mostra)." />
+                                   Text="Modicon: o holding register 0 aparece como 40001. Protocolo: o número que vai no telegrama, a partir de 0." />
                     </StackPanel>
                 </Border>
 
