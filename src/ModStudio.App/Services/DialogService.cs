@@ -28,6 +28,14 @@ public sealed class DialogService : IDialogService
     public bool Confirm(string title, string message) =>
         Box(message, title, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
 
+    public bool? AskYesNoCancel(string title, string message) =>
+        Box(message, title, MessageBoxButton.YesNoCancel, MessageBoxImage.Question) switch
+        {
+            MessageBoxResult.Yes => true,
+            MessageBoxResult.No => false,
+            _ => null,
+        };
+
     public void ShowError(string title, string message) => Box(message, title, MessageBoxButton.OK, MessageBoxImage.Warning);
 
     public void ShowInfo(string title, string message) => Box(message, title, MessageBoxButton.OK, MessageBoxImage.Information);

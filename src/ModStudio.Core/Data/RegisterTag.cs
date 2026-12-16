@@ -84,6 +84,10 @@ public static class TagFormatter
     private static string AutoFormat(double v)
     {
         // Sem zeros à direita: 68,4 e não 68,40. Valores pequenos ganham mais casas.
-        return Math.Abs(v) is > 0 and < 1 ? "#,##0.#####" : "#,##0.###";
+        // Muito grandes ou muito pequenos (comum ao ler um float na ordem errada) vão em notação
+        // científica, para caber na coluna: 3,403E+38 em vez de 39 dígitos.
+        double a = Math.Abs(v);
+        if (a >= 1e9 || a is > 0 and < 1e-5) return "0.###E+0";
+        return a is > 0 and < 1 ? "#,##0.#####" : "#,##0.###";
     }
 }

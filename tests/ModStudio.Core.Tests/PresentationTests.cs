@@ -26,6 +26,8 @@ internal sealed class FakeDialogs : IDialogService
     public string? OpenFile(string title, string filter) => NextFile;
     public string? SaveFile(string title, string filter, string defaultName) => NextFile;
     public bool Confirm(string title, string message) => ConfirmAnswer;
+    public bool? YesNoCancelAnswer = false;
+    public bool? AskYesNoCancel(string title, string message) => YesNoCancelAnswer;
     public void ShowError(string title, string message) => Errors.Add(message);
     public void ShowInfo(string title, string message) => Infos.Add(message);
     public bool Show(DialogViewModel dialog) => (OnShow?.Invoke(dialog) ?? false) && dialog.TryConfirm();
@@ -785,5 +787,31 @@ public class PollFormatTests
         var tags = new List<RegisterTag>();
         var p = new PollDefinition(); vm.ApplyTo(p); vm.ApplyFormatTo(p, tags);
         Assert.Empty(tags);
+    }
+}
+
+public class DiscardPromptTests
+{
+    [Theory]
+    [InlineData(null, false)]   // X / Esc / Cancelar: não fecha
+    [InlineData(false, true)]   // Não: descarta e segue
+    public void Closing_the_save_prompt_never_discards(bool? answer, bool proceeds)
+    {
+        string dir = Path.Combine(Path.GetTempPath(), $"ms-discard-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(dir);
+        var ws = new Workspace(AppSettings.Load(Path.Combine(dir, "s.json")), new CaptureStore(Path.Combine(dir, "t.db"), deleteOnDispose: true));
+        var dialogs = new FakeDialogs { YesNoCancelAnswer = answer };
+        var main = new MainViewModel(ws, new ImmediateDispatcher(), dialogs);
+        ws.MarkDirty();
+        Assert.Equal(proceeds, main.ConfirmDiscard());
+    }
+
+    [Fact]
+    public void Huge_and_tiny_floats_use_scientific_notation()
+    {
+        var tag = new RegisterTag { Type = RegisterDataType.Float32 };
+        Assert.Equal("3,403E+38", TagFormatter.Format(tag, RegisterCodec.Encode(3.4028235e38, RegisterDataType.Float32, WordOrder.ABCD)));
+        Assert.Equal("98,65", TagFormatter.Format(tag, RegisterCodec.Encode(98.65, RegisterDataType.Float32, WordOrder.ABCD)));
+        Assert.Equal("1,5E-8", TagFormatter.Format(tag, RegisterCodec.Encode(1.5e-8, RegisterDataType.Float32, WordOrder.ABCD)));
     }
 }

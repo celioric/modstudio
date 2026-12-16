@@ -230,9 +230,13 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     public bool ConfirmDiscard()
     {
         if (!_ws.IsDirty) return true;
-        if (_dialogs.Confirm("Projeto alterado", $"Salvar as alterações em \"{_ws.ProjectName}\" antes de continuar?"))
-            return Save();
-        return _dialogs.Confirm("Projeto alterado", "Descartar as alterações?");
+        // Fechar a pergunta (X ou Esc) cancela: nunca descarta sem um "Não" explícito.
+        return _dialogs.AskYesNoCancel("Projeto alterado", $"Salvar as alterações em \"{_ws.ProjectName}\" antes de continuar?") switch
+        {
+            true => Save(),
+            false => true,
+            null => false,
+        };
     }
 
     [RelayCommand]
