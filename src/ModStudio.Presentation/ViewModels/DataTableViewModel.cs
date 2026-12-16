@@ -149,7 +149,7 @@ public sealed partial class DataTableViewModel : PageViewModel, IDisposable
         var n = _ws.Settings.AddressNotation;
         var table = PollEditorViewModel.TableOf(p.Function);
         string first = AddressFormat.Format(table, p.Address, n), last = AddressFormat.Format(table, p.Address + p.Quantity - 1, n);
-        tab.Header = (string.IsNullOrWhiteSpace(p.Name) ? $"FC{(byte)p.Function:X2}" : p.Name) + $" · ID {p.UnitId} · {first}–{last}";
+        tab.Header = (string.IsNullOrWhiteSpace(p.Name) ? $"FC{(byte)p.Function:X2}" : p.Name) + $" · {first}–{last}";
         tab.Rows.Clear();
         int skip = 0;
         RegisterTag? spanning = null;
