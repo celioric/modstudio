@@ -186,7 +186,7 @@
                         <Binding Path="HasTab" />
                     </MultiBinding>
                 </Border.Visibility>
-                <TextBlock TextWrapping="Wrap" Text="Este device ainda não tem leituras. Use &quot;+ Nova leitura&quot; para escolher função, endereço, quantidade e ciclo (como uma janela do Modbus Poll)." />
+                <TextBlock TextWrapping="Wrap" Text="Para adicionar leituras deste dispositivo utilize o botão &quot;+ Nova leitura&quot;." />
             </Border>
 
             <StackPanel Grid.Row="2" Margin="0,10,0,0">
