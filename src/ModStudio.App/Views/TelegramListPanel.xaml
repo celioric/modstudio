@@ -167,12 +167,12 @@
                                     <Border Width="9" Height="9" Background="{StaticResource ByteDataBg}" Margin="0,0,4,0" /><TextBlock Text="Dados" Style="{StaticResource Muted}" FontSize="11" Margin="0,0,10,0" />
                                     <Border Width="9" Height="9" Background="{StaticResource ByteCrcBg}" Margin="0,0,4,0" /><TextBlock Text="CRC" Style="{StaticResource Muted}" FontSize="11" />
                                 </WrapPanel>
-                                <ItemsControl ItemsSource="{Binding Fields}" Grid.IsSharedSizeScope="True">
+                                <ItemsControl ItemsSource="{Binding Fields}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate DataType="{x:Type vm:DetailField}">
                                             <Grid Margin="0,0,0,6">
                                                 <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" MinWidth="96" MaxWidth="130" SharedSizeGroup="DetailName" />
+                                                    <ColumnDefinition Width="118" />
                                                     <ColumnDefinition Width="*" />
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock Text="{Binding Name}" Foreground="{StaticResource MutedTextBrush}" FontSize="13" Margin="0,0,10,0" TextWrapping="Wrap" />
