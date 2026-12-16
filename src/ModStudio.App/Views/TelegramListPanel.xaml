@@ -12,10 +12,15 @@
 
         <!-- Filtros -->
         <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,1" Padding="24,10">
-            <DockPanel>
-                <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}" Style="{StaticResource PageSubtitle}" VerticalAlignment="Center" FontSize="13" />
-                <StackPanel Orientation="Horizontal">
-                    <Grid Width="360">
+            <!-- WrapPanel: em janela estreita os filtros descem para a linha de baixo em vez de se sobrepor. -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="1" Text="{Binding CountText}" Style="{StaticResource PageSubtitle}" VerticalAlignment="Center" FontSize="13" Margin="12,0,0,0" />
+                <WrapPanel Orientation="Horizontal">
+                    <Grid Width="320" Margin="0,2,10,2">
                         <TextBox x:Name="FilterBox" Style="{StaticResource Field}" Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged, Delay=300}" Padding="28,0,8,0"
                                  ToolTip="Ex.: escravo=3 fc=3 end=40001 canal=CLP — ou um trecho de hex (01 03 00)" />
                         <Viewbox Width="14" Height="14" HorizontalAlignment="Left" Margin="10,0,0,0" IsHitTestVisible="False">
@@ -42,7 +47,7 @@
                             </TextBlock.Style>
                         </TextBlock>
                     </Grid>
-                    <ItemsControl ItemsSource="{Binding QuickFilters}" Margin="10,0,0,0">
+                    <ItemsControl ItemsSource="{Binding QuickFilters}" Margin="0,2" VerticalAlignment="Center">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
@@ -55,20 +60,20 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <CheckBox Style="{StaticResource Check}" Content="Rolar automático" IsChecked="{Binding AutoScroll}" Margin="8,0,0,0" />
+                    <CheckBox Style="{StaticResource Check}" Content="Rolar automático" IsChecked="{Binding AutoScroll}" Margin="8,2,0,2" VerticalAlignment="Center" />
                     <TextBlock Text="{Binding FilterError}" Foreground="{StaticResource ErrorBrush}" VerticalAlignment="Center" Margin="12,0,0,0" />
-                </StackPanel>
-            </DockPanel>
+                </WrapPanel>
+            </Grid>
         </Border>
 
         <!-- Lista + detalhe -->
-        <Grid Grid.Row="1" Margin="24,16">
+        <Grid Grid.Row="1" Margin="24,16" x:Name="ListArea" SizeChanged="ListArea_SizeChanged">
             <Grid.ColumnDefinitions>
-                <!-- O detalhe cresce no máximo até 460 px pelo divisor: a lista não perde colunas
-                     na janela padrão (1440). Em janela menor a lista ganha barra horizontal. -->
-                <ColumnDefinition Width="*" MinWidth="420" />
+                <!-- O detalhe vai de 240 a 460 px pelo divisor e nunca passa do espaço que sobra
+                     (ajustado no código ao redimensionar). Em janela estreita a lista ganha barra horizontal. -->
+                <ColumnDefinition Width="*" MinWidth="360" />
                 <ColumnDefinition Width="16" />
-                <ColumnDefinition Width="320" MinWidth="260" MaxWidth="460" />
+                <ColumnDefinition x:Name="DetailColumn" Width="300" MinWidth="240" MaxWidth="460" />
             </Grid.ColumnDefinitions>
 
             <Border Style="{StaticResource Card}" Padding="0">
@@ -93,9 +98,9 @@
                                 <Style TargetType="TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis" /><Setter Property="ToolTip" Value="{Binding Channel}" /></Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Header="Dir." Binding="{Binding Direction}" Width="48" MinWidth="48" FontWeight="SemiBold" />
+                        <DataGridTextColumn Header="Dir." Binding="{Binding Direction}" Width="58" MinWidth="58" FontWeight="SemiBold" />
                         <DataGridTextColumn Header="ID" Binding="{Binding Unit}" Width="46" MinWidth="46" />
-                        <DataGridTextColumn Header="Função" Binding="{Binding Function}" Width="2*" MinWidth="130">
+                        <DataGridTextColumn Header="Função" Binding="{Binding Function}" Width="2*" MinWidth="120">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis" /><Setter Property="ToolTip" Value="{Binding Function}" /></Style>
                             </DataGridTextColumn.ElementStyle>

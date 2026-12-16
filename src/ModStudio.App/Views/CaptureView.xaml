@@ -12,27 +12,7 @@
         <Border Style="{StaticResource PageHeader}">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal" DataContext="{Binding Telegrams}">
-                    <Button Style="{StaticResource ToolButton}" Margin="8,0,0,0" Command="{Binding TogglePauseCommand}"
-                            ToolTip="Congela a lista para examinar; a captura continua">
-                        <TextBlock>
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Text" Value="Pausar lista" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsPaused}" Value="True">
-                                            <Setter Property="Text" Value="Retomar lista" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
-                    </Button>
-                    <Button Style="{StaticResource ToolButton}" Margin="8,0,0,0" Content="Limpar" Command="{Binding ClearCommand}" />
-                    <Button Style="{StaticResource ToolButton}" Margin="8,0,0,0" Content="Abrir captura…" Command="{Binding ImportCommand}" ToolTip="Importar um arquivo .pcap (Wireshark ou exportado daqui)" />
-                    <Button Style="{StaticResource ToolButton}" Margin="8,0,0,0" Content="Exportar CSV" Command="{Binding ExportCsvCommand}" ToolTip="Exporta o que está na lista (com o filtro)" />
-                    <Button Style="{StaticResource ToolButton}" Margin="8,0,16,0" Content="Exportar pcap" Command="{Binding ExportPcapCommand}" ToolTip="Para abrir no Wireshark" />
-                </StackPanel>
+                <Button Style="{StaticResource ToolButton}" Margin="0,0,8,0" Content="Abrir captura…" Command="{Binding Telegrams.ImportCommand}" ToolTip="Importar um arquivo .pcap (Wireshark ou exportado daqui)" />
                 <Button Command="{Binding ToggleCommand}" VerticalAlignment="Center" MinWidth="150">
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
@@ -57,7 +37,33 @@
         <!-- Estado (sempre) e configuração (recolhe sozinha ao iniciar a captura) -->
         <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="24,10">
             <DockPanel>
-                <ToggleButton DockPanel.Dock="Right" Style="{StaticResource ToolToggle}" IsChecked="{Binding ShowSettings}" VerticalAlignment="Center">
+                <!-- Ações da lista de capturados -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" DataContext="{Binding Telegrams}">
+                    <Button Style="{StaticResource ToolButton}" Command="{Binding TogglePauseCommand}" ToolTip="Congela a lista para examinar; a captura continua">
+                        <TextBlock>
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="Pausar lista" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsPaused}" Value="True">
+                                            <Setter Property="Text" Value="Retomar lista" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Button>
+                    <Button Style="{StaticResource ToolButton}" Margin="8,0,0,0" Content="Limpar" Command="{Binding ClearCommand}" />
+                    <Button Style="{StaticResource ToolButton}" Margin="8,0,0,0" Content="Exportar ▾" Click="OnExportClick" ToolTip="Exporta o que está na lista (com o filtro)">
+                        <Button.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="CSV" Command="{Binding ExportCsvCommand}" />
+                                <MenuItem Header="pcap (Wireshark)" Command="{Binding ExportPcapCommand}" />
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+                </StackPanel>
+                <ToggleButton DockPanel.Dock="Right" Style="{StaticResource ToolToggle}" IsChecked="{Binding ShowSettings}" VerticalAlignment="Center" Margin="8,0,0,0">
                     <TextBlock>
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
@@ -71,7 +77,7 @@
                         </TextBlock.Style>
                     </TextBlock>
                 </ToggleButton>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" ClipToBounds="True">
                     <Ellipse Width="10" Height="10" Margin="0,0,8,0" VerticalAlignment="Center">
                         <Ellipse.Style>
                             <Style TargetType="Ellipse">
