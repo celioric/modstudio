@@ -44,17 +44,15 @@
 
             <!-- Barra de progresso: trilho translúcido e preenchimento laranja com brilho. -->
             <Grid Grid.Row="3" Height="7" Margin="-2,8,0,8">
-                <Border CornerRadius="3.5" Background="#2EFFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1" />
-                <Border x:Name="ProgressFill" CornerRadius="3.5" Margin="1" RenderTransformOrigin="0,0.5">
+                <Border x:Name="ProgressTrack" CornerRadius="3.5" Background="#2EFFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1" />
+                <!-- Largura definida no código (e não escala): a ponta fica sempre arredondada. -->
+                <Border x:Name="ProgressFill" CornerRadius="2.5" Margin="1" HorizontalAlignment="Left" Width="0">
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                             <GradientStop Color="#F5821F" Offset="0" />
                             <GradientStop Color="#FF9E45" Offset="1" />
                         </LinearGradientBrush>
                     </Border.Background>
-                    <Border.RenderTransform>
-                        <ScaleTransform x:Name="ProgressScale" ScaleX="0.04" />
-                    </Border.RenderTransform>
                     <Border.Effect>
                         <DropShadowEffect Color="#F5821F" BlurRadius="12" ShadowDepth="0" Opacity="0.75" />
                     </Border.Effect>

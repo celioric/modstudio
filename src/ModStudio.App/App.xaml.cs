@@ -39,7 +39,7 @@ public partial class App : Application
         // Versão portátil = executável em arquivo único: não há ModStudio.dll solto ao lado do .exe.
         _paths = AppPaths.Resolve(AppContext.BaseDirectory, singleFile: !File.Exists(Path.Combine(AppContext.BaseDirectory, "ModStudio.dll")));
 
-        var splash = new SplashWindow();
+        var splash = new SplashWindow(MinimumSplash);
         splash.Show();
         var started = DateTime.UtcNow;
 
@@ -75,9 +75,9 @@ public partial class App : Application
             return;
         }
 
-        splash.SetStatus("Pronto", 1.0);
         var remaining = MinimumSplash - (DateTime.UtcNow - started);
         if (remaining > TimeSpan.Zero) await Task.Delay(remaining);
+        await splash.CompleteAsync();
 
         var main = new MainWindow(_main);
         MainWindow = main;
