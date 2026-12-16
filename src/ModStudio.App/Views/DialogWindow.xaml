@@ -290,7 +290,6 @@
                     </StackPanel>
                 </Grid>
                 <TextBlock Text="{Binding Available}" Margin="0,12,0,0" TextWrapping="Wrap" FontSize="13" />
-                <TextBlock Text="{Binding Hint}" Style="{StaticResource Muted}" Margin="0,6,0,0" TextWrapping="Wrap" />
             </StackPanel>
         </DataTemplate>
 

@@ -27,7 +27,6 @@ public sealed partial class PeriodPickerViewModel : DialogViewModel
     [ObservableProperty] private string _from;
     [ObservableProperty] private string _to;
     public string Available { get; }
-    public string Hint => "Formato dd/mm/aaaa hh:mm:ss. Só a hora vale para hoje. O ao vivo é pausado; Encaixar volta a ele.";
 
     public DateTime FromValue => Parse(From) ?? DateTime.MinValue;
     public DateTime ToValue => Parse(To) ?? DateTime.MinValue;
