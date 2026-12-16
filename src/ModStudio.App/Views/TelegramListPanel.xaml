@@ -70,10 +70,10 @@
         <Grid Grid.Row="1" Margin="24,16">
             <Grid.ColumnDefinitions>
                 <!-- Larguras proporcionais (o divisor muda a proporção): ao reduzir a janela a lista e o
-                     detalhe encolhem juntos e nada é cortado. Detalhe entre 240 e 460 px. -->
-                <ColumnDefinition Width="*" MinWidth="360" />
+                     detalhe encolhem juntos e nada é cortado. Detalhe entre 300 e 460 px. -->
+                <ColumnDefinition Width="*" MinWidth="340" />
                 <ColumnDefinition Width="16" />
-                <ColumnDefinition Width="0.38*" MinWidth="240" MaxWidth="460" />
+                <ColumnDefinition Width="0.42*" MinWidth="300" MaxWidth="460" />
             </Grid.ColumnDefinitions>
 
             <Border Style="{StaticResource Card}" Padding="0">
@@ -167,15 +167,15 @@
                                     <Border Width="9" Height="9" Background="{StaticResource ByteDataBg}" Margin="0,0,4,0" /><TextBlock Text="Dados" Style="{StaticResource Muted}" FontSize="11" Margin="0,0,10,0" />
                                     <Border Width="9" Height="9" Background="{StaticResource ByteCrcBg}" Margin="0,0,4,0" /><TextBlock Text="CRC" Style="{StaticResource Muted}" FontSize="11" />
                                 </WrapPanel>
-                                <ItemsControl ItemsSource="{Binding Fields}">
+                                <ItemsControl ItemsSource="{Binding Fields}" Grid.IsSharedSizeScope="True">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate DataType="{x:Type vm:DetailField}">
                                             <Grid Margin="0,0,0,6">
                                                 <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="140" />
+                                                    <ColumnDefinition Width="Auto" MinWidth="96" MaxWidth="130" SharedSizeGroup="DetailName" />
                                                     <ColumnDefinition Width="*" />
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Text="{Binding Name}" Foreground="{StaticResource MutedTextBrush}" FontSize="13" />
+                                                <TextBlock Text="{Binding Name}" Foreground="{StaticResource MutedTextBrush}" FontSize="13" Margin="0,0,10,0" TextWrapping="Wrap" />
                                                 <TextBox Grid.Column="1" Text="{Binding Value, Mode=OneWay}" IsReadOnly="True" BorderThickness="0" Background="Transparent"
                                                          FontFamily="{StaticResource MonoFont}" FontSize="13" TextWrapping="Wrap" Padding="0">
                                                     <TextBox.Style>
@@ -202,9 +202,9 @@
                             <TextBlock Text="Estatísticas por escravo" Style="{StaticResource CardTitle}" />
                             <Grid TextBlock.FontSize="12" TextBlock.Foreground="{StaticResource MutedTextBrush}" Margin="0,0,0,4">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="0.8*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="0.8*" /><ColumnDefinition Width="0.9*" /><ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="0.6*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="1.1*" /><ColumnDefinition Width="0.8*" /><ColumnDefinition Width="0.8*" /><ColumnDefinition Width="1.1*" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="Escravo" />
+                                <TextBlock Text="ID" />
                                 <TextBlock Grid.Column="1" Text="Trans." TextAlignment="Right" />
                                 <TextBlock Grid.Column="2" Text="Timeout" TextAlignment="Right" />
                                 <TextBlock Grid.Column="3" Text="CRC" TextAlignment="Right" />
@@ -217,7 +217,7 @@
                                         <Border BorderBrush="{StaticResource RowLineBrush}" BorderThickness="0,1,0,0" Padding="0,5">
                                             <Grid TextBlock.FontSize="13">
                                                 <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="0.8*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="0.8*" /><ColumnDefinition Width="0.9*" /><ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="0.6*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="1.1*" /><ColumnDefinition Width="0.8*" /><ColumnDefinition Width="0.8*" /><ColumnDefinition Width="1.1*" />
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock Text="{Binding Unit}" />
                                                 <TextBlock Grid.Column="1" Text="{Binding Transactions, StringFormat=N0}" TextAlignment="Right" />
