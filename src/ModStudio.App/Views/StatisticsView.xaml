@@ -23,7 +23,7 @@
                         <Style TargetType="DataGridRow" BasedOn="{StaticResource GridRow}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding HasProblems}" Value="True">
-                                    <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
@@ -44,7 +44,7 @@
                         <DataGridTextColumn Header="Exceções mais comuns" Binding="{Binding TopExceptions}" Width="1.6*" />
                     </DataGrid.Columns>
                 </DataGrid>
-                <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="10,8" Background="{StaticResource SurfaceAltBrush}" DataContext="{Binding Total}">
+                <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="10,8" Background="{DynamicResource SurfaceAltBrush}" DataContext="{Binding Total}">
                     <TextBlock FontWeight="SemiBold" FontSize="13">
                         <Run Text="Total: " /><Run Text="{Binding Transactions, Mode=OneWay, StringFormat=N0}" /><Run Text=" transações · " />
                         <Run Text="{Binding SuccessRate, Mode=OneWay}" /><Run Text=" de sucesso · " />

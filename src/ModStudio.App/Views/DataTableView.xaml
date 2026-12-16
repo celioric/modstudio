@@ -29,7 +29,7 @@
         </Border>
 
         <!-- Abas das leituras -->
-        <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="24,0"
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="24,0"
                 Visibility="{Binding HasDevice, Converter={StaticResource BoolToVis}}">
             <ItemsControl ItemsSource="{Binding Tabs}">
                 <ItemsControl.ItemsPanel>
@@ -41,7 +41,7 @@
                                 Tag="{Binding DataContext.SelectedTab, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                 Click="OnTabClick">
                             <StackPanel Orientation="Horizontal">
-                                <Ellipse Width="7" Height="7" Fill="{StaticResource ErrorBrush}" Margin="0,0,6,0"
+                                <Ellipse Width="7" Height="7" Fill="{DynamicResource ErrorBrush}" Margin="0,0,6,0"
                                          Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}" />
                                 <TextBlock Text="{Binding Header}" />
                             </StackPanel>
@@ -52,7 +52,7 @@
         </Border>
 
         <!-- Device em destaque (nome, estado) e contadores da leitura selecionada -->
-        <Border Grid.Row="2" Background="{StaticResource SurfaceAltBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="24,12"
+        <Border Grid.Row="2" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="24,12"
                 Visibility="{Binding HasDevice, Converter={StaticResource BoolToVis}}">
             <DockPanel>
                 <!-- Contadores da leitura selecionada: rótulo pequeno em cima, valor grande embaixo,
@@ -61,7 +61,7 @@
                       DataContext="{Binding SelectedTab}" Visibility="{Binding Converter={StaticResource NullToVis}, FallbackValue=Collapsed}">
                     <Grid.Resources>
                         <Style x:Key="StatLabel" TargetType="TextBlock">
-                            <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
                             <Setter Property="FontSize" Value="12" />
                             <Setter Property="HorizontalAlignment" Value="Right" />
                         </Style>
@@ -74,7 +74,7 @@
                         </Style>
                         <Style x:Key="StatDivider" TargetType="Rectangle">
                             <Setter Property="Width" Value="1" />
-                            <Setter Property="Fill" Value="{StaticResource BorderBrush}" />
+                            <Setter Property="Fill" Value="{DynamicResource BorderBrush}" />
                             <Setter Property="Margin" Value="20,2" />
                         </Style>
                     </Grid.Resources>
@@ -95,10 +95,10 @@
                         <TextBlock Text="{Binding Errors}">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock" BasedOn="{StaticResource StatValue}">
-                                    <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding Errors}" Value="0">
-                                            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
@@ -124,26 +124,26 @@
                     </Grid>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{Binding DeviceName}" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis" />
-                            <Border Background="{StaticResource GrafiteBrush}" CornerRadius="4" Padding="8,2" Margin="12,0,0,0" VerticalAlignment="Center"
+                            <TextBlock Text="{Binding DeviceName}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" />
+                            <Border Background="{DynamicResource GrafiteBrush}" CornerRadius="4" Padding="8,2" Margin="12,0,0,0" VerticalAlignment="Center"
                                     Visibility="{Binding SelectedTab, Converter={StaticResource NullToVis}}" ToolTip="ID do escravo (Unit ID) consultado nesta leitura">
-                                <TextBlock Text="{Binding SelectedTab.UnitIdText}" Foreground="{StaticResource PapelBrush}" FontFamily="{StaticResource MonoFont}" FontSize="13" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding SelectedTab.UnitIdText}" Foreground="{DynamicResource PapelBrush}" FontFamily="{StaticResource MonoFont}" FontSize="13" FontWeight="SemiBold" />
                             </Border>
                             <TextBlock Text="{Binding DeviceStateText}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="14,2,0,0">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
-                                        <Setter Property="Foreground" Value="{StaticResource NeutralBrush}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource NeutralBrush}" />
                                         <Style.Triggers>
-                                            <DataTrigger Binding="{Binding DeviceState}" Value="Online"><Setter Property="Foreground" Value="{StaticResource OkBrush}" /></DataTrigger>
-                                            <DataTrigger Binding="{Binding DeviceState}" Value="Connecting"><Setter Property="Foreground" Value="{StaticResource WarnBrush}" /></DataTrigger>
-                                            <DataTrigger Binding="{Binding DeviceState}" Value="Fault"><Setter Property="Foreground" Value="{StaticResource ErrorBrush}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding DeviceState}" Value="Online"><Setter Property="Foreground" Value="{DynamicResource OkBrush}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding DeviceState}" Value="Connecting"><Setter Property="Foreground" Value="{DynamicResource WarnBrush}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding DeviceState}" Value="Fault"><Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" /></DataTrigger>
                                         </Style.Triggers>
                                     </Style>
                                 </TextBlock.Style>
                             </TextBlock>
                         </StackPanel>
                         <TextBlock Text="{Binding DeviceSummary}" Style="{StaticResource Muted}" FontSize="13" Margin="0,1,0,0" />
-                        <TextBlock Text="{Binding SelectedTab.LastError}" Foreground="{StaticResource ErrorBrush}" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"
+                        <TextBlock Text="{Binding SelectedTab.LastError}" Foreground="{DynamicResource ErrorBrush}" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"
                                    Visibility="{Binding SelectedTab.LastError, Converter={StaticResource NullToVis}, FallbackValue=Collapsed}" />
                     </StackPanel>
                 </Grid>
@@ -178,7 +178,7 @@
                         <Style TargetType="DataGridRow" BasedOn="{StaticResource GridRow}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsContinuation}" Value="True">
-                                    <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
@@ -191,13 +191,13 @@
                         </DataGridTextColumn>
                         <DataGridTextColumn Header="Endereço" Binding="{Binding AddressText}" Width="100">
                             <DataGridTextColumn.ElementStyle>
-                                <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}" /><Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" /></Style>
+                                <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}" /><Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" /></Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
                         <DataGridTextColumn Header="Nome" Binding="{Binding Name}" Width="2*" />
                         <DataGridTextColumn Header="Formato" Binding="{Binding Format}" Width="1.4*">
                             <DataGridTextColumn.ElementStyle>
-                                <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" /></Style>
+                                <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" /></Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
                         <DataGridTemplateColumn Header="Valor" Width="1.3*">
@@ -208,7 +208,7 @@
                                     </Border>
                                     <DataTemplate.Triggers>
                                         <DataTrigger Binding="{Binding IsChanged}" Value="True">
-                                            <Setter TargetName="Bg" Property="Background" Value="{StaticResource HighlightBrush}" />
+                                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource HighlightBrush}" />
                                         </DataTrigger>
                                     </DataTemplate.Triggers>
                                 </DataTemplate>
@@ -217,12 +217,12 @@
                         <DataGridTextColumn Header="Unidade" Binding="{Binding Unit}" Width="80" />
                         <DataGridTextColumn Header="Hex" Binding="{Binding Hex}" Width="130">
                             <DataGridTextColumn.ElementStyle>
-                                <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}" /><Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" /></Style>
+                                <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}" /><Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" /></Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
                         <DataGridTextColumn Header="Alterado" Binding="{Binding ChangedAt}" Width="90">
                             <DataGridTextColumn.ElementStyle>
-                                <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}" /><Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" /></Style>
+                                <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}" /><Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" /></Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
                     </DataGrid.Columns>
@@ -243,10 +243,10 @@
                 <TextBlock Text="{Binding Message}" FontSize="13" Margin="0,0,0,4">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
-                            <Setter Property="Foreground" Value="{StaticResource OkBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource OkBrush}" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding MessageIsError}" Value="True">
-                                    <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>

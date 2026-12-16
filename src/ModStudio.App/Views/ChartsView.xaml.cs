@@ -22,8 +22,9 @@ namespace ModStudio.App.Views;
 public partial class ChartsView : UserControl
 {
     private static readonly CultureInfo PtBr = CultureInfo.GetCultureInfo("pt-BR");
-    private static readonly Color Cursor1Color = Color.FromHex("#B87800");
-    private static readonly Color Cursor2Color = Color.FromHex("#8E24AA");
+    /// <summary>Cor do tema atual (Brand.xaml ou Themes/Dark.xaml) para o ScottPlot.</summary>
+    private static Color Theme(string key) =>
+        Brushes2.Get(key) is WMedia.SolidColorBrush { Color: var c } ? new Color(c.R, c.G, c.B, c.A) : Colors.Gray;
     private static readonly Color ZoomRectColor = Color.FromHex("#2F7DB8");
     /// <summary>Folga, em pixels, para o clique agarrar um cursor.</summary>
     private const double CursorGrabPx = 10;
@@ -51,10 +52,11 @@ public partial class ChartsView : UserControl
         InitializeComponent();
 
         var p = Plot.Plot;
-        p.FigureBackground.Color = Colors.White;
-        p.DataBackground.Color = Colors.White;
-        p.Axes.Color(Color.FromHex("#6B7780"));
-        p.Grid.MajorLineColor = Color.FromHex("#E6E9EC");
+        // Cores do tema: a tela é recriada quando o tema muda.
+        p.FigureBackground.Color = Theme("SurfaceBrush");
+        p.DataBackground.Color = Theme("SurfaceBrush");
+        p.Axes.Color(Theme("MutedTextBrush"));
+        p.Grid.MajorLineColor = Theme("ChartGridBrush");
         p.Axes.DateTimeTicksBottom();
         p.Axes.Right.IsVisible = false;
         Plot.UserInputProcessor.DoubleLeftClickBenchmark(false);
@@ -62,11 +64,11 @@ public partial class ChartsView : UserControl
         _crosshair = p.Add.Crosshair(0, 0);
         _crosshair.IsVisible = false;
         _crosshair.LineWidth = 1f;
-        _crosshair.LineColor = Color.FromHex("#9AA4AC");
+        _crosshair.LineColor = Theme("NeutralBrush");
         _crosshair.EnableAutoscale = false;
 
-        _cursor1 = NewCursor(Cursor1Color, "1");
-        _cursor2 = NewCursor(Cursor2Color, "2");
+        _cursor1 = NewCursor(Theme("Cursor1Brush"), "1");
+        _cursor2 = NewCursor(Theme("Cursor2Brush"), "2");
         p.RenderManager.RenderStarting += OnRenderStarting;
         BuildMenu();
 

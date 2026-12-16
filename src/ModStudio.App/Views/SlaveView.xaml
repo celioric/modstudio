@@ -25,7 +25,7 @@
             </DockPanel>
         </Border>
 
-        <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="24,0"
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="24,0"
                 Visibility="{Binding HasDevice, Converter={StaticResource BoolToVis}}">
             <ItemsControl ItemsSource="{Binding Tables}">
                 <ItemsControl.ItemsPanel>
@@ -74,7 +74,7 @@
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Endereço" Binding="{Binding AddressText, Mode=OneWay}" Width="100" IsReadOnly="True">
                                     <DataGridTextColumn.ElementStyle>
-                                        <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}" /><Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" /></Style>
+                                        <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}" /><Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" /></Style>
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
                                 <DataGridTextColumn Header="Nome" Binding="{Binding Name, Mode=OneWay}" Width="2*" IsReadOnly="True" />
@@ -86,7 +86,7 @@
                                             </Border>
                                             <DataTemplate.Triggers>
                                                 <DataTrigger Binding="{Binding WrittenRecently}" Value="True">
-                                                    <Setter TargetName="Bg" Property="Background" Value="{StaticResource HighlightBrush}" />
+                                                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource HighlightBrush}" />
                                                 </DataTrigger>
                                             </DataTemplate.Triggers>
                                         </DataTemplate>
@@ -100,17 +100,17 @@
                                 </DataGridTemplateColumn>
                                 <DataGridTextColumn Header="Simulação" Binding="{Binding Simulation, Mode=OneWay}" Width="1.6*" IsReadOnly="True">
                                     <DataGridTextColumn.ElementStyle>
-                                        <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" /></Style>
+                                        <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" /></Style>
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
                                 <DataGridTextColumn Header="Lido" Binding="{Binding LastRead, Mode=OneWay}" Width="80" IsReadOnly="True">
                                     <DataGridTextColumn.ElementStyle>
-                                        <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}" /><Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" /></Style>
+                                        <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}" /><Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" /></Style>
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
                                 <DataGridTextColumn Header="Escrito" Binding="{Binding LastWrite, Mode=OneWay}" Width="80" IsReadOnly="True">
                                     <DataGridTextColumn.ElementStyle>
-                                        <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}" /><Setter Property="Foreground" Value="{StaticResource LaranjaEscuroBrush}" /></Style>
+                                        <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}" /><Setter Property="Foreground" Value="{DynamicResource LaranjaEscuroBrush}" /></Style>
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
                             </DataGrid.Columns>
@@ -143,7 +143,7 @@
                                     <TextBlock Text="Corromper CRC (%)" VerticalAlignment="Center" FontSize="13" />
                                     <TextBox Grid.Column="1" Style="{StaticResource MonoField}" Text="{Binding CorruptCrcPercent, UpdateSourceTrigger=PropertyChanged, Delay=400}" />
                                 </Grid>
-                                <TextBlock Text="{Binding BehaviorError}" Foreground="{StaticResource ErrorBrush}" FontSize="12" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding BehaviorError}" Foreground="{DynamicResource ErrorBrush}" FontSize="12" TextWrapping="Wrap" />
                                 <TextBlock Style="{StaticResource Muted}" Text="Fora das faixas cadastradas o escravo responde exceção 02. Tudo aqui vale na hora, com o escravo online." Margin="0,4,0,0" />
                             </StackPanel>
                         </Border>
@@ -181,10 +181,10 @@
                                             <TextBlock x:Name="T" Text="{Binding Text}" FontFamily="{StaticResource MonoFont}" FontSize="12" Margin="0,0,0,3" TextWrapping="Wrap" />
                                             <DataTemplate.Triggers>
                                                 <DataTrigger Binding="{Binding IsWrite}" Value="True">
-                                                    <Setter TargetName="T" Property="Foreground" Value="{StaticResource LaranjaEscuroBrush}" />
+                                                    <Setter TargetName="T" Property="Foreground" Value="{DynamicResource LaranjaEscuroBrush}" />
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding IsError}" Value="True">
-                                                    <Setter TargetName="T" Property="Foreground" Value="{StaticResource ErrorBrush}" />
+                                                    <Setter TargetName="T" Property="Foreground" Value="{DynamicResource ErrorBrush}" />
                                                 </DataTrigger>
                                             </DataTemplate.Triggers>
                                         </DataTemplate>

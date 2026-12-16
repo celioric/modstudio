@@ -23,7 +23,11 @@
     <SolidColorBrush x:Key="SidebarMutedBrush"  Color="#B8C0C6" />
     <SolidColorBrush x:Key="SidebarButtonBorderBrush" Color="#55636D" />
 
-    <!-- Área de trabalho (papel / branco) -->
+    <!-- Área de trabalho (papel / branco). Themes/Dark.xaml redefine estas chaves no tema escuro. -->
+    <SolidColorBrush x:Key="WindowBrush"       Color="{StaticResource PapelColor}" />
+    <!-- Opção ativa em pílulas e segmentos -->
+    <SolidColorBrush x:Key="ChipActiveBrush"   Color="{StaticResource GrafiteColor}" />
+    <SolidColorBrush x:Key="ChartGridBrush"    Color="#E6E9EC" />
     <SolidColorBrush x:Key="SurfaceBrush"      Color="#FFFFFF" />
     <SolidColorBrush x:Key="SurfaceAltBrush"   Color="#FAFAFB" />
     <SolidColorBrush x:Key="SubtleFillBrush"   Color="#F7F8F9" />

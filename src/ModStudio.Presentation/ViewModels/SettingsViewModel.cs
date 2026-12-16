@@ -25,6 +25,28 @@ public sealed partial class SettingsViewModel : PageViewModel
     /// <summary>Endereços mudaram de notação (as telas abertas se redesenham).</summary>
     public event Action? NotationChanged;
 
+    /// <summary>Tema escolhido (vale na hora, sem precisar de "Salvar").</summary>
+    public event Action<AppTheme>? ThemeChanged;
+
+    // ── Tema ─────────────────────────────────────────────────────────────────
+
+    public AppTheme Theme
+    {
+        get => _ws.Settings.Theme;
+        set
+        {
+            if (_ws.Settings.Theme == value) return;
+            _ws.Settings.Theme = value;
+            _ws.Settings.Save();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(ThemeAuto)); OnPropertyChanged(nameof(ThemeLight)); OnPropertyChanged(nameof(ThemeDark));
+            ThemeChanged?.Invoke(value);
+        }
+    }
+    public bool ThemeAuto  { get => Theme == AppTheme.Auto;  set { if (value) Theme = AppTheme.Auto; } }
+    public bool ThemeLight { get => Theme == AppTheme.Light; set { if (value) Theme = AppTheme.Light; } }
+    public bool ThemeDark  { get => Theme == AppTheme.Dark;  set { if (value) Theme = AppTheme.Dark; } }
+
     [ObservableProperty] private bool _modicon;
     [ObservableProperty] private string _timeoutMs = "";
     [ObservableProperty] private string _slowMs = "";

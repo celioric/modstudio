@@ -20,7 +20,7 @@
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsRunning}" Value="True">
                                     <Setter Property="Content" Value="Parar captura" />
-                                    <Setter Property="Background" Value="{StaticResource HighlightBrush}" />
+                                    <Setter Property="Background" Value="{DynamicResource HighlightBrush}" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
@@ -35,7 +35,7 @@
         </Border>
 
         <!-- Estado (sempre) e configuração (recolhe sozinha ao iniciar a captura) -->
-        <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="24,10">
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="24,10">
             <DockPanel>
                 <!-- Ações da lista de capturados -->
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" DataContext="{Binding Telegrams}">
@@ -83,10 +83,10 @@
                     <Ellipse Width="10" Height="10" Margin="0,0,8,0" VerticalAlignment="Center">
                         <Ellipse.Style>
                             <Style TargetType="Ellipse">
-                                <Setter Property="Fill" Value="{StaticResource LedOfflineBrush}" />
+                                <Setter Property="Fill" Value="{DynamicResource LedOfflineBrush}" />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsRunning}" Value="True">
-                                        <Setter Property="Fill" Value="{StaticResource LedFaultBrush}" />
+                                        <Setter Property="Fill" Value="{DynamicResource LedFaultBrush}" />
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -106,7 +106,7 @@
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
                         <TextBlock Text="Origem" Style="{StaticResource CardTitle}" />
-                        <Border BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1" CornerRadius="6" Width="420" HorizontalAlignment="Left" IsEnabled="{Binding CanEdit}">
+                        <Border BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1" CornerRadius="6" Width="420" HorizontalAlignment="Left" IsEnabled="{Binding CanEdit}">
                             <UniformGrid Columns="2">
                                 <RadioButton Style="{StaticResource Segment}" GroupName="src" Content="Serial (Modbus RTU)" IsChecked="{Binding IsSerial}" />
                                 <RadioButton Style="{StaticResource Segment}" GroupName="src" Content="Rede (Modbus TCP)" IsChecked="{Binding IsNetwork}" />

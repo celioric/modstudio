@@ -17,13 +17,28 @@
         </Border>
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="24,16" MaxWidth="760" HorizontalAlignment="Left">
-                <TextBlock Text="{Binding Message}" Foreground="{StaticResource LaranjaEscuroBrush}" FontWeight="SemiBold" Margin="0,0,0,10"
+                <TextBlock Text="{Binding Message}" Foreground="{DynamicResource LaranjaEscuroBrush}" FontWeight="SemiBold" Margin="0,0,0,10"
                            Visibility="{Binding Message, Converter={StaticResource NullToVis}}" />
+
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Aparência" Style="{StaticResource CardTitle}" />
+                        <Border BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1" CornerRadius="6" Width="420" HorizontalAlignment="Left">
+                            <UniformGrid Columns="3">
+                                <RadioButton Style="{StaticResource Segment}" GroupName="theme" Content="Automático" IsChecked="{Binding ThemeAuto}" />
+                                <RadioButton Style="{StaticResource Segment}" GroupName="theme" Content="Claro" IsChecked="{Binding ThemeLight}" />
+                                <RadioButton Style="{StaticResource Segment}" GroupName="theme" Content="Escuro" IsChecked="{Binding ThemeDark}" />
+                            </UniformGrid>
+                        </Border>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                   Text="Automático segue o modo de cor dos aplicativos do Windows (Configurações › Personalização › Cores) e muda junto com ele. Vale na hora." />
+                    </StackPanel>
+                </Border>
 
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
                         <TextBlock Text="Endereços" Style="{StaticResource CardTitle}" />
-                        <Border BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1" CornerRadius="6" Width="520" HorizontalAlignment="Left">
+                        <Border BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1" CornerRadius="6" Width="520" HorizontalAlignment="Left">
                             <UniformGrid Columns="2">
                                 <RadioButton Style="{StaticResource Segment}" GroupName="addr" Content="Modicon (40001, 30001…)" IsChecked="{Binding Modicon}" />
                                 <RadioButton Style="{StaticResource Segment}" GroupName="addr" Content="Protocolo (a partir de 0)" IsChecked="{Binding Protocol}" />

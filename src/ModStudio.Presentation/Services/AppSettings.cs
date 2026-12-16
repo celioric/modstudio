@@ -12,10 +12,20 @@ public enum AddressNotation
     Modicon,
 }
 
+/// <summary>Cores da interface.</summary>
+public enum AppTheme
+{
+    /// <summary>Segue o modo de cor dos aplicativos do Windows (e muda junto com ele).</summary>
+    Auto,
+    Light,
+    Dark,
+}
+
 /// <summary>Preferências do técnico, em %APPDATA%\Softenge\ModStudio\settings.json.</summary>
 public sealed class AppSettings
 {
     public AddressNotation AddressNotation { get; set; } = AddressNotation.Modicon;
+    public AppTheme Theme { get; set; } = AppTheme.Auto;
     /// <summary>Tempo sem resposta até a análise marcar timeout.</summary>
     public int AnalyzerTimeoutMs { get; set; } = 1000;
     /// <summary>Respostas acima disto aparecem como lentas (0 = desligado).</summary>

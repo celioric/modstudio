@@ -6,11 +6,11 @@
             <StackPanel Orientation="Horizontal">
                 <Image Source="pack://application:,,,/Assets/modstudio-256.png" Width="72" Height="72" RenderOptions.BitmapScalingMode="HighQuality" />
                 <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
-                    <TextBlock Text="softenge" FontFamily="{StaticResource BrandFont}" FontWeight="SemiBold" FontSize="15" Foreground="{StaticResource MutedTextBrush}" />
+                    <TextBlock Text="softenge" FontFamily="{StaticResource BrandFont}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource MutedTextBrush}" />
                     <TextBlock Text="ModStudio" FontFamily="{StaticResource BrandFont}" FontWeight="Bold" FontSize="36" Margin="0,-6,0,0" />
                 </StackPanel>
             </StackPanel>
-            <Rectangle Width="56" Height="4" Fill="{StaticResource LaranjaBrush}" HorizontalAlignment="Left" Margin="0,14,0,14" />
+            <Rectangle Width="56" Height="4" Fill="{DynamicResource LaranjaBrush}" HorizontalAlignment="Left" Margin="0,14,0,14" />
             <TextBlock FontSize="14">
                 <Run Text="Versão " /><Run Text="{Binding Version, Mode=OneWay}" FontWeight="SemiBold" />
             </TextBlock>
@@ -21,7 +21,7 @@
                 <StackPanel>
                     <TextBlock Text="Captura de rede" Style="{StaticResource CardTitle}" />
                     <TextBlock Text="{Binding NpcapStatus}" TextWrapping="Wrap" FontSize="13" />
-                    <TextBlock Text="{Binding DataLocation}" TextWrapping="Wrap" FontSize="13" Margin="0,8,0,0" Foreground="{StaticResource MutedTextBrush}" />
+                    <TextBlock Text="{Binding DataLocation}" TextWrapping="Wrap" FontSize="13" Margin="0,8,0,0" Foreground="{DynamicResource MutedTextBrush}" />
                     <Button Style="{StaticResource LinkButton}" Content="Baixar o Npcap (npcap.com)" Command="{Binding DownloadNpcapCommand}" Margin="0,8,0,0" HorizontalAlignment="Left"
                             Visibility="{Binding NpcapMissing, Converter={StaticResource BoolToVis}}" />
                 </StackPanel>

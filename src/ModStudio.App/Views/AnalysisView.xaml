@@ -44,9 +44,9 @@
         <local:TelegramListPanel Grid.Row="1" Grid.RowSpan="2" />
 
         <!-- Rodapé -->
-        <Border Grid.Row="3" Background="{StaticResource GrafiteBrush}" Padding="24,7">
-            <DockPanel TextBlock.Foreground="{StaticResource SidebarTextBrush}" TextBlock.FontSize="12">
-                <TextBlock DockPanel.Dock="Right" Foreground="{StaticResource LaranjaBrush}" FontWeight="SemiBold">
+        <Border Grid.Row="3" Background="{DynamicResource GrafiteBrush}" Padding="24,7">
+            <DockPanel TextBlock.Foreground="{DynamicResource SidebarTextBrush}" TextBlock.FontSize="12">
+                <TextBlock DockPanel.Dock="Right" Foreground="{DynamicResource LaranjaBrush}" FontWeight="SemiBold">
                     <Run Text="{Binding ErrorCount, Mode=OneWay, StringFormat=N0}" /><Run Text=" erros" />
                 </TextBlock>
                 <StackPanel Orientation="Horizontal">

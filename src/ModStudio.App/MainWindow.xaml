@@ -6,8 +6,8 @@
         Title="{Binding WindowTitle}" Width="1440" Height="900" MinWidth="1100" MinHeight="640"
         WindowStartupLocation="CenterScreen"
         Icon="pack://application:,,,/Assets/modstudio.ico"
-        Background="{StaticResource PapelBrush}" FontFamily="{StaticResource UiFont}"
-        Foreground="{StaticResource TextBrush}">
+        Background="{DynamicResource WindowBrush}" FontFamily="{StaticResource UiFont}"
+        Foreground="{DynamicResource TextBrush}">
 
     <Window.InputBindings>
         <KeyBinding Key="S" Modifiers="Control" Command="{Binding SaveProjectCommand}" />
@@ -46,7 +46,7 @@
                         </Canvas>
                     </Viewbox>
                     <TextBlock Grid.Column="1" Text="{Binding Label}" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="2" Text="{Binding Badge}" Foreground="{StaticResource LaranjaBrush}"
+                    <TextBlock Grid.Column="2" Text="{Binding Badge}" Foreground="{DynamicResource LaranjaBrush}"
                                FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
                 </Grid>
             </Button>
@@ -60,7 +60,7 @@
         </Grid.ColumnDefinitions>
 
         <!-- ═══ Barra lateral ═══ -->
-        <Border Background="{StaticResource GrafiteBrush}" Padding="14,16,14,12">
+        <Border Background="{DynamicResource GrafiteBrush}" Padding="14,16,14,12">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />   <!-- marca -->
@@ -74,14 +74,14 @@
                 <StackPanel Orientation="Horizontal" Margin="6,0,0,16">
                     <Viewbox Width="34" Height="34">
                         <Canvas Width="64" Height="64">
-                            <Rectangle Canvas.Left="6" Canvas.Top="38" Width="13" Height="16" Fill="{StaticResource PapelBrush}" />
-                            <Rectangle Canvas.Left="25.5" Canvas.Top="24" Width="13" Height="30" Fill="{StaticResource PapelBrush}" />
-                            <Rectangle Canvas.Left="45" Canvas.Top="10" Width="13" Height="44" Fill="{StaticResource LaranjaBrush}" />
-                            <Rectangle Canvas.Left="6" Canvas.Top="56.5" Width="52" Height="3" Fill="{StaticResource PapelBrush}" />
+                            <Rectangle Canvas.Left="6" Canvas.Top="38" Width="13" Height="16" Fill="{DynamicResource PapelBrush}" />
+                            <Rectangle Canvas.Left="25.5" Canvas.Top="24" Width="13" Height="30" Fill="{DynamicResource PapelBrush}" />
+                            <Rectangle Canvas.Left="45" Canvas.Top="10" Width="13" Height="44" Fill="{DynamicResource LaranjaBrush}" />
+                            <Rectangle Canvas.Left="6" Canvas.Top="56.5" Width="52" Height="3" Fill="{DynamicResource PapelBrush}" />
                         </Canvas>
                     </Viewbox>
                     <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="softenge" FontFamily="{StaticResource BrandFont}" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource SidebarMutedBrush}" />
+                        <TextBlock Text="softenge" FontFamily="{StaticResource BrandFont}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource SidebarMutedBrush}" />
                         <TextBlock Text="ModStudio" FontFamily="{StaticResource BrandFont}" FontWeight="Bold" FontSize="22" Foreground="White" Margin="0,-3,0,0" />
                     </StackPanel>
                 </StackPanel>
@@ -101,7 +101,7 @@
                 <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <TextBlock Text="Nenhum device ainda. Use Adicionar para criar um mestre (que lê um equipamento) ou um escravo simulado."
-                                   Foreground="{StaticResource SidebarMutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="6,4,6,0"
+                                   Foreground="{DynamicResource SidebarMutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="6,4,6,0"
                                    Visibility="{Binding HasDevices, Converter={StaticResource BoolToVis}, ConverterParameter=inverso}" />
                         <ItemsControl ItemsSource="{Binding Devices}">
                             <ItemsControl.ItemTemplate>
@@ -138,7 +138,7 @@
                                             </Grid>
                                             <StackPanel Grid.Column="1">
                                                 <TextBlock Text="{Binding Name}" Foreground="White" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Text="{Binding Summary}" Foreground="{StaticResource SidebarMutedBrush}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource SidebarMutedBrush}" FontSize="12" TextTrimming="CharacterEllipsis" />
                                                 <TextBlock Text="{Binding StateText}" Foreground="{Binding State, Converter={StaticResource StateToText}}" FontSize="12" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
                                             </StackPanel>
                                             <Button Grid.Column="2" Style="{StaticResource SidebarSmallButton}" VerticalAlignment="Center" Margin="6,0,0,0"
@@ -157,10 +157,10 @@
                                     </Border>
                                     <DataTemplate.Triggers>
                                         <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                            <Setter TargetName="Item" Property="Background" Value="{StaticResource SidebarActiveBrush}" />
+                                            <Setter TargetName="Item" Property="Background" Value="{DynamicResource SidebarActiveBrush}" />
                                         </DataTrigger>
                                         <Trigger SourceName="Item" Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="Item" Property="Background" Value="{StaticResource SidebarHoverBrush}" />
+                                            <Setter TargetName="Item" Property="Background" Value="{DynamicResource SidebarHoverBrush}" />
                                         </Trigger>
                                     </DataTemplate.Triggers>
                                 </DataTemplate>
@@ -171,7 +171,7 @@
 
                 <!-- Ferramentas -->
                 <StackPanel Grid.Row="3">
-                    <Rectangle Height="1" Fill="{StaticResource SidebarLineBrush}" Margin="6,12" />
+                    <Rectangle Height="1" Fill="{DynamicResource SidebarLineBrush}" Margin="6,12" />
                     <TextBlock Text="FERRAMENTAS" Style="{StaticResource SectionLabel}" Margin="6,0,0,6" />
                     <ItemsControl ItemsSource="{Binding Tools}" ItemTemplate="{StaticResource NavItemTemplate}" />
                 </StackPanel>
@@ -191,7 +191,7 @@
             </Grid.RowDefinitions>
 
             <!-- Faixa do projeto -->
-            <Border Background="{StaticResource SurfaceAltBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="24,6">
+            <Border Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="24,6">
                 <DockPanel LastChildFill="True">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                         <Button Style="{StaticResource ToolButton}" Height="28" Margin="6,0,0,0" Content="Novo" Command="{Binding NewProjectCommand}" ToolTip="Novo projeto (Ctrl+N)" />
@@ -217,7 +217,7 @@
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock Text="Projeto" Style="{StaticResource PageSubtitle}" Margin="0,0,8,0" VerticalAlignment="Center" />
                         <TextBlock Text="{Binding ProjectName}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
-                        <TextBlock Text=" · alterações não salvas" Foreground="{StaticResource LaranjaEscuroBrush}" FontSize="12" VerticalAlignment="Center"
+                        <TextBlock Text=" · alterações não salvas" Foreground="{DynamicResource LaranjaEscuroBrush}" FontSize="12" VerticalAlignment="Center"
                                    Visibility="{Binding IsDirty, Converter={StaticResource BoolToVis}}" />
                     </StackPanel>
                 </DockPanel>

@@ -684,3 +684,30 @@ public class AddressRetargetTests
         Assert.Equal("00011", vm.Address);
     }
 }
+
+public class ThemeSettingTests
+{
+    [Fact]
+    public void Default_is_auto_and_choice_is_saved_and_announced()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), $"ms-theme-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(dir);
+        string file = Path.Combine(dir, "settings.json");
+        var ws = new Workspace(AppSettings.Load(file), new CaptureStore(Path.Combine(dir, "t.db"), deleteOnDispose: true));
+        var vm = new SettingsViewModel(ws, new FakeDialogs());
+        Assert.True(vm.ThemeAuto);
+
+        var announced = new List<AppTheme>();
+        vm.ThemeChanged += announced.Add;
+        vm.ThemeDark = true;
+        vm.ThemeDark = true; // sem mudança, sem novo aviso
+        Assert.Equal(new[] { AppTheme.Dark }, announced);
+        Assert.False(vm.ThemeAuto);
+        Assert.False(vm.ThemeLight);
+        Assert.Equal(AppTheme.Dark, AppSettings.Load(file).Theme);
+
+        vm.ThemeLight = true;
+        Assert.Equal(AppTheme.Light, AppSettings.Load(file).Theme);
+        Assert.Contains("\"Light\"", File.ReadAllText(file));
+    }
+}

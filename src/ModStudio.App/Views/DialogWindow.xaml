@@ -3,8 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="clr-namespace:ModStudio.Presentation.ViewModels.Dialogs;assembly=ModStudio.Presentation"
         Title="{Binding Title}" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
-        WindowStartupLocation="CenterOwner" Background="{StaticResource SurfaceBrush}"
-        FontFamily="{StaticResource UiFont}" Foreground="{StaticResource TextBrush}"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource SurfaceBrush}"
+        FontFamily="{StaticResource UiFont}" Foreground="{DynamicResource TextBrush}"
         Icon="pack://application:,,,/Assets/modstudio.ico">
     <Window.Resources>
         <Style x:Key="L" TargetType="TextBlock" BasedOn="{StaticResource FieldLabel}" />
@@ -18,7 +18,7 @@
                     <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="16" /><ColumnDefinition /></Grid.ColumnDefinitions>
                     <StackPanel>
                         <TextBlock Text="Papel" Style="{StaticResource L}" />
-                        <Border BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1" CornerRadius="6">
+                        <Border BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1" CornerRadius="6">
                             <UniformGrid Columns="2">
                                 <RadioButton Style="{StaticResource Segment}" GroupName="role" Content="Mestre" IsChecked="{Binding IsMaster}" ToolTip="A ferramenta consulta o equipamento (cliente)" />
                                 <RadioButton Style="{StaticResource Segment}" GroupName="role" Content="Escravo" IsChecked="{Binding IsSlave}" ToolTip="A ferramenta simula um equipamento (servidor)" />
@@ -27,7 +27,7 @@
                     </StackPanel>
                     <StackPanel Grid.Column="2">
                         <TextBlock Text="Transporte" Style="{StaticResource L}" />
-                        <Border BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1" CornerRadius="6">
+                        <Border BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1" CornerRadius="6">
                             <UniformGrid Columns="2">
                                 <RadioButton Style="{StaticResource Segment}" GroupName="tr" Content="Modbus TCP" IsChecked="{Binding IsTcp}" />
                                 <RadioButton Style="{StaticResource Segment}" GroupName="tr" Content="Modbus RTU" IsChecked="{Binding IsRtu}" />
@@ -97,10 +97,10 @@
                     <TextBlock Text="{Binding TestResult}" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap" MaxWidth="440">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
-                                <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding TestOk}" Value="True">
-                                        <Setter Property="Foreground" Value="{StaticResource OkBrush}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource OkBrush}" />
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -305,13 +305,13 @@
 
     <DockPanel>
         <!-- Botões -->
-        <Border DockPanel.Dock="Bottom" Background="{StaticResource SurfaceAltBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="24,14">
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="24,14">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <Button Style="{StaticResource ToolButton}" Content="Cancelar" IsCancel="True" MinWidth="96" Margin="0,0,10,0" />
                     <Button Style="{StaticResource PrimaryButton}" Content="{Binding ConfirmText}" IsDefault="True" MinWidth="110" Click="OnConfirm" />
                 </StackPanel>
-                <TextBlock Text="{Binding Error}" Foreground="{StaticResource ErrorBrush}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,16,0" />
+                <TextBlock Text="{Binding Error}" Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,16,0" />
             </DockPanel>
         </Border>
         <ContentControl Content="{Binding}" Margin="24,20,24,18" Focusable="False" />

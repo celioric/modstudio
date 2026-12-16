@@ -52,8 +52,10 @@ public partial class App : Application
             _workspace = await Task.Run(() => new Workspace(settings, tempDirectory: _paths.TempDirectory));
 
             splash.SetStatus("Preparando a interface…", 0.7);
+            ThemeManager.Initialize(settings.Theme);
             var dialogs = new DialogService();
             _main = new MainViewModel(_workspace, new WpfDispatcher(Dispatcher), dialogs, new RegistryFileAssociation());
+            _main.Settings.ThemeChanged += ThemeManager.Set;
             // Portátil movido de pasta: a associação do .modstudio passa a apontar para este .exe.
             _main.Settings.RepairStaleAssociation();
             _main.About.DataLocation = _paths.IsPortable
@@ -80,6 +82,8 @@ public partial class App : Application
         await splash.CompleteAsync();
 
         var main = new MainWindow(_main);
+        // Conversores (cores de estado, bytes, gráfico) leem o tema ao montar a tela: recria o conteúdo.
+        ThemeManager.Changed += () => { var dc = main.DataContext; main.DataContext = null; main.DataContext = dc; };
         MainWindow = main;
         ShutdownMode = ShutdownMode.OnMainWindowClose;
         main.Show();
@@ -88,6 +92,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        ThemeManager.Shutdown();
         // Para devices, captura e timers e apaga a base temporária.
         try
         {

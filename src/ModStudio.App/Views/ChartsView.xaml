@@ -8,7 +8,7 @@
         <Style x:Key="ColHead" TargetType="TextBlock">
             <Setter Property="FontSize" Value="11" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <Style x:Key="ColVal" TargetType="TextBlock">
@@ -22,7 +22,7 @@
             <Setter Property="Width" Value="1" />
             <Setter Property="Height" Value="22" />
             <Setter Property="Margin" Value="6,0,10,0" />
-            <Setter Property="Background" Value="{StaticResource BorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource BorderBrush}" />
         </Style>
     </UserControl.Resources>
 
@@ -52,7 +52,7 @@
         </Border>
 
         <!-- ═══ Barra de ferramentas (como no GRTD-2000) ═══ -->
-        <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="24,8">
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="24,8">
             <DockPanel>
                 <!-- Navegação no tempo -->
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
@@ -69,10 +69,10 @@
                     <Border x:Name="StatusBadge" Padding="10,3" CornerRadius="10" VerticalAlignment="Center" Margin="0,0,14,0">
                         <Border.Style>
                             <Style TargetType="Border">
-                                <Setter Property="Background" Value="{StaticResource OkBrush}" />
+                                <Setter Property="Background" Value="{DynamicResource OkBrush}" />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsLive}" Value="False">
-                                        <Setter Property="Background" Value="{StaticResource NeutralBrush}" />
+                                        <Setter Property="Background" Value="{DynamicResource NeutralBrush}" />
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -81,7 +81,7 @@
                     </Border>
 
                     <!-- Base de tempo -->
-                    <TextBlock Text="Tempo" VerticalAlignment="Center" FontSize="13" Margin="0,0,6,0" Foreground="{StaticResource MutedTextBrush}" />
+                    <TextBlock Text="Tempo" VerticalAlignment="Center" FontSize="13" Margin="0,0,6,0" Foreground="{DynamicResource MutedTextBrush}" />
                     <TextBox x:Name="WindowBox" Style="{StaticResource MonoField}" Width="64" Height="32" VerticalContentAlignment="Center"
                              Text="{Binding WindowValue, UpdateSourceTrigger=LostFocus}" KeyDown="OnWindowBoxKeyDown"
                              ToolTip="Largura da janela de tempo (Enter aplica). Não muda a taxa de leitura." />
@@ -121,9 +121,9 @@
                             <Style TargetType="Button" BasedOn="{StaticResource ToolButton}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding CursorsVisible}" Value="True">
-                                        <Setter Property="Background" Value="{StaticResource HighlightBrush}" />
-                                        <Setter Property="BorderBrush" Value="{StaticResource LaranjaBrush}" />
-                                        <Setter Property="Foreground" Value="{StaticResource LaranjaEscuroBrush}" />
+                                        <Setter Property="Background" Value="{DynamicResource HighlightBrush}" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource LaranjaBrush}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource LaranjaEscuroBrush}" />
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -174,13 +174,13 @@
                         <ColumnDefinition Width="28" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="1" Text="Série" Style="{StaticResource ColHead}" />
-                    <TextBlock Grid.Column="2" Text="Cursor 1" Style="{StaticResource ColHead}" Foreground="{StaticResource Cursor1Brush}" />
-                    <TextBlock Grid.Column="3" Text="Cursor 2" Style="{StaticResource ColHead}" Foreground="{StaticResource Cursor2Brush}" />
+                    <TextBlock Grid.Column="2" Text="Cursor 1" Style="{StaticResource ColHead}" Foreground="{DynamicResource Cursor1Brush}" />
+                    <TextBlock Grid.Column="3" Text="Cursor 2" Style="{StaticResource ColHead}" Foreground="{DynamicResource Cursor2Brush}" />
                     <TextBlock Grid.Column="4" Text="Δ (C2 − C1)" Style="{StaticResource ColHead}" />
                     <TextBlock Grid.Column="5" Text="Atual" Style="{StaticResource ColHead}" />
-                    <TextBlock Grid.Column="6" Text="Mín" Style="{StaticResource ColHead}" Foreground="{StaticResource StatMinBrush}" ToolTip="Do trecho visível" />
-                    <TextBlock Grid.Column="7" Text="Máx" Style="{StaticResource ColHead}" Foreground="{StaticResource StatMaxBrush}" ToolTip="Do trecho visível" />
-                    <TextBlock Grid.Column="8" Text="Média" Style="{StaticResource ColHead}" Foreground="{StaticResource StatMeanBrush}" ToolTip="Do trecho visível" />
+                    <TextBlock Grid.Column="6" Text="Mín" Style="{StaticResource ColHead}" Foreground="{DynamicResource StatMinBrush}" ToolTip="Do trecho visível" />
+                    <TextBlock Grid.Column="7" Text="Máx" Style="{StaticResource ColHead}" Foreground="{DynamicResource StatMaxBrush}" ToolTip="Do trecho visível" />
+                    <TextBlock Grid.Column="8" Text="Média" Style="{StaticResource ColHead}" Foreground="{DynamicResource StatMeanBrush}" ToolTip="Do trecho visível" />
                     <TextBlock Grid.Column="9" Text="×(−1)" Style="{StaticResource ColHead}" ToolTip="Inverte o sinal da série" />
                 </Grid>
 
@@ -188,7 +188,7 @@
                     <ItemsControl ItemsSource="{Binding Series}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:ChartSeriesViewModel}">
-                                <Border BorderBrush="{StaticResource RowLineBrush}" BorderThickness="0,1,0,0" Padding="0,4">
+                                <Border BorderBrush="{DynamicResource RowLineBrush}" BorderThickness="0,1,0,0" Padding="0,4">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="52" />
@@ -209,7 +209,7 @@
                                                     Cursor="Hand" ToolTip="Escolher a cor">
                                                 <Button.Template>
                                                     <ControlTemplate TargetType="Button">
-                                                        <Border Width="14" Height="14" CornerRadius="3" BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1"
+                                                        <Border Width="14" Height="14" CornerRadius="3" BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1"
                                                                 Background="{Binding Color, Converter={StaticResource HexToBrush}}" />
                                                     </ControlTemplate>
                                                 </Button.Template>
@@ -223,9 +223,9 @@
                                         <TextBlock Grid.Column="3" Text="{Binding Cursor2}" Style="{StaticResource ColVal}" FontWeight="SemiBold" />
                                         <TextBlock Grid.Column="4" Text="{Binding Delta}" Style="{StaticResource ColVal}" />
                                         <TextBlock Grid.Column="5" Text="{Binding LastValue}" Style="{StaticResource ColVal}" FontWeight="SemiBold" />
-                                        <TextBlock Grid.Column="6" Text="{Binding Min}" Style="{StaticResource ColVal}" Foreground="{StaticResource StatMinBrush}" />
-                                        <TextBlock Grid.Column="7" Text="{Binding Max}" Style="{StaticResource ColVal}" Foreground="{StaticResource StatMaxBrush}" />
-                                        <TextBlock Grid.Column="8" Text="{Binding Mean}" Style="{StaticResource ColVal}" Foreground="{StaticResource StatMeanBrush}" />
+                                        <TextBlock Grid.Column="6" Text="{Binding Min}" Style="{StaticResource ColVal}" Foreground="{DynamicResource StatMinBrush}" />
+                                        <TextBlock Grid.Column="7" Text="{Binding Max}" Style="{StaticResource ColVal}" Foreground="{DynamicResource StatMaxBrush}" />
+                                        <TextBlock Grid.Column="8" Text="{Binding Mean}" Style="{StaticResource ColVal}" Foreground="{DynamicResource StatMeanBrush}" />
                                         <CheckBox Grid.Column="9" IsChecked="{Binding Invert}" VerticalAlignment="Center" ToolTip="Inverter o sinal desta série (×−1)" />
                                         <Button Grid.Column="10" Content="×" Style="{StaticResource LinkButton}" FontSize="16" VerticalAlignment="Center" ToolTip="Tirar do gráfico"
                                                 Command="{Binding DataContext.RemoveSeriesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
@@ -240,7 +240,7 @@
 
         <!-- Paleta de cores da série -->
         <Popup x:Name="ColorPopup" StaysOpen="False" AllowsTransparency="True" Placement="Top">
-            <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="6" Margin="4">
+            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="6" Margin="4">
                 <ItemsControl ItemsSource="{x:Static vm:ChartsViewModel.Palette}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate><UniformGrid Columns="6" /></ItemsPanelTemplate>
@@ -250,7 +250,7 @@
                             <Button Width="26" Height="26" Margin="2" Cursor="Hand" Click="OnColorChosen" Tag="{Binding}">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
-                                        <Border Width="20" Height="20" CornerRadius="3" BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1"
+                                        <Border Width="20" Height="20" CornerRadius="3" BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1"
                                                 Background="{Binding Converter={StaticResource HexToBrush}}" />
                                     </ControlTemplate>
                                 </Button.Template>

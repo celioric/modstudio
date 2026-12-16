@@ -11,7 +11,7 @@
         </Grid.RowDefinitions>
 
         <!-- Filtros -->
-        <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,1" Padding="24,10">
+        <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,1" Padding="24,10">
             <!-- WrapPanel: em janela estreita os filtros descem para a linha de baixo em vez de se sobrepor. -->
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -25,11 +25,11 @@
                                  ToolTip="Ex.: escravo=3 fc=3 end=40001 canal=CLP — ou um trecho de hex (01 03 00)" />
                         <Viewbox Width="14" Height="14" HorizontalAlignment="Left" Margin="10,0,0,0" IsHitTestVisible="False">
                             <Canvas Width="24" Height="24">
-                                <Path Data="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5" Stroke="{StaticResource MutedTextBrush}" StrokeThickness="2" />
+                                <Path Data="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5" Stroke="{DynamicResource MutedTextBrush}" StrokeThickness="2" />
                             </Canvas>
                         </Viewbox>
                         <!-- Texto de exemplo: some assim que o campo recebe o foco (não espera digitar). -->
-                        <TextBlock Text="Filtro: escravo=3 fc=3 end=40001 canal=CLP" Foreground="{StaticResource MutedTextBrush}" FontSize="13"
+                        <TextBlock Text="Filtro: escravo=3 fc=3 end=40001 canal=CLP" Foreground="{DynamicResource MutedTextBrush}" FontSize="13"
                                    Margin="29,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
@@ -61,7 +61,7 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     <CheckBox Style="{StaticResource Check}" Content="Rolar automático" IsChecked="{Binding AutoScroll}" Margin="8,2,0,2" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding FilterError}" Foreground="{StaticResource ErrorBrush}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                    <TextBlock Text="{Binding FilterError}" Foreground="{DynamicResource ErrorBrush}" VerticalAlignment="Center" Margin="12,0,0,0" />
                 </WrapPanel>
             </Grid>
         </Border>
@@ -85,7 +85,7 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="#" Binding="{Binding Seq}" Width="52" MinWidth="52">
                             <DataGridTextColumn.ElementStyle>
-                                <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}" /><Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" /></Style>
+                                <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}" /><Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" /></Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
                         <DataGridTextColumn Header="Hora" Binding="{Binding Time}" Width="96" MinWidth="96">
@@ -146,7 +146,7 @@
                                     <TextBlock Text="{Binding Title}" Style="{StaticResource CardTitle}" Margin="0" />
                                 </DockPanel>
                                 <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Muted}" Margin="0,4,0,12" />
-                                <Border Background="{StaticResource SubtleFillBrush}" CornerRadius="6" Padding="10">
+                                <Border Background="{DynamicResource SubtleFillBrush}" CornerRadius="6" Padding="10">
                                     <ItemsControl ItemsSource="{Binding Bytes}">
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -161,11 +161,11 @@
                                     </ItemsControl>
                                 </Border>
                                 <WrapPanel Margin="0,8,0,12">
-                                    <Border Width="9" Height="9" Background="{StaticResource ByteHeaderBg}" Margin="0,0,4,0" /><TextBlock Text="MBAP" Style="{StaticResource Muted}" FontSize="11" Margin="0,0,10,0" />
-                                    <Border Width="9" Height="9" Background="{StaticResource ByteUnitBg}" Margin="0,0,4,0" /><TextBlock Text="Escravo" Style="{StaticResource Muted}" FontSize="11" Margin="0,0,10,0" />
-                                    <Border Width="9" Height="9" Background="{StaticResource ByteFunctionBg}" Margin="0,0,4,0" /><TextBlock Text="Função" Style="{StaticResource Muted}" FontSize="11" Margin="0,0,10,0" />
-                                    <Border Width="9" Height="9" Background="{StaticResource ByteDataBg}" Margin="0,0,4,0" /><TextBlock Text="Dados" Style="{StaticResource Muted}" FontSize="11" Margin="0,0,10,0" />
-                                    <Border Width="9" Height="9" Background="{StaticResource ByteCrcBg}" Margin="0,0,4,0" /><TextBlock Text="CRC" Style="{StaticResource Muted}" FontSize="11" />
+                                    <Border Width="9" Height="9" Background="{DynamicResource ByteHeaderBg}" Margin="0,0,4,0" /><TextBlock Text="MBAP" Style="{StaticResource Muted}" FontSize="11" Margin="0,0,10,0" />
+                                    <Border Width="9" Height="9" Background="{DynamicResource ByteUnitBg}" Margin="0,0,4,0" /><TextBlock Text="Escravo" Style="{StaticResource Muted}" FontSize="11" Margin="0,0,10,0" />
+                                    <Border Width="9" Height="9" Background="{DynamicResource ByteFunctionBg}" Margin="0,0,4,0" /><TextBlock Text="Função" Style="{StaticResource Muted}" FontSize="11" Margin="0,0,10,0" />
+                                    <Border Width="9" Height="9" Background="{DynamicResource ByteDataBg}" Margin="0,0,4,0" /><TextBlock Text="Dados" Style="{StaticResource Muted}" FontSize="11" Margin="0,0,10,0" />
+                                    <Border Width="9" Height="9" Background="{DynamicResource ByteCrcBg}" Margin="0,0,4,0" /><TextBlock Text="CRC" Style="{StaticResource Muted}" FontSize="11" />
                                 </WrapPanel>
                                 <ItemsControl ItemsSource="{Binding Fields}">
                                     <ItemsControl.ItemTemplate>
@@ -175,15 +175,15 @@
                                                     <ColumnDefinition Width="118" />
                                                     <ColumnDefinition Width="*" />
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Text="{Binding Name}" Foreground="{StaticResource MutedTextBrush}" FontSize="13" Margin="0,0,10,0" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Name}" Foreground="{DynamicResource MutedTextBrush}" FontSize="13" Margin="0,0,10,0" TextWrapping="Wrap" />
                                                 <TextBox Grid.Column="1" Text="{Binding Value, Mode=OneWay}" IsReadOnly="True" BorderThickness="0" Background="Transparent"
                                                          FontFamily="{StaticResource MonoFont}" FontSize="13" TextWrapping="Wrap" Padding="0">
                                                     <TextBox.Style>
                                                         <Style TargetType="TextBox">
-                                                            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding IsError}" Value="True">
-                                                                    <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
+                                                                    <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
                                                                 </DataTrigger>
                                                             </Style.Triggers>
                                                         </Style>
@@ -200,7 +200,7 @@
                     <Border Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="{Binding ShowUnitStats, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <TextBlock Text="Estatísticas por escravo" Style="{StaticResource CardTitle}" />
-                            <Grid TextBlock.FontSize="12" TextBlock.Foreground="{StaticResource MutedTextBrush}" Margin="0,0,0,4">
+                            <Grid TextBlock.FontSize="12" TextBlock.Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,0,4">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="0.6*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="1.1*" /><ColumnDefinition Width="0.8*" /><ColumnDefinition Width="0.8*" /><ColumnDefinition Width="1.1*" />
                                 </Grid.ColumnDefinitions>
@@ -214,7 +214,7 @@
                             <ItemsControl ItemsSource="{Binding UnitStats}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="{x:Type vm:UnitStatRow}">
-                                        <Border BorderBrush="{StaticResource RowLineBrush}" BorderThickness="0,1,0,0" Padding="0,5">
+                                        <Border BorderBrush="{DynamicResource RowLineBrush}" BorderThickness="0,1,0,0" Padding="0,5">
                                             <Grid TextBlock.FontSize="13">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="0.6*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="1.1*" /><ColumnDefinition Width="0.8*" /><ColumnDefinition Width="0.8*" /><ColumnDefinition Width="1.1*" />
