@@ -45,13 +45,13 @@ public partial class App : Application
 
         try
         {
-            splash.SetStatus("Lendo configurações…");
+            splash.SetStatus("Lendo configurações…", 0.2);
             var settings = await Task.Run(() => AppSettings.Load(_paths.SettingsFile));
 
-            splash.SetStatus("Preparando a base temporária…");
+            splash.SetStatus("Preparando a base temporária…", 0.45);
             _workspace = await Task.Run(() => new Workspace(settings, tempDirectory: _paths.TempDirectory));
 
-            splash.SetStatus("Preparando a interface…");
+            splash.SetStatus("Preparando a interface…", 0.7);
             var dialogs = new DialogService();
             _main = new MainViewModel(_workspace, new WpfDispatcher(Dispatcher), dialogs, new RegistryFileAssociation());
             // Portátil movido de pasta: a associação do .modstudio passa a apontar para este .exe.
@@ -63,7 +63,7 @@ public partial class App : Application
             var project = e.Args.FirstOrDefault(a => a.EndsWith(".modstudio", StringComparison.OrdinalIgnoreCase) && File.Exists(a));
             if (project is not null)
             {
-                splash.SetStatus($"Abrindo {Path.GetFileName(project)}…");
+                splash.SetStatus($"Abrindo {Path.GetFileName(project)}…", 0.85);
                 await _main.OpenPathAsync(project);
             }
         }
@@ -75,6 +75,7 @@ public partial class App : Application
             return;
         }
 
+        splash.SetStatus("Pronto", 1.0);
         var remaining = MinimumSplash - (DateTime.UtcNow - started);
         if (remaining > TimeSpan.Zero) await Task.Delay(remaining);
 

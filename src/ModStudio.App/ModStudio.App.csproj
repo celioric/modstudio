@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <Resource Include="Assets\*.png" />
+    <Resource Include="Assets\*.jpg" />
     <Resource Include="Assets\modstudio.ico" />
     <None Include="Assets\favicon.ico" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
