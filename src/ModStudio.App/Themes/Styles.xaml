@@ -424,13 +424,27 @@
                                 </ControlTemplate>
                             </ToggleButton.Template>
                         </ToggleButton>
-                        <Border Margin="0,0,22,0" IsHitTestVisible="False">
+                        <Border x:Name="Selected" Margin="0,0,22,0" IsHitTestVisible="False">
                             <ContentPresenter Margin="{TemplateBinding Padding}"
                                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                               Content="{TemplateBinding SelectionBoxItem}"
                                               ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
                                               ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" />
                         </Border>
+                        <!-- Editável (ex.: porta serial): o WPF exige este TextBox com este nome. -->
+                        <TextBox x:Name="PART_EditableTextBox" Visibility="Collapsed" Margin="1,1,22,1" Padding="5,0,0,0"
+                                 VerticalContentAlignment="Center" Background="Transparent" BorderThickness="0"
+                                 Foreground="{TemplateBinding Foreground}" CaretBrush="{DynamicResource TextBrush}"
+                                 SelectionBrush="{DynamicResource LaranjaBrush}" FontSize="{TemplateBinding FontSize}"
+                                 IsReadOnly="{TemplateBinding IsReadOnly}">
+                            <TextBox.Template>
+                                <ControlTemplate TargetType="TextBox">
+                                    <ScrollViewer x:Name="PART_ContentHost" Padding="{TemplateBinding Padding}"
+                                                  VerticalAlignment="Center" Focusable="False"
+                                                  HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
+                                </ControlTemplate>
+                            </TextBox.Template>
+                        </TextBox>
                         <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False"
                                IsOpen="{TemplateBinding IsDropDownOpen}" PopupAnimation="Fade">
                             <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1"
@@ -443,6 +457,10 @@
                         </Popup>
                     </Grid>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="IsEditable" Value="True">
+                            <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Selected" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
                             <Setter Property="BorderBrush" Value="{DynamicResource LaranjaBrush}" />
                         </Trigger>
