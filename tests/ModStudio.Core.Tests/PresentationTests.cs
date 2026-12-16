@@ -655,3 +655,32 @@ public class CaptureListTests
         Assert.Equal(2, main.Analysis.TotalCount);
     }
 }
+
+public class AddressRetargetTests
+{
+    [Theory]
+    [InlineData("40011", DataTable.HoldingRegister, DataTable.InputRegister, "30011")]
+    [InlineData("40001", DataTable.HoldingRegister, DataTable.Coil, "00001")]
+    [InlineData("30005", DataTable.InputRegister, DataTable.DiscreteInput, "10005")]
+    [InlineData("410000", DataTable.HoldingRegister, DataTable.InputRegister, "310000")]
+    [InlineData("abc", DataTable.HoldingRegister, DataTable.InputRegister, "abc")]
+    public void Modicon_prefix_follows_the_table(string text, DataTable from, DataTable to, string expected) =>
+        Assert.Equal(expected, AddressFormat.Retarget(text, from, to, AddressNotation.Modicon));
+
+    [Fact]
+    public void Protocol_notation_is_left_alone() =>
+        Assert.Equal("10", AddressFormat.Retarget("10", DataTable.HoldingRegister, DataTable.Coil, AddressNotation.Protocol));
+
+    [Fact]
+    public void Poll_editor_changes_the_address_with_the_function()
+    {
+        var vm = new PollEditorViewModel(AddressNotation.Modicon, 1);
+        vm.Address = "40011";
+        vm.Function = vm.Functions.First(f => f.Value == FunctionCode.ReadInputRegisters);
+        Assert.Equal("30011", vm.Address);
+        vm.Function = vm.Functions.First(f => f.Value == FunctionCode.ReadDiscreteInputs);
+        Assert.Equal("10011", vm.Address);
+        vm.Function = vm.Functions.First(f => f.Value == FunctionCode.ReadCoils);
+        Assert.Equal("00011", vm.Address);
+    }
+}

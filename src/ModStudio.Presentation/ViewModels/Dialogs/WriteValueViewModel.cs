@@ -53,6 +53,14 @@ public sealed partial class WriteValueViewModel : DialogViewModel
     [ObservableProperty] private string _unitId;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(IsBits), nameof(ValueHint))] private Choice<FunctionCode> _function;
     [ObservableProperty] private string _address;
+
+    /// <summary>Trocou entre bobina e registrador: o endereço muda de prefixo junto (00001 ↔ 40001).</summary>
+    partial void OnFunctionChanged(Choice<FunctionCode>? oldValue, Choice<FunctionCode> newValue)
+    {
+        if (oldValue is null) return;
+        static DataTable T(FunctionCode f) => f is FunctionCode.WriteSingleCoil or FunctionCode.WriteMultipleCoils ? DataTable.Coil : DataTable.HoldingRegister;
+        Address = AddressFormat.Retarget(Address, T(oldValue.Value), T(newValue.Value), _notation);
+    }
     [ObservableProperty] private Choice<RegisterDataType> _type;
     [ObservableProperty] private string _value;
 

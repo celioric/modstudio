@@ -31,6 +31,13 @@ public sealed partial class RangeEditorViewModel : DialogViewModel
 
     [ObservableProperty] private Choice<DataTable> _table;
     [ObservableProperty] private string _start;
+
+    /// <summary>Trocou a tabela: o endereço inicial muda de prefixo junto (40001 → 30001…).</summary>
+    partial void OnTableChanged(Choice<DataTable>? oldValue, Choice<DataTable> newValue)
+    {
+        if (oldValue is null) return;
+        Start = AddressFormat.Retarget(Start, oldValue.Value, newValue.Value, _notation);
+    }
     [ObservableProperty] private string _count;
 
     public string Hint => "Fora das faixas cadastradas o escravo responde exceção 02 (endereço inválido), como um equipamento real. Sem nenhuma faixa, a tabela inteira é válida.";

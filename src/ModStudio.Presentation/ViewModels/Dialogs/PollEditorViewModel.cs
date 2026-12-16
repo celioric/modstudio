@@ -50,6 +50,13 @@ public sealed partial class PollEditorViewModel : DialogViewModel
     [ObservableProperty] private string _intervalMs;
     [ObservableProperty] private bool _enabled;
 
+    /// <summary>Trocou a função: o endereço muda de prefixo junto (40001 → 30001…).</summary>
+    partial void OnFunctionChanged(Choice<FunctionCode>? oldValue, Choice<FunctionCode> newValue)
+    {
+        if (oldValue is null) return;
+        Address = AddressFormat.Retarget(Address, TableOf(oldValue.Value), TableOf(newValue.Value), _notation);
+    }
+
     public string AddressHint => _notation == AddressNotation.Modicon
         ? $"Ex.: {AddressFormat.Format(TableOf(Function.Value), 0, _notation)} para o primeiro endereço"
         : "Endereço do protocolo, a partir de 0";

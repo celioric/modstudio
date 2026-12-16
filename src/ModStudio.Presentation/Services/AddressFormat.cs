@@ -46,6 +46,17 @@ public static class AddressFormat
         return true;
     }
 
+    /// <summary>
+    /// Troca de tabela num campo de endereço: em Modicon reescreve o prefixo mantendo o
+    /// deslocamento (40011 → 30011 ao passar de holding para input). Em protocolo, ou se o
+    /// texto não for um endereço válido na tabela antiga, devolve o texto como está.
+    /// </summary>
+    public static string Retarget(string text, DataTable from, DataTable to, AddressNotation n)
+    {
+        if (n == AddressNotation.Protocol || from == to) return text;
+        return TryParse(text, from, n, out var a) ? Format(to, a, n) : text;
+    }
+
     public static string TableName(DataTable t) => t switch
     {
         DataTable.Coil            => "Coils (0x)",
