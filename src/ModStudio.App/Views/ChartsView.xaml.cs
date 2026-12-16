@@ -55,9 +55,9 @@ public partial class ChartsView : UserControl
         // Cores do tema: a tela é recriada quando o tema muda.
         p.FigureBackground.Color = Theme("SurfaceBrush");
         p.DataBackground.Color = Theme("SurfaceBrush");
-        p.Axes.Color(Theme("MutedTextBrush"));
         p.Grid.MajorLineColor = Theme("ChartGridBrush");
-        p.Axes.DateTimeTicksBottom();
+        p.Axes.DateTimeTicksBottom();             // cria um eixo novo: a cor vem depois
+        p.Axes.Color(Theme("MutedTextBrush"));
         p.Axes.Right.IsVisible = false;
         Plot.UserInputProcessor.DoubleLeftClickBenchmark(false);
 
@@ -160,7 +160,7 @@ public partial class ChartsView : UserControl
         if (_unitAxes.TryGetValue(unit, out var y)) return y;
         var p = Plot.Plot;
         if (_unitAxes.Count == 0) y = p.Axes.Left;
-        else { y = p.Axes.AddRightAxis(); _extraAxes.Add(y); }
+        else { y = p.Axes.AddRightAxis(); _extraAxes.Add(y); p.Axes.Color(Theme("MutedTextBrush")); }
         y.Label.Text = unit;
         _unitAxes[unit] = y;
         return y;
@@ -535,7 +535,7 @@ public partial class ChartsView : UserControl
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
         {
-            MessageBox.Show(Window.GetWindow(this), ex.Message, "Salvar imagem", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageWindow.Show(Window.GetWindow(this), ex.Message, "Salvar imagem", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 

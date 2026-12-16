@@ -83,7 +83,7 @@ public partial class App : Application
 
         var main = new MainWindow(_main);
         // Conversores (cores de estado, bytes, gráfico) leem o tema ao montar a tela: recria o conteúdo.
-        ThemeManager.Changed += () => { var dc = main.DataContext; main.DataContext = null; main.DataContext = dc; };
+        ThemeManager.Changed += main.RefreshPage;
         MainWindow = main;
         ShutdownMode = ShutdownMode.OnMainWindowClose;
         main.Show();

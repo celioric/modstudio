@@ -201,7 +201,7 @@
                             <Button.ContextMenu>
                                 <ContextMenu ItemsSource="{Binding RecentProjects}">
                                     <ContextMenu.ItemContainerStyle>
-                                        <Style TargetType="MenuItem">
+                                        <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
                                             <Setter Property="Header" Value="{Binding Converter={StaticResource FileName}}" />
                                             <Setter Property="ToolTip" Value="{Binding}" />
                                             <Setter Property="Command" Value="{Binding DataContext.OpenProjectCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
@@ -228,7 +228,7 @@
                 <TextBlock Text="{Binding StorageWarning}" TextWrapping="Wrap" />
             </Border>
 
-            <ContentControl Grid.Row="2" Content="{Binding CurrentPage}" Focusable="False" />
+            <ContentControl x:Name="PageHost" Grid.Row="2" Content="{Binding CurrentPage}" Focusable="False" />
         </Grid>
     </Grid>
 </Window>

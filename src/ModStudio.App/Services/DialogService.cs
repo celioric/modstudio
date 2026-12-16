@@ -50,11 +50,6 @@ public sealed class DialogService : IDialogService
         }
     }
 
-    private static MessageBoxResult Box(string message, string title, MessageBoxButton buttons, MessageBoxImage image)
-    {
-        var owner = Owner;
-        return owner is null
-            ? MessageBox.Show(message, title, buttons, image)
-            : MessageBox.Show(owner, message, title, buttons, image);
-    }
+    private static MessageBoxResult Box(string message, string title, MessageBoxButton buttons, MessageBoxImage image) =>
+        MessageWindow.Show(Owner, message, title, buttons, image);
 }

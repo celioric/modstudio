@@ -1,0 +1,22 @@
+<Window x:Class="ModStudio.App.Views.MessageWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        SizeToContent="WidthAndHeight" ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource SurfaceBrush}"
+        FontFamily="{StaticResource UiFont}" Foreground="{DynamicResource TextBrush}"
+        Icon="pack://application:,,,/Assets/modstudio.ico">
+    <DockPanel MinWidth="360" MaxWidth="560">
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,1,0,0" Padding="24,14">
+            <StackPanel x:Name="Buttons" Orientation="Horizontal" HorizontalAlignment="Right" />
+        </Border>
+        <Grid Margin="24,22,28,22">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition /></Grid.ColumnDefinitions>
+            <Border x:Name="Badge" Width="28" Height="28" CornerRadius="14" VerticalAlignment="Top" Margin="0,0,14,0">
+                <TextBlock x:Name="Glyph" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" FontSize="15"
+                           Foreground="{DynamicResource SurfaceBrush}" />
+            </Border>
+            <TextBlock x:Name="Text" Grid.Column="1" TextWrapping="Wrap" FontSize="13" LineHeight="20" VerticalAlignment="Center" />
+        </Grid>
+    </DockPanel>
+</Window>

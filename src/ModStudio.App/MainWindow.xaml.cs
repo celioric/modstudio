@@ -17,6 +17,16 @@ public partial class MainWindow : Window
 
     public MainViewModel ViewModel { get; }
 
+    /// <summary>
+    /// Recria só a tela aberta (depois de trocar o tema): cores que vêm de conversores e o
+    /// gráfico leem a paleta ao serem criados. A barra lateral fica como está.
+    /// </summary>
+    public void RefreshPage()
+    {
+        PageHost.Content = null;
+        PageHost.SetBinding(System.Windows.Controls.ContentControl.ContentProperty, new System.Windows.Data.Binding(nameof(MainViewModel.CurrentPage)));
+    }
+
     /// <summary>"Recentes" abre a lista no clique esquerdo; vazia, avisa em vez de abrir um menu em branco.</summary>
     private void OnRecentClick(object sender, RoutedEventArgs e)
     {

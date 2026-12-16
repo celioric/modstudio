@@ -15,7 +15,7 @@
     <SolidColorBrush x:Key="MutedTextBrush"    Color="#9AA6AF" />
     <SolidColorBrush x:Key="HighlightBrush"    Color="#4A3522" />
     <SolidColorBrush x:Key="HoverBrush"        Color="#33291F" />
-    <SolidColorBrush x:Key="ResponseRowBrush"  Color="#222A31" />
+    <SolidColorBrush x:Key="ResponseRowBrush"  Color="#28323A" />
     <SolidColorBrush x:Key="LaranjaEscuroBrush" Color="#FFA552" />
     <SolidColorBrush x:Key="ChipActiveBrush"   Color="#55636D" />
 
