@@ -17,11 +17,11 @@ public sealed class Workspace : IAsyncDisposable
     private CaptureRecorder _recorder;
     private DateTime _lastPurge = DateTime.UtcNow;
 
-    public Workspace(AppSettings settings, CaptureStore? store = null)
+    public Workspace(AppSettings settings, CaptureStore? store = null, string? tempDirectory = null)
     {
         Settings = settings;
         Analyzer = new TelegramAnalyzer(BuildAnalyzerOptions(settings));
-        Store = store ?? CaptureStore.CreateTemporary();
+        Store = store ?? CaptureStore.CreateTemporary(tempDirectory);
         _recorder = NewRecorder();
         Devices = new DeviceManager();
         Devices.TelegramObserved += Feed;

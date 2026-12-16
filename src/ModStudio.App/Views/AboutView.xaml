@@ -21,6 +21,7 @@
                 <StackPanel>
                     <TextBlock Text="Captura de rede" Style="{StaticResource CardTitle}" />
                     <TextBlock Text="{Binding NpcapStatus}" TextWrapping="Wrap" FontSize="13" />
+                    <TextBlock Text="{Binding DataLocation}" TextWrapping="Wrap" FontSize="13" Margin="0,8,0,0" Foreground="{StaticResource MutedTextBrush}" />
                     <Button Style="{StaticResource LinkButton}" Content="Baixar o Npcap (npcap.com)" Command="{Binding DownloadNpcapCommand}" Margin="0,8,0,0" HorizontalAlignment="Left"
                             Visibility="{Binding NpcapMissing, Converter={StaticResource BoolToVis}}" />
                 </StackPanel>

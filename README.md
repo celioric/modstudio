@@ -128,9 +128,14 @@ winget install JRSoftware.InnoSetup
 powershell -ExecutionPolicy Bypass -File installer\build-setup.ps1
 ```
 
-Saída em `installer\build\`: `setup\ModStudio-Setup-<versão>.exe` e o portátil
-`ModStudio-v<versão>-win-x64.zip`. Publicação self-contained em pasta (o PC de destino não precisa do
-.NET). A versão vem de `<Version>` em `Directory.Build.props`. Não troque o `AppId` em
+Saída em `installer\build\`: `setup\ModStudio-Setup-<versão>.exe` e a versão portátil
+`ModStudio-v<versão>-portatil.exe`. As duas levam o .NET junto (o PC de destino não precisa de nada).
+
+**Portátil:** um único `.exe`, roda sem instalar (pendrive, PC sem administrador). Grava
+configurações, base temporária e `erros.log` em `ModStudio-dados\` ao lado do `.exe`; se essa pasta
+não aceitar escrita, usa as pastas do usuário. Não associa `.modstudio` nem cria atalhos. A primeira
+execução demora um pouco mais (extrai as bibliotecas nativas). A versão em pasta também vira portátil
+com um arquivo `modstudio.portable` ao lado do executável. A versão vem de `<Version>` em `Directory.Build.props`. Não troque o `AppId` em
 `installer/ModStudio.iss`: é por ele que uma versão nova encontra a instalada. O `.iss` precisa de
 UTF-8 com BOM, senão o Inno mostra os acentos trocados.
 

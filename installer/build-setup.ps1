@@ -1,4 +1,4 @@
-﻿# Gera o instalador do Softenge ModStudio (e o .zip portátil).
+﻿# Gera o instalador do Softenge ModStudio e a versão portátil (um único .exe).
 #
 # Pré-requisitos (só nesta máquina, não no PC de destino):
 #   - SDK do .NET 10:  winget install Microsoft.DotNet.SDK.10
@@ -6,7 +6,7 @@
 #
 # Uso:  powershell -ExecutionPolicy Bypass -File installer\build-setup.ps1
 # Saída: installer\build\setup\ModStudio-Setup-<versão>.exe
-#        installer\build\ModStudio-v<versão>-win-x64.zip
+#        installer\build\ModStudio-v<versão>-portatil.exe
 #
 # Feche o ModStudio antes: com o .exe aberto o publish não consegue sobrescrever.
 
@@ -41,13 +41,20 @@ if (-not $iscc) { throw "Inno Setup 6 nao encontrado. Instale com: winget instal
 & $iscc /Q "/DAppVersion=$version" "/DBuildDir=$build" (Join-Path $here "ModStudio.iss")
 if ($LASTEXITCODE -ne 0) { throw "ISCC falhou" }
 
-# 3. Zip portátil (mesmo conteúdo, sem instalar).
-$zip = Join-Path $build "ModStudio-v$version-win-x64.zip"
-if (Test-Path $zip) { Remove-Item $zip -Force }
-Compress-Archive -Path (Join-Path $publish "*") -DestinationPath $zip
+# 3. Portátil: um único .exe autocontido, roda sem instalar (pendrive, PC sem permissão de
+#    administrador). Grava configurações e base temporária em ModStudio-dados\ ao lado dele.
+#    As bibliotecas nativas (SQLite, SkiaSharp, WPF) vão dentro e são extraídas na 1ª execução.
+$portableDir = Join-Path $build "portable"
+if (Test-Path $portableDir) { Remove-Item $portableDir -Recurse -Force }
+dotnet publish $proj -c Release -r win-x64 --self-contained true -p:DebugType=none `
+    -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true `
+    -p:GenerateDocumentationFile=false -o $portableDir
+if ($LASTEXITCODE -ne 0) { throw "dotnet publish (portatil) falhou" }
+$portable = Join-Path $build "ModStudio-v$version-portatil.exe"
+Copy-Item (Join-Path $portableDir "ModStudio.exe") $portable -Force
 
 $setup = Join-Path $build "setup\ModStudio-Setup-$version.exe"
-foreach ($f in @($setup, $zip)) {
+foreach ($f in @($setup, $portable)) {
     $len = (Get-Item $f).Length
     Write-Host ("{0}  ({1} MB)" -f $f, [math]::Round($len / 1MB, 1))
 }

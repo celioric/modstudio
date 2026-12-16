@@ -474,3 +474,36 @@ public class ChartsTests
         Assert.Equal("1h 05m", ChartsViewModel.FormatSpan(TimeSpan.FromMinutes(65)));
     }
 }
+
+public class AppPathsTests
+{
+    [Fact]
+    public void Portable_keeps_data_next_to_the_exe()
+    {
+        var dir = Directory.CreateTempSubdirectory("ms-portable-").FullName;
+        try
+        {
+            // Instalado: pastas do usuário.
+            Assert.Same(AppPaths.Installed, AppPaths.Resolve(dir, singleFile: false));
+
+            // Arquivo único (versão portátil): tudo em ModStudio-dados ao lado do .exe.
+            var p = AppPaths.Resolve(dir, singleFile: true);
+            Assert.True(p.IsPortable);
+            Assert.Equal(Path.Combine(dir, "ModStudio-dados", "settings.json"), p.SettingsFile);
+            Assert.StartsWith(Path.Combine(dir, "ModStudio-dados"), p.TempDirectory);
+
+            // Marcador modstudio.portable também liga o modo portátil na versão em pasta.
+            File.WriteAllText(Path.Combine(dir, AppPaths.PortableMarker), "");
+            Assert.True(AppPaths.Resolve(dir, singleFile: false).IsPortable);
+
+            // Configuração gravada e relida na pasta portátil; base temporária idem.
+            var s = AppSettings.Load(p.SettingsFile);
+            s.TcpServerPorts = "502, 1502";
+            s.Save();
+            Assert.Equal("502, 1502", AppSettings.Load(p.SettingsFile).TcpServerPorts);
+            using (var store = CaptureStore.CreateTemporary(p.TempDirectory))
+                Assert.Single(Directory.GetFiles(p.TempDirectory, "*.db"));
+        }
+        finally { Directory.Delete(dir, recursive: true); }
+    }
+}

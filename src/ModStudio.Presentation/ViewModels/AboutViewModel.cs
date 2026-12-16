@@ -31,5 +31,8 @@ public sealed partial class AboutViewModel(IDialogService dialogs) : PageViewMod
         }
     }
 
+    /// <summary>Onde ficam os dados (instalado ou portátil); preenchido pelo app.</summary>
+    [ObservableProperty] private string _dataLocation = "";
+
     [RelayCommand] private void DownloadNpcap() => dialogs.OpenUrl(CaptureViewModel.NpcapUrl);
 }

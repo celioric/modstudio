@@ -15,6 +15,10 @@ public partial class App : Application
     private static readonly TimeSpan MinimumSplash = TimeSpan.FromMilliseconds(1800);
 
     private Workspace? _workspace;
+    private static AppPaths _paths = AppPaths.Installed;
+
+    /// <summary>Pastas de dados: do usuário (instalado) ou ao lado do .exe (portátil).</summary>
+    public static AppPaths Paths => _paths;
     private MainViewModel? _main;
 
     protected override async void OnStartup(StartupEventArgs e)
@@ -32,6 +36,9 @@ public partial class App : Application
 
         DispatcherUnhandledException += OnUnhandled;
 
+        // Versão portátil = executável em arquivo único: não há ModStudio.dll solto ao lado do .exe.
+        _paths = AppPaths.Resolve(AppContext.BaseDirectory, singleFile: !File.Exists(Path.Combine(AppContext.BaseDirectory, "ModStudio.dll")));
+
         var splash = new SplashWindow();
         splash.Show();
         var started = DateTime.UtcNow;
@@ -39,14 +46,17 @@ public partial class App : Application
         try
         {
             splash.SetStatus("Lendo configurações…");
-            var settings = await Task.Run(() => AppSettings.Load());
+            var settings = await Task.Run(() => AppSettings.Load(_paths.SettingsFile));
 
             splash.SetStatus("Preparando a base temporária…");
-            _workspace = await Task.Run(() => new Workspace(settings));
+            _workspace = await Task.Run(() => new Workspace(settings, tempDirectory: _paths.TempDirectory));
 
             splash.SetStatus("Preparando a interface…");
             var dialogs = new DialogService();
             _main = new MainViewModel(_workspace, new WpfDispatcher(Dispatcher), dialogs);
+            _main.About.DataLocation = _paths.IsPortable
+                ? $"Versão portátil: configurações e base temporária em {Path.GetDirectoryName(_paths.SettingsFile)}"
+                : $"Configurações em {Path.GetDirectoryName(_paths.SettingsFile)}";
 
             var project = e.Args.FirstOrDefault(a => a.EndsWith(".modstudio", StringComparison.OrdinalIgnoreCase) && File.Exists(a));
             if (project is not null)
@@ -106,10 +116,10 @@ public partial class App : Application
         finally { _showingError = false; }
     }
 
-    /// <summary>Grava o erro completo (com a pilha) em %LOCALAPPDATA%\Softenge\ModStudio\erros.log.</summary>
+    /// <summary>Grava o erro completo (com a pilha) em erros.log, na pasta de dados (ver <see cref="AppPaths"/>).</summary>
     private static string LogError(Exception ex)
     {
-        string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Softenge", "ModStudio");
+        string dir = _paths.LogDirectory;
         string path = Path.Combine(dir, "erros.log");
         try
         {

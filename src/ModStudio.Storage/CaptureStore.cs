@@ -39,9 +39,9 @@ public sealed class CaptureStore : IDisposable
     }
 
     /// <summary>Banco temporário em %TEMP%\ModStudio, apagado ao fechar (gráficos da sessão).</summary>
-    public static CaptureStore CreateTemporary()
+    public static CaptureStore CreateTemporary(string? directory = null)
     {
-        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ModStudio");
+        string dir = directory ?? System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ModStudio");
         Directory.CreateDirectory(dir);
         return new CaptureStore(System.IO.Path.Combine(dir, $"sessao-{DateTime.Now:yyyyMMdd-HHmmss}-{Environment.ProcessId}.db"), deleteOnDispose: true);
     }
