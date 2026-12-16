@@ -40,9 +40,9 @@ public sealed partial class DeviceEditorViewModel : DialogViewModel
     public bool IsNew => _isNew;
 
     [ObservableProperty] private string _name;
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsSlave), nameof(HostLabel), nameof(UnitIdsLabel), nameof(Hint))]
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsSlave), nameof(HostLabel), nameof(UnitIdsLabel))]
     private bool _isMaster;
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsTcp), nameof(Hint))]
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsTcp))]
     private bool _isRtu;
     [ObservableProperty] private string _host;
     [ObservableProperty] private string _port;
@@ -63,9 +63,6 @@ public sealed partial class DeviceEditorViewModel : DialogViewModel
 
     public string HostLabel    => IsMaster ? "Endereço IP do escravo" : "Escutar em (IP local; 0.0.0.0 = todas as placas)";
     public string UnitIdsLabel => IsMaster ? "ID do escravo (padrão das leituras)" : "IDs que o escravo responde";
-    public string Hint => IsMaster
-        ? "Depois de adicionado, o device aparece na barra lateral. As leituras são criadas na Tabela de dados."
-        : "O mapa de registradores começa zerado. Monte as faixas e simulações na tela Simulador de escravo.";
 
     public ObservableCollection<string> Ports { get; } = [];
     public IReadOnlyList<int> BaudRates { get; } = [1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200];
