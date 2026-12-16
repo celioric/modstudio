@@ -157,6 +157,31 @@ public class PresentationTests
     }
 
     [Fact]
+    public async Task Gear_next_to_a_memory_area_adds_a_range_there()
+    {
+        var (ws, ui, dialogs, main) = Create();
+        await using var _ = ws;
+        await using var __ = main;
+        dialogs.OnShow = d =>
+        {
+            var e = (DeviceEditorViewModel)d;
+            e.Name = "Escravo"; e.IsMaster = false; e.IsRtu = false; e.Host = "127.0.0.1"; e.Port = FreePort().ToString(); e.UnitIds = "1";
+            return true;
+        };
+        await main.AddDeviceCommand.ExecuteAsync(null);
+        Assert.Equal(DataTable.HoldingRegister, main.Slave.SelectedTable.Table);
+
+        DataTable? offered = null;
+        dialogs.OnShow = d => { var r = (RangeEditorViewModel)d; offered = r.Table.Value; r.Start = "30001"; r.Count = "5"; return true; };
+        main.Slave.AddRangeCommand.Execute(main.Slave.Tables.First(t => t.Table == DataTable.InputRegister));
+
+        Assert.Equal(DataTable.InputRegister, offered);
+        Assert.Equal(DataTable.InputRegister, main.Slave.SelectedTable.Table);
+        var range = Assert.Single(main.Devices.Single().Config.SlaveRanges);
+        Assert.Equal(new AddressRange(DataTable.InputRegister, 0, 5), range);
+    }
+
+    [Fact]
     public async Task Clicking_the_selected_master_returns_to_its_table()
     {
         var (ws, ui, dialogs, main) = Create();

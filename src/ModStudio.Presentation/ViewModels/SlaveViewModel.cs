@@ -267,10 +267,12 @@ public sealed partial class SlaveViewModel : PageViewModel, IDisposable
 
     // ── Comandos ─────────────────────────────────────────────────────────────
 
+    /// <summary>Nova faixa na área de memória indicada (botão de engrenagem da aba) ou na aba aberta.</summary>
     [RelayCommand]
-    private void AddRange()
+    private void AddRange(SlaveTableOption? table)
     {
         if (!HasDevice) return;
+        if (table is not null) SelectedTable = table;
         var dlg = new RangeEditorViewModel(_ws.Settings.AddressNotation, SelectedTable.Table);
         if (!_dialogs.Show(dlg)) return;
         Device!.Config.SlaveRanges.Add(dlg.ToRange());

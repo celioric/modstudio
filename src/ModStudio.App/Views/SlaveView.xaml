@@ -16,7 +16,6 @@
                     <Button Style="{StaticResource IconToolButton}" Margin="8,0,0,0" Content="Importar mapa (CSV)…" Tag="M12 15V3M7 8l5-5 5 5M4 17v3h16v-3" Command="{Binding ImportMapCommand}"
                             ToolTip="Colunas: Tabela;Endereco;Valor;Nome (tabela HR, IR, CO ou DI; endereço a partir de 0)" />
                     <Button Style="{StaticResource IconToolButton}" Margin="8,0,0,0" Content="Exportar mapa" Tag="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3" Command="{Binding ExportMapCommand}" />
-                    <Button Style="{StaticResource IconToolButton}" Margin="8,0,0,0" Content="Faixa de endereços" Tag="M12 5v14M5 12h14" Command="{Binding AddRangeCommand}" />
                 </StackPanel>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="{Binding Subtitle}" Style="{StaticResource PageSubtitle}" />
@@ -33,10 +32,38 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type vm:SlaveTableOption}">
-                        <Button Style="{StaticResource TabButton}" Content="{Binding Label}"
-                                Tag="{Binding DataContext.SelectedTable, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                Command="{Binding DataContext.SelectTableCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                CommandParameter="{Binding}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
+                            <Button Style="{StaticResource TabButton}" Content="{Binding Label}" Padding="14,0,4,0"
+                                    Tag="{Binding DataContext.SelectedTable, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    Command="{Binding DataContext.SelectTableCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}" />
+                            <!-- Faixas de endereços desta área de memória -->
+                            <Button Width="24" Height="24" VerticalAlignment="Center" Cursor="Hand" FocusVisualStyle="{x:Null}"
+                                    Command="{Binding DataContext.AddRangeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}">
+                                <Button.ToolTip>
+                                    <TextBlock><Run Text="Faixas de endereços de " /><Run Text="{Binding Label, Mode=OneWay}" /></TextBlock>
+                                </Button.ToolTip>
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="Bd" Background="Transparent" CornerRadius="5">
+                                            <Viewbox Width="14" Height="14">
+                                                <Canvas Width="24" Height="24">
+                                                    <Path x:Name="Ic" Data="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" StrokeThickness="1.9" StrokeLineJoin="Round"
+                                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stroke="{DynamicResource MutedTextBrush}" />
+                                                </Canvas>
+                                            </Viewbox>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SubtleFillBrush}" />
+                                                <Setter TargetName="Ic" Property="Stroke" Value="{DynamicResource LaranjaBrush}" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </StackPanel>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
