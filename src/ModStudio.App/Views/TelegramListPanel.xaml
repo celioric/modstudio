@@ -64,10 +64,11 @@
         <!-- Lista + detalhe -->
         <Grid Grid.Row="1" Margin="24,16">
             <Grid.ColumnDefinitions>
-                <!-- MinWidth: o divisor para antes de esconder colunas da lista. -->
-                <ColumnDefinition Width="*" MinWidth="730" />
+                <!-- O detalhe cresce no máximo até 460 px pelo divisor: a lista não perde colunas
+                     na janela padrão (1440). Em janela menor a lista ganha barra horizontal. -->
+                <ColumnDefinition Width="*" MinWidth="420" />
                 <ColumnDefinition Width="16" />
-                <ColumnDefinition Width="320" MinWidth="260" MaxWidth="640" />
+                <ColumnDefinition Width="320" MinWidth="260" MaxWidth="460" />
             </Grid.ColumnDefinitions>
 
             <Border Style="{StaticResource Card}" Padding="0">
