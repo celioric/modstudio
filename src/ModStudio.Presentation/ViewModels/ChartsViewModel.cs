@@ -74,7 +74,6 @@ public sealed partial class ChartsViewModel : PageViewModel, IDisposable
         _viewTo = DateTime.Now;
         _viewFrom = _viewTo - TimeSpan.FromMinutes(5);
         _timer = ui.StartTimer(TimeSpan.FromSeconds(1), () => { if (IsVisible && IsLive) Refresh(); });
-        Subtitle = "Dados da base temporária (SQLite) · atualização ao vivo";
     }
 
     /// <summary>Relógio substituível nos testes.</summary>

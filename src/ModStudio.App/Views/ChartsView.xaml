@@ -45,7 +45,6 @@
                             ToolTip="Salva o gráfico com a tabela de leituras embaixo" />
                 </StackPanel>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Subtitle}" Style="{StaticResource PageSubtitle}" />
                     <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" />
                 </StackPanel>
             </DockPanel>
