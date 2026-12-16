@@ -507,3 +507,30 @@ public class AppPathsTests
         finally { Directory.Delete(dir, recursive: true); }
     }
 }
+
+public class TempStoreCleanupTests
+{
+    [Fact]
+    public void Orphan_session_databases_are_removed_on_start()
+    {
+        var dir = Directory.CreateTempSubdirectory("ms-orphans-").FullName;
+        try
+        {
+            // Sessão de um processo que não existe mais (PID impossível) e a do processo atual.
+            string orphan = Path.Combine(dir, "sessao-20261215-181554-999999999.db");
+            File.WriteAllText(orphan, "");
+            File.WriteAllText(orphan + "-wal", "");
+            File.WriteAllText(orphan + "-shm", "");
+            using var store = CaptureStore.CreateTemporary(dir);
+            Assert.False(File.Exists(orphan));
+            Assert.False(File.Exists(orphan + "-wal"));
+            Assert.Single(Directory.GetFiles(dir, "sessao-*.db"));   // só a desta sessão
+
+            // Uma segunda janela aberta ao mesmo tempo não apaga a base da primeira.
+            Thread.Sleep(5);
+            using var second = CaptureStore.CreateTemporary(dir);
+            Assert.Equal(2, Directory.GetFiles(dir, "sessao-*.db").Length);
+        }
+        finally { Directory.Delete(dir, recursive: true); }
+    }
+}

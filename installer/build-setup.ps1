@@ -50,6 +50,8 @@ dotnet publish $proj -c Release -r win-x64 --self-contained true -p:DebugType=no
     -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true `
     -p:GenerateDocumentationFile=false -o $portableDir
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish (portatil) falhou" }
+# O .zip em pasta das versões anteriores foi substituído pelo .exe único.
+Get-ChildItem $build -Filter "ModStudio-v*-win-x64.zip" -ErrorAction SilentlyContinue | Remove-Item -Force
 $portable = Join-Path $build "ModStudio-v$version-portatil.exe"
 Copy-Item (Join-Path $portableDir "ModStudio.exe") $portable -Force
 

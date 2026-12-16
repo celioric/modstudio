@@ -43,7 +43,37 @@ public sealed class CaptureStore : IDisposable
     {
         string dir = directory ?? System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ModStudio");
         Directory.CreateDirectory(dir);
-        return new CaptureStore(System.IO.Path.Combine(dir, $"sessao-{DateTime.Now:yyyyMMdd-HHmmss}-{Environment.ProcessId}.db"), deleteOnDispose: true);
+        DeleteOrphans(dir);
+        return new CaptureStore(System.IO.Path.Combine(dir, $"sessao-{DateTime.Now:yyyyMMdd-HHmmss-fff}-{Environment.ProcessId}.db"), deleteOnDispose: true);
+    }
+
+    /// <summary>
+    /// Apaga bases de sessões que não fecharam direito (programa encerrado à força, queda de
+    /// energia). Só as de processos que não existem mais: outra janela do ModStudio aberta
+    /// continua com a dela. No Windows um arquivo em uso também não deixa apagar.
+    /// </summary>
+    internal static int DeleteOrphans(string dir)
+    {
+        int deleted = 0;
+        foreach (var db in Directory.EnumerateFiles(dir, "sessao-*.db"))
+        {
+            string name = System.IO.Path.GetFileNameWithoutExtension(db);
+            if (!int.TryParse(name[(name.LastIndexOf('-') + 1)..], out int pid) || pid == Environment.ProcessId || ProcessAlive(pid)) continue;
+            try
+            {
+                foreach (var f in new[] { db, db + "-wal", db + "-shm" })
+                    if (File.Exists(f)) File.Delete(f);
+                deleted++;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* em uso: fica para a próxima */ }
+        }
+        return deleted;
+    }
+
+    private static bool ProcessAlive(int pid)
+    {
+        try { using var p = System.Diagnostics.Process.GetProcessById(pid); return !p.HasExited; }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException) { return false; }
     }
 
     private void CreateSchema() => Exec("""

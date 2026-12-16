@@ -4,8 +4,9 @@ namespace ModStudio.Presentation.Services;
 /// Onde o ModStudio grava configurações, base temporária e log de erros.
 /// Instalado: %APPDATA%\Softenge\ModStudio (configurações), %TEMP%\ModStudio (base) e
 /// %LOCALAPPDATA%\Softenge\ModStudio (erros). Portátil (o .exe único, ou um arquivo
-/// <c>modstudio.portable</c> ao lado do executável): tudo em <c>ModStudio-dados\</c> ao
-/// lado do .exe, para levar num pendrive sem deixar nada no PC.
+/// <c>modstudio.portable</c> ao lado do executável): configurações, base e erros em
+/// <c>ModStudio-dados\</c> ao lado do .exe, para levar num pendrive. No PC fica só a cópia das
+/// bibliotecas nativas que o .NET extrai em %TEMP%\.net na primeira execução do arquivo único.
 /// </summary>
 public sealed record AppPaths(bool IsPortable, string SettingsFile, string TempDirectory, string LogDirectory)
 {
