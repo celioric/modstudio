@@ -12,14 +12,16 @@
         <Border Style="{StaticResource PageHeader}">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                <Button Style="{StaticResource ToolButton}" Margin="0,0,8,0" Content="Abrir captura…" Command="{Binding Telegrams.ImportCommand}" ToolTip="Importar um arquivo .pcap (Wireshark ou exportado daqui)" />
+                <Button Style="{StaticResource IconToolButton}" Margin="0,0,8,0" Content="Abrir captura…" Tag="M3 18V6a1 1 0 0 1 1-1h5l2 2h8a1 1 0 0 1 1 1v2M3 18l2.6-7.2a1 1 0 0 1 .9-.8H21a1 1 0 0 1 .9 1.3L19.5 18.3a1 1 0 0 1-.9.7H4a1 1 0 0 1-1-1z" Command="{Binding Telegrams.ImportCommand}" ToolTip="Importar um arquivo .pcap (Wireshark ou exportado daqui)" />
                 <Button Command="{Binding ToggleCommand}" VerticalAlignment="Center" MinWidth="150">
                     <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+                        <Style TargetType="Button" BasedOn="{StaticResource IconPrimaryButton}">
                             <Setter Property="Content" Value="Iniciar captura" />
+                            <Setter Property="Tag" Value="M7 4l13 8-13 8z" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsRunning}" Value="True">
                                     <Setter Property="Content" Value="Parar captura" />
+                                    <Setter Property="Tag" Value="M6 6h12v12H6z" />
                                     <Setter Property="Background" Value="{DynamicResource HighlightBrush}" />
                                 </DataTrigger>
                             </Style.Triggers>
@@ -39,22 +41,22 @@
             <DockPanel>
                 <!-- Ações da lista de capturados -->
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" DataContext="{Binding Telegrams}">
-                    <Button Style="{StaticResource ToolButton}" Command="{Binding TogglePauseCommand}" ToolTip="Congela a lista para examinar; a captura continua">
-                        <TextBlock>
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Text" Value="Pausar lista" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsPaused}" Value="True">
-                                            <Setter Property="Text" Value="Retomar lista" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
+                    <Button Command="{Binding TogglePauseCommand}" ToolTip="Congela a lista para examinar; a captura continua">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource IconToolButton}">
+                                <Setter Property="Content" Value="Pausar lista" />
+                                <Setter Property="Tag" Value="M8 5v14M16 5v14" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPaused}" Value="True">
+                                        <Setter Property="Content" Value="Retomar lista" />
+                                        <Setter Property="Tag" Value="M7 4l13 8-13 8z" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
                     </Button>
-                    <Button Style="{StaticResource ToolButton}" Margin="8,0,0,0" Content="Limpar" Command="{Binding ClearCommand}" />
-                    <Button Style="{StaticResource ToolButton}" Margin="8,0,0,0" Content="Exportar ▾" Click="OnExportClick" ToolTip="Exporta o que está na lista (com o filtro)">
+                    <Button Style="{StaticResource IconToolButton}" Margin="8,0,0,0" Content="Limpar" Tag="M7 21h13M5.6 15.6l9.2-9.2a2 2 0 0 1 2.8 0l1 1a2 2 0 0 1 0 2.8L9.4 19.4a2 2 0 0 1-2.8 0l-1-1a2 2 0 0 1 0-2.8zM10 11l4 4" Command="{Binding ClearCommand}" />
+                    <Button Style="{StaticResource IconToolButton}" Margin="8,0,0,0" Content="Exportar ▾" Tag="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3" Click="OnExportClick" ToolTip="Exporta o que está na lista (com o filtro)">
                         <Button.ContextMenu>
                             <ContextMenu>
                                 <MenuItem Header="CSV" Command="{Binding ExportCsvCommand}" />
@@ -63,19 +65,17 @@
                         </Button.ContextMenu>
                     </Button>
                 </StackPanel>
-                <ToggleButton DockPanel.Dock="Right" Style="{StaticResource ToolToggle}" IsChecked="{Binding ShowSettings}" VerticalAlignment="Center" Margin="12,0,8,0">
-                    <TextBlock>
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="Text" Value="Configuração ▾" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding ShowSettings}" Value="True">
-                                        <Setter Property="Text" Value="Configuração ▴" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
+                <ToggleButton DockPanel.Dock="Right" IsChecked="{Binding ShowSettings}" VerticalAlignment="Center" Margin="12,0,8,0" Tag="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4">
+                    <ToggleButton.Style>
+                        <Style TargetType="ToggleButton" BasedOn="{StaticResource IconToolToggle}">
+                            <Setter Property="Content" Value="Configuração ▾" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ShowSettings}" Value="True">
+                                    <Setter Property="Content" Value="Configuração ▴" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ToggleButton.Style>
                 </ToggleButton>
                 <!-- Estado em cima, contadores embaixo: cabe na janela mínima. -->
                 <StackPanel VerticalAlignment="Center">

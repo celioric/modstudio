@@ -13,10 +13,10 @@
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
                             Visibility="{Binding HasDevice, Converter={StaticResource BoolToVis}}">
-                    <Button Style="{StaticResource ToolButton}" Margin="8,0,0,0" Content="Importar mapa (CSV)…" Command="{Binding ImportMapCommand}"
+                    <Button Style="{StaticResource IconToolButton}" Margin="8,0,0,0" Content="Importar mapa (CSV)…" Tag="M12 15V3M7 8l5-5 5 5M4 17v3h16v-3" Command="{Binding ImportMapCommand}"
                             ToolTip="Colunas: Tabela;Endereco;Valor;Nome (tabela HR, IR, CO ou DI; endereço a partir de 0)" />
-                    <Button Style="{StaticResource ToolButton}" Margin="8,0,0,0" Content="Exportar mapa" Command="{Binding ExportMapCommand}" />
-                    <Button Style="{StaticResource ToolButton}" Margin="8,0,0,0" Content="+ Faixa de endereços" Command="{Binding AddRangeCommand}" />
+                    <Button Style="{StaticResource IconToolButton}" Margin="8,0,0,0" Content="Exportar mapa" Tag="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3" Command="{Binding ExportMapCommand}" />
+                    <Button Style="{StaticResource IconToolButton}" Margin="8,0,0,0" Content="Faixa de endereços" Tag="M12 5v14M5 12h14" Command="{Binding AddRangeCommand}" />
                 </StackPanel>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="{Binding Subtitle}" Style="{StaticResource PageSubtitle}" />

@@ -123,25 +123,22 @@
         </Setter>
     </Style>
 
-    <!-- Botão com ícone de traço à esquerda: o desenho (24×24) vai no Tag. -->
+    <!-- Botões com ícone de traço à esquerda: o desenho (24×24) vai no Tag, o texto no Content. -->
+    <DataTemplate x:Key="IconContent">
+        <StackPanel Orientation="Horizontal">
+            <Viewbox Width="15" Height="15" Margin="0,0,7,0" VerticalAlignment="Center">
+                <Canvas Width="24" Height="24">
+                    <Path Data="{Binding Tag, RelativeSource={RelativeSource AncestorType=ButtonBase}}" StrokeThickness="1.9"
+                          StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}" />
+                </Canvas>
+            </Viewbox>
+            <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
     <Style x:Key="IconToolButton" TargetType="Button" BasedOn="{StaticResource ToolButton}">
         <Setter Property="Padding" Value="10,0,12,0" />
-        <Setter Property="ContentTemplate">
-            <Setter.Value>
-                <DataTemplate>
-                    <StackPanel Orientation="Horizontal">
-                        <Viewbox Width="15" Height="15" Margin="0,0,7,0" VerticalAlignment="Center">
-                            <Canvas Width="24" Height="24">
-                                <Path Data="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.9"
-                                      StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                            </Canvas>
-                        </Viewbox>
-                        <TextBlock Text="{Binding}" VerticalAlignment="Center" />
-                    </StackPanel>
-                </DataTemplate>
-            </Setter.Value>
-        </Setter>
+        <Setter Property="ContentTemplate" Value="{StaticResource IconContent}" />
     </Style>
 
     <!-- Botão liga/desliga da barra de ferramentas (zoom por área, grade). -->
@@ -162,6 +159,18 @@
     </Style>
     <Style x:Key="DangerButton" TargetType="ButtonBase" BasedOn="{StaticResource ToolButton}">
         <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+    </Style>
+    <Style x:Key="IconPrimaryButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+        <Setter Property="Padding" Value="10,0,14,0" />
+        <Setter Property="ContentTemplate" Value="{StaticResource IconContent}" />
+    </Style>
+    <Style x:Key="IconDangerButton" TargetType="Button" BasedOn="{StaticResource DangerButton}">
+        <Setter Property="Padding" Value="10,0,12,0" />
+        <Setter Property="ContentTemplate" Value="{StaticResource IconContent}" />
+    </Style>
+    <Style x:Key="IconToolToggle" TargetType="ToggleButton" BasedOn="{StaticResource ToolToggle}">
+        <Setter Property="Padding" Value="10,0,12,0" />
+        <Setter Property="ContentTemplate" Value="{StaticResource IconContent}" />
     </Style>
     <Style x:Key="LinkButton" TargetType="Button">
         <Setter Property="Foreground" Value="{DynamicResource LaranjaEscuroBrush}" />

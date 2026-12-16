@@ -14,24 +14,23 @@
         <Border Style="{StaticResource PageHeader}" BorderThickness="0">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Style="{StaticResource ToolButton}" Margin="8,0,0,0" Command="{Binding TogglePauseCommand}"
-                            ToolTip="Congela a lista para examinar; a gravação continua">
-                        <TextBlock>
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Text" Value="Pausar lista" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsPaused}" Value="True">
-                                            <Setter Property="Text" Value="Retomar lista" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
+                    <Button Margin="8,0,0,0" Command="{Binding TogglePauseCommand}" ToolTip="Congela a lista para examinar; a gravação continua">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource IconToolButton}">
+                                <Setter Property="Content" Value="Pausar lista" />
+                                <Setter Property="Tag" Value="M8 5v14M16 5v14" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPaused}" Value="True">
+                                        <Setter Property="Content" Value="Retomar lista" />
+                                        <Setter Property="Tag" Value="M7 4l13 8-13 8z" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
                     </Button>
-                    <Button Style="{StaticResource ToolButton}" Margin="8,0,0,0" Content="Limpar" Command="{Binding ClearCommand}" />
-                    <Button Style="{StaticResource ToolButton}" Margin="8,0,0,0" Content="Exportar CSV" Command="{Binding ExportCsvCommand}" ToolTip="Exporta o que está na lista (com o filtro)" />
-                    <Button Style="{StaticResource ToolButton}" Margin="8,0,0,0" Content="Exportar pcap" Command="{Binding ExportPcapCommand}" ToolTip="Para abrir no Wireshark" />
+                    <Button Style="{StaticResource IconToolButton}" Margin="8,0,0,0" Content="Limpar" Tag="M7 21h13M5.6 15.6l9.2-9.2a2 2 0 0 1 2.8 0l1 1a2 2 0 0 1 0 2.8L9.4 19.4a2 2 0 0 1-2.8 0l-1-1a2 2 0 0 1 0-2.8zM10 11l4 4" Command="{Binding ClearCommand}" />
+                    <Button Style="{StaticResource IconToolButton}" Margin="8,0,0,0" Content="Exportar CSV" Tag="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3" Command="{Binding ExportCsvCommand}" ToolTip="Exporta o que está na lista (com o filtro)" />
+                    <Button Style="{StaticResource IconToolButton}" Margin="8,0,0,0" Content="Exportar pcap" Tag="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3" Command="{Binding ExportPcapCommand}" ToolTip="Para abrir no Wireshark" />
                 </StackPanel>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="Tráfego dos devices (mestre e escravo)" Style="{StaticResource PageSubtitle}" />

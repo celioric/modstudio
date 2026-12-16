@@ -8,7 +8,7 @@
         </Grid.RowDefinitions>
         <Border Style="{StaticResource PageHeader}">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Content="Zerar" Command="{Binding ResetCommand}" VerticalAlignment="Center"
+                <Button DockPanel.Dock="Right" Style="{StaticResource IconToolButton}" Content="Zerar" Tag="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" Command="{Binding ResetCommand}" VerticalAlignment="Center"
                         ToolTip="Zera as estatísticas e a lista da análise" />
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="{Binding Summary}" Style="{StaticResource PageSubtitle}" />

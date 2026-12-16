@@ -38,10 +38,10 @@
         <Border Style="{StaticResource PageHeader}">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Content="+ Adicionar série" Command="{Binding PickSeriesCommand}" />
-                    <Button Style="{StaticResource ToolButton}" Margin="0,0,8,0" Content="Exportar CSV" Command="{Binding ExportCsvCommand}"
+                    <Button Style="{StaticResource IconPrimaryButton}" Margin="0,0,8,0" Content="Adicionar série" Tag="M12 5v14M5 12h14" Command="{Binding PickSeriesCommand}" />
+                    <Button Style="{StaticResource IconToolButton}" Margin="0,0,8,0" Content="Exportar CSV" Tag="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3" Command="{Binding ExportCsvCommand}"
                             ToolTip="Exporta o trecho visível, com todas as amostras" />
-                    <Button Style="{StaticResource ToolButton}" Content="Imagem PNG" Command="{Binding SaveImageCommand}"
+                    <Button Style="{StaticResource IconToolButton}" Content="Imagem PNG" Tag="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01" Command="{Binding SaveImageCommand}"
                             ToolTip="Salva o gráfico com a tabela de leituras embaixo" />
                 </StackPanel>
                 <StackPanel VerticalAlignment="Center">
@@ -141,7 +141,7 @@
                 <sp:WpfPlot x:Name="Plot" />
                 <Border Style="{StaticResource InfoBox}" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="460"
                         Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
-                    <TextBlock TextWrapping="Wrap" Text="Nenhuma série no gráfico. Use &quot;+ Adicionar série&quot;, ou &quot;Enviar ao gráfico&quot; na Tabela de dados. Todo endereço lido por um device ou visto na captura vira série." />
+                    <TextBlock TextWrapping="Wrap" Text="Nenhuma série no gráfico. Use &quot;Adicionar série&quot;, ou &quot;Enviar ao gráfico&quot; na Tabela de dados. Todo endereço lido por um device ou visto na captura vira série." />
                 </Border>
             </Grid>
         </Border>
