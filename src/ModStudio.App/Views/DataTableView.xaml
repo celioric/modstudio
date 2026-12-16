@@ -94,7 +94,7 @@
                         </StackPanel>
                         <TextBlock Text="{Binding DeviceSummary}" Style="{StaticResource Muted}" FontSize="13" Margin="0,1,0,0" />
                         <TextBlock Text="{Binding SelectedTab.LastError}" Foreground="{StaticResource ErrorBrush}" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"
-                                   Visibility="{Binding SelectedTab.LastError, Converter={StaticResource NullToVis}}" />
+                                   Visibility="{Binding SelectedTab.LastError, Converter={StaticResource NullToVis}, FallbackValue=Collapsed}" />
                     </StackPanel>
                 </Grid>
             </DockPanel>
