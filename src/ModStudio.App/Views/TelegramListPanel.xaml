@@ -77,7 +77,7 @@
             </Grid.ColumnDefinitions>
 
             <Border Style="{StaticResource Card}" Padding="0">
-                <DataGrid x:Name="List" Style="{StaticResource Grid}" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
+                <DataGrid x:Name="List" Style="{StaticResource Grid}" RowStyle="{StaticResource TelegramRow}" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
                           IsReadOnly="True" SelectionMode="Single">
                     <DataGrid.InputBindings>
                         <KeyBinding Key="C" Modifiers="Control" Command="{Binding CopyHexCommand}" />

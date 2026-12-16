@@ -34,6 +34,8 @@
     <SolidColorBrush x:Key="MutedTextBrush"    Color="#6B7780" />
     <SolidColorBrush x:Key="HighlightBrush"    Color="#FFF1E3" />
     <SolidColorBrush x:Key="HoverBrush"        Color="#FFF7EF" />
+    <!-- Lista de telegramas: resposta com um tom frio bem leve, para separar de pedido (branco). -->
+    <SolidColorBrush x:Key="ResponseRowBrush"  Color="#F2F5F8" />
     <SolidColorBrush x:Key="LaranjaEscuroBrush" Color="#B05A0C" />
 
     <!-- Estado -->

@@ -419,6 +419,21 @@
             </Trigger>
         </Style.Triggers>
     </Style>
+    <!-- Linha da lista de telegramas: pedido em branco, resposta com fundo levemente azulado.
+         Os gatilhos de hover/seleção vêm depois para continuar valendo. -->
+    <Style TargetType="DataGridRow" x:Key="TelegramRow" BasedOn="{StaticResource GridRow}">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsRequest}" Value="False">
+                <Setter Property="Background" Value="{StaticResource ResponseRowBrush}" />
+            </DataTrigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource HoverBrush}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="{StaticResource HighlightBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
     <Style TargetType="DataGrid" x:Key="Grid">
         <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
         <Setter Property="BorderThickness" Value="0" />
