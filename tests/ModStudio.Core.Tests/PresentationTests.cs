@@ -815,3 +815,50 @@ public class DiscardPromptTests
         Assert.Equal("1,5E-8", TagFormatter.Format(tag, RegisterCodec.Encode(1.5e-8, RegisterDataType.Float32, WordOrder.ABCD)));
     }
 }
+
+public class BitsPanelTests
+{
+    private static string Bits(IEnumerable<BitCell> cells) => string.Concat(cells.Select(c => c.Text));
+
+    [Fact]
+    public void Word_shows_16_bits_msb_first()
+    {
+        var b = new BitsViewModel();
+        b.Target(DataTable.HoldingRegister, 0, AddressNotation.Modicon, hasNext: true, tag: null);
+        Assert.Equal(new string('·', 16), Bits(b.Low));
+        b.SetValues(0x8005, 0x1234);
+        Assert.False(b.IsDword);
+        Assert.Equal("1000000000000101", Bits(b.Low));
+        Assert.Equal("0x8005", b.HexText);
+        Assert.Equal("32.773", b.UnsignedText);
+        Assert.Equal("40001", b.Title);
+    }
+
+    [Fact]
+    public void Dword_joins_with_next_register_and_can_swap_words()
+    {
+        var b = new BitsViewModel();
+        b.Target(DataTable.HoldingRegister, 0, AddressNotation.Modicon, hasNext: true, tag: null);
+        b.SetValues(0x0001, 0x8000);
+        b.IsDword = true;
+        Assert.Equal("0x00018000", b.HexText);
+        Assert.Equal("0000000000000001", Bits(b.High));
+        Assert.Equal("1000000000000000", Bits(b.Low));
+        Assert.Equal("40001–40002", b.Title);
+        b.SwapWords = true;
+        Assert.Equal("0x80000001", b.HexText);
+    }
+
+    [Fact]
+    public void Opens_as_dword_for_32_bit_tags_and_falls_back_at_the_end_of_the_poll()
+    {
+        var b = new BitsViewModel();
+        var tag = new RegisterTag { Type = RegisterDataType.Float32, Order = WordOrder.CDAB };
+        b.Target(DataTable.HoldingRegister, 0, AddressNotation.Modicon, hasNext: true, tag);
+        Assert.True(b.IsDword);
+        Assert.True(b.SwapWords);
+        b.Target(DataTable.HoldingRegister, 9, AddressNotation.Modicon, hasNext: false, tag: null);
+        Assert.False(b.IsDword);
+        Assert.False(b.CanDword);
+    }
+}

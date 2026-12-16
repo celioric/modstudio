@@ -169,6 +169,7 @@
                         <ContextMenu>
                             <MenuItem Header="Escrever valor…" Command="{Binding WriteCommand}" CommandParameter="{Binding SelectedRow}" />
                             <MenuItem Header="Nome, formato e unidade…" Command="{Binding EditTagCommand}" CommandParameter="{Binding SelectedRow}" />
+                            <MenuItem Header="Ver bits (word / dword)" Command="{Binding ShowBitsForCommand}" CommandParameter="{Binding SelectedRow}" />
                             <Separator />
                             <MenuItem Header="Enviar ao gráfico" Command="{Binding SendToChartCommand}"
                                       CommandParameter="{Binding PlacementTarget.SelectedItems, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
@@ -240,6 +241,77 @@
             </Border>
 
             <StackPanel Grid.Row="2" Margin="0,10,0,0">
+                <!-- Bits da word/dword selecionada -->
+                <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,10" DataContext="{Binding Bits}"
+                        Visibility="{Binding DataContext.ShowBits, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}">
+                    <Border.Resources>
+                        <DataTemplate x:Key="BitCellTemplate" DataType="{x:Type vm:BitCell}">
+                            <StackPanel x:Name="Cell" Width="30" Margin="0,0,3,0">
+                                <TextBlock Text="{Binding IndexText}" FontSize="10" HorizontalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" />
+                                <Border x:Name="Box" Height="26" CornerRadius="4" Margin="0,2,0,0" BorderThickness="1"
+                                        Background="{DynamicResource SubtleFillBrush}" BorderBrush="{DynamicResource BorderBrush}">
+                                    <TextBlock x:Name="Val" Text="{Binding Text}" FontFamily="{StaticResource MonoFont}" FontSize="13"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" />
+                                </Border>
+                            </StackPanel>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsOn}" Value="True">
+                                    <Setter TargetName="Box" Property="Background" Value="{DynamicResource LaranjaBrush}" />
+                                    <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource LaranjaBrush}" />
+                                    <Setter TargetName="Val" Property="Foreground" Value="{DynamicResource GrafiteBrush}" />
+                                    <Setter TargetName="Val" Property="FontWeight" Value="Bold" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding NibbleGap}" Value="True">
+                                    <Setter TargetName="Cell" Property="Margin" Value="0,0,12,0" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                        <ItemsPanelTemplate x:Key="BitRow">
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </Border.Resources>
+                    <StackPanel>
+                        <DockPanel LastChildFill="False">
+                            <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" FontSize="14" FontWeight="SemiBold">
+                                <Run Text="Bits de " /><Run Text="{Binding Title, Mode=OneWay}" FontFamily="{StaticResource MonoFont}" />
+                            </TextBlock>
+                            <Border DockPanel.Dock="Left" Margin="16,0,0,0" BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1" CornerRadius="6" Width="160">
+                                <UniformGrid Columns="2">
+                                    <RadioButton Style="{StaticResource Segment}" Height="28" GroupName="bits" Content="Word" IsChecked="{Binding IsWord}" ToolTip="16 bits do registrador" />
+                                    <RadioButton Style="{StaticResource Segment}" Height="28" GroupName="bits" Content="DWord" IsChecked="{Binding IsDword}" IsEnabled="{Binding CanDword}"
+                                                 ToolTip="32 bits: este registrador e o seguinte" />
+                                </UniformGrid>
+                            </Border>
+                            <CheckBox DockPanel.Dock="Left" Style="{StaticResource Check}" Margin="14,0,0,0" Content="Words trocadas (CDAB)" IsChecked="{Binding SwapWords}"
+                                      Visibility="{Binding IsDword, Converter={StaticResource BoolToVis}}"
+                                      ToolTip="Marcado: a word baixa (bits 15–0) vem no primeiro registrador" />
+                            <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Height="28" Padding="10,0" Content="✕" ToolTip="Fechar"
+                                    Command="{Binding DataContext.CloseBitsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                            <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,16,0" FontSize="13">
+                                <Run Text="Hex " Foreground="{DynamicResource MutedTextBrush}" /><Run Text="{Binding HexText, Mode=OneWay}" FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold" />
+                                <Run Text="   Decimal " Foreground="{DynamicResource MutedTextBrush}" /><Run Text="{Binding UnsignedText, Mode=OneWay}" FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold" />
+                            </TextBlock>
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding High}" ItemTemplate="{StaticResource BitCellTemplate}" ItemsPanel="{StaticResource BitRow}" Margin="0,12,0,0">
+                            <ItemsControl.Style>
+                                <Style TargetType="ItemsControl">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding IsDword}" Value="True" />
+                                                <Condition Binding="{Binding CanDword}" Value="True" />
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ItemsControl.Style>
+                        </ItemsControl>
+                        <ItemsControl ItemsSource="{Binding Low}" ItemTemplate="{StaticResource BitCellTemplate}" ItemsPanel="{StaticResource BitRow}" Margin="0,10,0,0" />
+                        <TextBlock Text="{Binding Note}" Style="{StaticResource Muted}" Margin="0,8,0,0" Visibility="{Binding Note, Converter={StaticResource NullToVis}}" />
+                    </StackPanel>
+                </Border>
                 <TextBlock Text="{Binding Message}" FontSize="13" Margin="0,0,0,4">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">

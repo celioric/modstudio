@@ -49,6 +49,8 @@ public sealed partial class PollTabViewModel : ObservableObject
     [ObservableProperty] private string? _lastError;
     [ObservableProperty] private bool _hasError;
     internal DateTime? LastUpdate;
+    /// <summary>Últimos registradores lidos (painel de bits).</summary>
+    internal ushort[]? Registers;
 }
 
 /// <summary>
@@ -79,6 +81,13 @@ public sealed partial class DataTableViewModel : PageViewModel, IDisposable
     public ObservableCollection<PollTabViewModel> Tabs { get; } = [];
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasTab))] private PollTabViewModel? _selectedTab;
     [ObservableProperty] private RegisterRowViewModel? _selectedRow;
+    [ObservableProperty] private bool _showBits;
+
+    /// <summary>Painel com os bits da word/dword selecionada.</summary>
+    public BitsViewModel Bits { get; } = new();
+
+    partial void OnSelectedRowChanged(RegisterRowViewModel? value) { if (ShowBits) TargetBits(); }
+    partial void OnSelectedTabChanged(PollTabViewModel? value) { if (ShowBits) TargetBits(); }
     [ObservableProperty] private string? _message;
     [ObservableProperty] private bool _messageIsError;
 
@@ -214,9 +223,11 @@ public sealed partial class DataTableViewModel : PageViewModel, IDisposable
         }
     }
 
-    private static void ApplyValues(PollTabViewModel tab, PollState st, DateTime now)
+    private void ApplyValues(PollTabViewModel tab, PollState st, DateTime now)
     {
         var regs = st.Registers;
+        tab.Registers = regs;
+        if (ShowBits) PushBitValues();
         var bits = st.Bits;
         for (int i = 0; i < tab.Rows.Count; i++)
         {
@@ -317,6 +328,42 @@ public sealed partial class DataTableViewModel : PageViewModel, IDisposable
         _ws.MarkDirty();
         foreach (var t in Tabs) { t.LastUpdate = null; FillTab(t); }
         Update();
+    }
+
+    private static bool IsRegisterRow(RegisterRowViewModel? row) => row is { Table: DataTable.HoldingRegister or DataTable.InputRegister };
+
+    private bool CanShowBitsFor(RegisterRowViewModel? row) => IsRegisterRow(row ?? SelectedRow);
+
+    [RelayCommand(CanExecute = nameof(CanShowBitsFor))]
+    private void ShowBitsFor(RegisterRowViewModel? row)
+    {
+        row ??= SelectedRow;
+        if (!IsRegisterRow(row)) return;
+        SelectedRow = row;
+        ShowBits = true;
+        TargetBits();
+    }
+
+    [RelayCommand]
+    private void CloseBits() => ShowBits = false;
+
+    private void TargetBits()
+    {
+        if (SelectedTab is not { } tab || !IsRegisterRow(SelectedRow)) return;
+        var row = SelectedRow!;
+        int i = tab.Rows.IndexOf(row);
+        if (i < 0) return;
+        Bits.Target(row.Table, row.Address, _ws.Settings.AddressNotation, i + 1 < tab.Rows.Count, row.Tag);
+        PushBitValues();
+    }
+
+    private void PushBitValues()
+    {
+        if (SelectedTab is not { } tab || SelectedRow is not { } row) return;
+        int i = tab.Rows.IndexOf(row);
+        var regs = tab.Registers;
+        ushort? Reg(int k) => regs is not null && k >= 0 && k < regs.Length ? regs[k] : null;
+        Bits.SetValues(Reg(i), Reg(i + 1));
     }
 
     [RelayCommand]
