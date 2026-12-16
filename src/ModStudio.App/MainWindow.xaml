@@ -194,9 +194,12 @@
             <Border Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="24,6">
                 <DockPanel LastChildFill="True">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                        <Button Style="{StaticResource ToolButton}" Height="28" Margin="6,0,0,0" Content="Novo" Command="{Binding NewProjectCommand}" ToolTip="Novo projeto (Ctrl+N)" />
-                        <Button Style="{StaticResource ToolButton}" Height="28" Margin="6,0,0,0" Content="Abrir…" Command="{Binding OpenProjectCommand}" ToolTip="Abrir projeto .modstudio (Ctrl+O)" />
-                        <Button Style="{StaticResource ToolButton}" Height="28" Margin="6,0,0,0" Content="Recentes ▾" Click="OnRecentClick"
+                        <Button Style="{StaticResource IconToolButton}" Height="28" Margin="6,0,0,0" Content="Novo"
+                                Tag="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M12 12v6M9 15h6" Command="{Binding NewProjectCommand}" ToolTip="Novo projeto (Ctrl+N)" />
+                        <Button Style="{StaticResource IconToolButton}" Height="28" Margin="6,0,0,0" Content="Abrir…"
+                                Tag="M3 18V6a1 1 0 0 1 1-1h5l2 2h8a1 1 0 0 1 1 1v2M3 18l2.6-7.2a1 1 0 0 1 .9-.8H21a1 1 0 0 1 .9 1.3L19.5 18.3a1 1 0 0 1-.9.7H4a1 1 0 0 1-1-1z" Command="{Binding OpenProjectCommand}" ToolTip="Abrir projeto .modstudio (Ctrl+O)" />
+                        <Button Style="{StaticResource IconToolButton}" Height="28" Margin="6,0,0,0" Content="Recentes ▾"
+                                Tag="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2" Click="OnRecentClick"
                                 ToolTip="Projetos abertos recentemente">
                             <Button.ContextMenu>
                                 <ContextMenu ItemsSource="{Binding RecentProjects}">
@@ -211,8 +214,10 @@
                                 </ContextMenu>
                             </Button.ContextMenu>
                         </Button>
-                        <Button Style="{StaticResource ToolButton}" Height="28" Margin="6,0,0,0" Content="Salvar" Command="{Binding SaveProjectCommand}" ToolTip="Salvar projeto (Ctrl+S)" />
-                        <Button Style="{StaticResource ToolButton}" Height="28" Margin="6,0,0,0" Content="Salvar como…" Command="{Binding SaveProjectAsCommand}" ToolTip="Salvar com outro nome (Ctrl+Shift+S)" />
+                        <Button Style="{StaticResource IconToolButton}" Height="28" Margin="6,0,0,0" Content="Salvar"
+                                Tag="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 3v5h8V3M7 21v-7h10v7" Command="{Binding SaveProjectCommand}" ToolTip="Salvar projeto (Ctrl+S)" />
+                        <Button Style="{StaticResource IconToolButton}" Height="28" Margin="6,0,0,0" Content="Salvar como…"
+                                Tag="M11 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v3M7 3v5h8V3M7 21v-7h4M19 13.5l2 2-5.5 5.5H13.5v-2z" Command="{Binding SaveProjectAsCommand}" ToolTip="Salvar com outro nome (Ctrl+Shift+S)" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock Text="Projeto" Style="{StaticResource PageSubtitle}" Margin="0,0,8,0" VerticalAlignment="Center" />
