@@ -186,7 +186,7 @@
                         <Binding Path="HasTab" />
                     </MultiBinding>
                 </Border.Visibility>
-                <TextBlock TextWrapping="Wrap" Text="Para adicionar leituras deste dispositivo utilize o botão &quot;+ Nova leitura&quot;." />
+                <TextBlock TextWrapping="Wrap" Text="Para adicionar leituras deste dispositivo utilize o botão Nova Leitura" />
             </Border>
 
             <StackPanel Grid.Row="2" Margin="0,10,0,0">
