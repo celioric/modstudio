@@ -1,0 +1,222 @@
+<UserControl x:Class="ModStudio.App.Views.TelegramListPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:ModStudio.Presentation.ViewModels;assembly=ModStudio.Presentation">
+    <!-- Filtro + lista de telegramas + detalhe. DataContext: AnalysisViewModel
+         (tela Análise de telegramas e lista da tela Captura). -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Filtros -->
+        <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,1" Padding="24,10">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}" Style="{StaticResource PageSubtitle}" VerticalAlignment="Center" FontSize="13" />
+                <StackPanel Orientation="Horizontal">
+                    <Grid Width="360">
+                        <TextBox x:Name="FilterBox" Style="{StaticResource Field}" Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged, Delay=300}" Padding="28,0,8,0"
+                                 ToolTip="Ex.: escravo=3 fc=3 end=40001 canal=CLP — ou um trecho de hex (01 03 00)" />
+                        <Viewbox Width="14" Height="14" HorizontalAlignment="Left" Margin="10,0,0,0" IsHitTestVisible="False">
+                            <Canvas Width="24" Height="24">
+                                <Path Data="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5" Stroke="{StaticResource MutedTextBrush}" StrokeThickness="2" />
+                            </Canvas>
+                        </Viewbox>
+                        <!-- Texto de exemplo: some assim que o campo recebe o foco (não espera digitar). -->
+                        <TextBlock Text="Filtro: escravo=3 fc=3 end=40001 canal=CLP" Foreground="{StaticResource MutedTextBrush}" FontSize="13"
+                                   Margin="29,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding Text, ElementName=FilterBox}" Value="" />
+                                                <Condition Binding="{Binding IsKeyboardFocused, ElementName=FilterBox}" Value="False" />
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding QuickFilters}" Margin="10,0,0,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:QuickFilterOption}">
+                                <Button Style="{StaticResource Chip}" Content="{Binding Label}" Margin="0,0,6,0"
+                                        Tag="{Binding DataContext.SelectedQuickFilter, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        Command="{Binding DataContext.SetQuickFilterCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <CheckBox Style="{StaticResource Check}" Content="Rolar automático" IsChecked="{Binding AutoScroll}" Margin="8,0,0,0" />
+                    <TextBlock Text="{Binding FilterError}" Foreground="{StaticResource ErrorBrush}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Lista + detalhe -->
+        <Grid Grid.Row="1" Margin="24,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="400" />
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource Card}" Padding="0">
+                <DataGrid x:Name="List" Style="{StaticResource Grid}" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
+                          IsReadOnly="True" SelectionMode="Single">
+                    <DataGrid.InputBindings>
+                        <KeyBinding Key="C" Modifiers="Control" Command="{Binding CopyHexCommand}" />
+                    </DataGrid.InputBindings>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="#" Binding="{Binding Seq}" Width="64">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}" /><Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" /></Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="Hora" Binding="{Binding Time}" Width="100">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}" /></Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="Canal" Binding="{Binding Channel}" Width="140" />
+                        <DataGridTextColumn Header="Sentido" Binding="{Binding Direction}" Width="64" FontWeight="SemiBold" />
+                        <DataGridTextColumn Header="Escravo" Binding="{Binding Unit}" Width="64" />
+                        <DataGridTextColumn Header="Função" Binding="{Binding Function}" Width="2*" />
+                        <DataGridTextColumn Header="Endereço / qtd." Binding="{Binding Address}" Width="1.4*">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}" /><Setter Property="TextTrimming" Value="CharacterEllipsis" /></Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="Resposta" Binding="{Binding ResponseTime}" Width="80">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}" /><Setter Property="HorizontalAlignment" Value="Right" /></Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTemplateColumn Header="Estado" Width="120">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:TelegramRowViewModel}">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Ellipse Width="8" Height="8" Fill="{Binding Kind, Converter={StaticResource StatusToBrush}}" Margin="0,0,6,0" />
+                                        <TextBlock Text="{Binding Status}" Foreground="{Binding Kind, Converter={StaticResource StatusToBrush}}" FontWeight="Medium" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <!-- Detalhe e estatística -->
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <Border Style="{StaticResource Card}">
+                        <Grid>
+                            <TextBlock Text="Selecione um telegrama para ver o detalhe." Style="{StaticResource Muted}"
+                                       Visibility="{Binding Detail, Converter={StaticResource NullToVis}, ConverterParameter=inverso}" />
+                            <StackPanel DataContext="{Binding Detail}" Visibility="{Binding Converter={StaticResource NullToVis}}">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" FontWeight="SemiBold" FontSize="12"
+                                               Foreground="{Binding Kind, Converter={StaticResource StatusToBrush}}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Title}" Style="{StaticResource CardTitle}" Margin="0" />
+                                </DockPanel>
+                                <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Muted}" Margin="0,4,0,12" />
+                                <Border Background="{StaticResource SubtleFillBrush}" CornerRadius="6" Padding="10">
+                                    <ItemsControl ItemsSource="{Binding Bytes}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type vm:ByteCell}">
+                                                <Border Background="{Binding Role, Converter={StaticResource ByteRoleToBrush}}" CornerRadius="3" Padding="5,2" Margin="0,0,4,4" ToolTip="{Binding Tip}">
+                                                    <TextBlock Text="{Binding Hex}" FontFamily="{StaticResource MonoFont}" FontSize="14" />
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Border>
+                                <WrapPanel Margin="0,8,0,12">
+                                    <Border Width="9" Height="9" Background="{StaticResource ByteHeaderBg}" Margin="0,0,4,0" /><TextBlock Text="MBAP" Style="{StaticResource Muted}" FontSize="11" Margin="0,0,10,0" />
+                                    <Border Width="9" Height="9" Background="{StaticResource ByteUnitBg}" Margin="0,0,4,0" /><TextBlock Text="Escravo" Style="{StaticResource Muted}" FontSize="11" Margin="0,0,10,0" />
+                                    <Border Width="9" Height="9" Background="{StaticResource ByteFunctionBg}" Margin="0,0,4,0" /><TextBlock Text="Função" Style="{StaticResource Muted}" FontSize="11" Margin="0,0,10,0" />
+                                    <Border Width="9" Height="9" Background="{StaticResource ByteDataBg}" Margin="0,0,4,0" /><TextBlock Text="Dados" Style="{StaticResource Muted}" FontSize="11" Margin="0,0,10,0" />
+                                    <Border Width="9" Height="9" Background="{StaticResource ByteCrcBg}" Margin="0,0,4,0" /><TextBlock Text="CRC" Style="{StaticResource Muted}" FontSize="11" />
+                                </WrapPanel>
+                                <ItemsControl ItemsSource="{Binding Fields}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:DetailField}">
+                                            <Grid Margin="0,0,0,6">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="140" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Name}" Foreground="{StaticResource MutedTextBrush}" FontSize="13" />
+                                                <TextBox Grid.Column="1" Text="{Binding Value, Mode=OneWay}" IsReadOnly="True" BorderThickness="0" Background="Transparent"
+                                                         FontFamily="{StaticResource MonoFont}" FontSize="13" TextWrapping="Wrap" Padding="0">
+                                                    <TextBox.Style>
+                                                        <Style TargetType="TextBox">
+                                                            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsError}" Value="True">
+                                                                    <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBox.Style>
+                                                </TextBox>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="{Binding ShowUnitStats, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="Estatísticas por escravo" Style="{StaticResource CardTitle}" />
+                            <Grid TextBlock.FontSize="12" TextBlock.Foreground="{StaticResource MutedTextBrush}" Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="0.8*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="0.8*" /><ColumnDefinition Width="0.9*" /><ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Escravo" />
+                                <TextBlock Grid.Column="1" Text="Trans." TextAlignment="Right" />
+                                <TextBlock Grid.Column="2" Text="Timeout" TextAlignment="Right" />
+                                <TextBlock Grid.Column="3" Text="CRC" TextAlignment="Right" />
+                                <TextBlock Grid.Column="4" Text="Exceç." TextAlignment="Right" />
+                                <TextBlock Grid.Column="5" Text="Resp. méd." TextAlignment="Right" />
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding UnitStats}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:UnitStatRow}">
+                                        <Border BorderBrush="{StaticResource RowLineBrush}" BorderThickness="0,1,0,0" Padding="0,5">
+                                            <Grid TextBlock.FontSize="13">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="0.8*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="0.8*" /><ColumnDefinition Width="0.9*" /><ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Unit}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Transactions, StringFormat=N0}" TextAlignment="Right" />
+                                                <TextBlock Grid.Column="2" Text="{Binding Timeouts, StringFormat=N0}" TextAlignment="Right" />
+                                                <TextBlock Grid.Column="3" Text="{Binding CrcErrors, StringFormat=N0}" TextAlignment="Right" />
+                                                <TextBlock Grid.Column="4" Text="{Binding Exceptions, StringFormat=N0}" TextAlignment="Right" />
+                                                <TextBlock Grid.Column="5" Text="{Binding AvgResponse}" TextAlignment="Right" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+    </Grid>
+</UserControl>

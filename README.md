@@ -101,7 +101,7 @@ Layout aprovado: barra lateral grafite com a lista de devices (LED de estado, re
 liga/desliga), as ferramentas e, no rodapé, Configurações e Sobre. Clique seleciona o device,
 duplo clique edita, botão direito duplica ou remove.
 
-- **Análise de telegramas** — lista ao vivo de todos os devices e da captura, com filtros rápidos
+- **Análise de telegramas** — lista ao vivo do tráfego dos devices (mestre e escravo), com filtros rápidos
   (erros, exceções, CRC, timeouts) e busca (`escravo=3 fc=16 end=40001 canal=… dir=req` ou texto/hex).
   Detalhe do telegrama com os bytes coloridos por campo. Importa pcap, exporta CSV e pcap.
 - **Tabela de dados** (mestre) — uma aba por leitura cíclica, com tag por endereço (nome, tipo, ordem
@@ -114,7 +114,7 @@ duplo clique edita, botão direito duplica ou remove.
 - **Simulador de escravo** — mapa editável, faixas válidas (fora delas exceção 02), variação
   automática (senoide, rampa, aleatório, onda quadrada, contador), atraso, sem resposta, CRC errado,
   exceção forçada, conexões TCP ativas e importação/exportação do mapa em CSV.
-- **Captura (sniffer)** — porta COM em escuta passiva ou placa de rede pelo Npcap.
+- **Captura (sniffer)** — porta COM em escuta passiva ou placa de rede pelo Npcap. Os telegramas capturados (e os `.pcap` abertos) aparecem na própria tela, com filtro e detalhe; não vão para a Análise.
 - **Estatísticas** — por escravo, como no analisador.
 - **Projetos** — `.modstudio` guarda devices, leituras, tags, faixas, simulações e valores do escravo
   (Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+Shift+S) e lista de recentes na faixa do projeto.

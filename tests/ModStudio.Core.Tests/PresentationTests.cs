@@ -619,3 +619,39 @@ public class FileAssociationTests
         Assert.False(new SettingsViewModel(new Workspace(AppSettings.Load(Path.Combine(Path.GetTempPath(), $"ms-{Guid.NewGuid():N}.json")),
             new CaptureStore(Path.Combine(Path.GetTempPath(), $"ms-{Guid.NewGuid():N}.db"), deleteOnDispose: true)), new FakeDialogs()).AssociationAvailable);
 }
+
+public class CaptureListTests
+{
+    private static Telegram Tg(TelegramSource source, PduDirection dir, long seq) => Telegram.FromRtuBytes(
+        dir == PduDirection.Request ? [0x0A, 0x03, 0x00, 0x00, 0x00, 0x01, 0x84, 0xB1] : [0x0A, 0x03, 0x02, 0x00, 0x2E, 0x1C, 0x5A],
+        DateTime.UtcNow, source, dir, sequence: seq);
+
+    [Fact]
+    public void Sniffer_telegrams_go_to_the_capture_list_not_to_analysis()
+    {
+        var settings = AppSettings.Load(Path.Combine(Path.GetTempPath(), $"ms-{Guid.NewGuid():N}.json"));
+        var ws = new Workspace(settings, new CaptureStore(Path.Combine(Path.GetTempPath(), $"ms-{Guid.NewGuid():N}.db"), deleteOnDispose: true));
+        var ui = new ImmediateDispatcher();
+        var dialogs = new FakeDialogs();
+        var main = new MainViewModel(ws, ui, dialogs);
+
+        ws.Feed(Tg(TelegramSource.Captured, PduDirection.Request, 1) with { Channel = "COM3" });
+        ws.Feed(Tg(TelegramSource.Captured, PduDirection.Response, 2) with { Channel = "COM3" });
+        ws.Feed(Tg(TelegramSource.MasterTx, PduDirection.Request, 3) with { Channel = "CLP" });
+        ws.Feed(Tg(TelegramSource.MasterRx, PduDirection.Response, 4) with { Channel = "CLP" });
+        main.Analysis.Flush();
+        main.Capture.Telegrams.Flush();
+
+        Assert.Equal(2, main.Capture.Telegrams.TotalCount);
+        Assert.All(main.Capture.Telegrams.Rows, r => Assert.Equal("COM3", r.Channel));
+        Assert.Equal(2, main.Analysis.TotalCount);
+        Assert.All(main.Analysis.Rows, r => Assert.Equal("CLP", r.Channel));
+        Assert.True(main.Capture.Telegrams.CanImport);
+        Assert.False(main.Analysis.CanImport);
+
+        // Limpar a captura não mexe na Análise.
+        main.Capture.Telegrams.ClearCommand.Execute(null);
+        Assert.Equal(0, main.Capture.Telegrams.TotalCount);
+        Assert.Equal(2, main.Analysis.TotalCount);
+    }
+}

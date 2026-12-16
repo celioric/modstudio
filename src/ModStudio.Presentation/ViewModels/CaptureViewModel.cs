@@ -9,7 +9,8 @@ namespace ModStudio.Presentation.ViewModels;
 
 /// <summary>
 /// Tela "Captura (sniffer)": escuta passiva de uma porta serial (RTU) ou de uma placa
-/// de rede (TCP, via Npcap). O que chega vai para a Análise e para os gráficos.
+/// de rede (TCP, via Npcap). Os telegramas capturados ficam na lista desta tela
+/// (<see cref="Telegrams"/>), não na Análise; os valores lidos vão para os gráficos.
 /// </summary>
 public sealed partial class CaptureViewModel : PageViewModel, IAsyncDisposable
 {
@@ -29,8 +30,12 @@ public sealed partial class CaptureViewModel : PageViewModel, IAsyncDisposable
         _dialogs = dialogs;
         _serverPorts = ws.Settings.TcpServerPorts;
         _timer = ui.StartTimer(TimeSpan.FromSeconds(1), UpdateCounters);
+        Telegrams = new AnalysisViewModel(ws, ui, dialogs, AnalysisScope.Capture);
         RefreshPorts();
     }
+
+    /// <summary>Lista dos telegramas capturados (e dos .pcap abertos), com filtro e detalhe.</summary>
+    public AnalysisViewModel Telegrams { get; }
 
     public override string Title => "Captura (sniffer)";
 
@@ -62,10 +67,16 @@ public sealed partial class CaptureViewModel : PageViewModel, IAsyncDisposable
 
     public bool CanEdit => !IsRunning;
 
+    /// <summary>Cartão de configuração aberto. Recolhe ao iniciar, para a lista ganhar espaço.</summary>
+    [ObservableProperty] private bool _showSettings = true;
+
     protected override void OnShown()
     {
+        Telegrams.Show();
         if (!IsRunning) { RefreshPorts(); RefreshInterfaces(); }
     }
+
+    protected override void OnHidden() => Telegrams.Hide();
 
     [RelayCommand]
     private void RefreshPorts()
@@ -141,6 +152,7 @@ public sealed partial class CaptureViewModel : PageViewModel, IAsyncDisposable
             }
             _startedAt = DateTime.Now;
             IsRunning = true;
+            ShowSettings = false;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or FormatException
                                      or InvalidOperationException or NpcapNotInstalledException or SharpPcap.PcapException)
@@ -178,5 +190,6 @@ public sealed partial class CaptureViewModel : PageViewModel, IAsyncDisposable
     {
         _timer.Dispose();
         await StopAsync();
+        Telegrams.Dispose();
     }
 }

@@ -15,9 +15,19 @@ public sealed record UnitStatRow(string Unit, long Transactions, long Timeouts, 
 
 public sealed record QuickFilterOption(QuickFilter Value, string Label);
 
+/// <summary>Que telegramas a lista mostra.</summary>
+public enum AnalysisScope
+{
+    /// <summary>Tráfego dos devices desta ferramenta (mestre e escravo): tela Análise de telegramas.</summary>
+    Devices,
+    /// <summary>O que o sniffer capturou e os arquivos .pcap abertos: lista da tela Captura.</summary>
+    Capture,
+}
+
 /// <summary>
-/// Tela "Análise de telegramas": lista ao vivo de tudo que passou pelos devices e pela
-/// captura, com filtro, detalhe decodificado e estatística por escravo.
+/// Lista ao vivo de telegramas com filtro, detalhe decodificado e estatística por escravo.
+/// Em <see cref="AnalysisScope.Devices"/> é a tela "Análise de telegramas"; em
+/// <see cref="AnalysisScope.Capture"/> fica dentro da tela Captura (sniffer).
 /// </summary>
 public sealed partial class AnalysisViewModel : PageViewModel, IDisposable
 {
@@ -35,8 +45,9 @@ public sealed partial class AnalysisViewModel : PageViewModel, IDisposable
     private DateTime _rateSince = DateTime.UtcNow;
     private int _statsDivider;
 
-    public AnalysisViewModel(Workspace ws, IUiDispatcher ui, IDialogService dialogs)
+    public AnalysisViewModel(Workspace ws, IUiDispatcher ui, IDialogService dialogs, AnalysisScope scope = AnalysisScope.Devices)
     {
+        Scope = scope;
         _ws = ws;
         _ui = ui;
         _dialogs = dialogs;
@@ -47,7 +58,14 @@ public sealed partial class AnalysisViewModel : PageViewModel, IDisposable
         _timer = ui.StartTimer(TimeSpan.FromMilliseconds(200), Flush);
     }
 
-    public override string Title => "Análise de telegramas";
+    public AnalysisScope Scope { get; }
+    public override string Title => Scope == AnalysisScope.Capture ? "Telegramas capturados" : "Análise de telegramas";
+    /// <summary>Abrir .pcap fica na tela Captura, junto com o sniffer.</summary>
+    public bool CanImport => Scope == AnalysisScope.Capture;
+    /// <summary>A estatística por escravo é do analisador inteiro: aparece só na Análise.</summary>
+    public bool ShowUnitStats => Scope == AnalysisScope.Devices;
+
+    private bool InScope(Telegram t) => (t.Source == TelegramSource.Captured) == (Scope == AnalysisScope.Capture);
 
     public IReadOnlyList<QuickFilterOption> QuickFilters { get; } =
     [
@@ -90,7 +108,7 @@ public sealed partial class AnalysisViewModel : PageViewModel, IDisposable
 
     // ── Entrada (threads de captura) ─────────────────────────────────────────
 
-    private void OnAnalyzed(AnalyzedTelegram a) => _incoming.Enqueue(a);
+    private void OnAnalyzed(AnalyzedTelegram a) { if (InScope(a.Telegram)) _incoming.Enqueue(a); }
     private void OnClosed(Transaction t) => _closed.Enqueue(t);
 
     /// <summary>Junta o que chegou e atualiza a tela (timer de 200 ms na thread da tela).</summary>
@@ -141,7 +159,7 @@ public sealed partial class AnalysisViewModel : PageViewModel, IDisposable
             _rateCount = 0;
             _rateSince = now;
         }
-        if (++_statsDivider % 5 == 0) RefreshStats();
+        if (ShowUnitStats && ++_statsDivider % 5 == 0) RefreshStats();
     }
 
     private void CountError()
@@ -203,7 +221,14 @@ public sealed partial class AnalysisViewModel : PageViewModel, IDisposable
     private void Clear()
     {
         if (_all.Count == 0) return;
-        if (!_dialogs.Confirm("Limpar análise", "Apagar a lista de telegramas e as estatísticas? O histórico dos gráficos continua.")) return;
+        if (Scope == AnalysisScope.Capture)
+        {
+            // Só esta lista: a Análise dos devices e as estatísticas continuam.
+            if (!_dialogs.Confirm("Limpar captura", "Apagar a lista de telegramas capturados? O histórico dos gráficos continua.")) return;
+            ClearRows();
+            return;
+        }
+        if (!_dialogs.Confirm("Limpar análise", "Apagar a lista de telegramas e as estatísticas? A lista da Captura também é apagada; o histórico dos gráficos continua.")) return;
         _ws.ClearAnalysis();
     }
 
