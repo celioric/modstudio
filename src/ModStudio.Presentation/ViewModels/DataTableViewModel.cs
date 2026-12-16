@@ -263,9 +263,11 @@ public sealed partial class DataTableViewModel : PageViewModel, IDisposable
         if (!_dialogs.Show(dlg)) return;
         var def = new PollDefinition();
         dlg.ApplyTo(def);
+        dlg.ApplyFormatTo(def, Device.Config.Tags);
         Device.Config.Polls.Add(def);
         Device.Poller?.Add(def);
         _ws.MarkDirty();
+        foreach (var t in Tabs) { t.LastUpdate = null; FillTab(t); }   // o formato pode valer em abas que já leem esses endereços
         var tab = BuildTab(def);
         Tabs.Add(tab);
         SelectedTab = tab;
@@ -275,16 +277,17 @@ public sealed partial class DataTableViewModel : PageViewModel, IDisposable
     private void EditPoll()
     {
         if (SelectedTab is not { } tab || Device is null) return;
-        var dlg = new PollEditorViewModel(_ws.Settings.AddressNotation, 1, tab.Definition);
+        var dlg = new PollEditorViewModel(_ws.Settings.AddressNotation, 1, tab.Definition, Device.Config.Tags);
         if (!_dialogs.Show(dlg)) return;
         // O poller guarda a definição: troca por uma nova para ele revalidar.
         Device.Poller?.Remove(tab.Definition.Id);
         dlg.ApplyTo(tab.Definition);
+        dlg.ApplyFormatTo(tab.Definition, Device.Config.Tags);
         Device.Poller?.Add(tab.Definition);
         _ws.MarkDirty();
         tab.LastUpdate = null;
         tab.DefinitionChanged();
-        FillTab(tab);
+        foreach (var t in Tabs) { t.LastUpdate = null; FillTab(t); }   // outras abas podem ver os mesmos endereços
         Update();
     }
 

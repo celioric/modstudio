@@ -142,6 +142,18 @@
                     </StackPanel>
                 </Grid>
                 <TextBlock Text="{Binding AddressHint}" Style="{StaticResource Muted}" Margin="0,6,0,0" />
+                <Grid Margin="0,14,0,0" Visibility="{Binding IsRegister, Converter={StaticResource BoolToVis}}">
+                    <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Formato" Style="{StaticResource L}" />
+                        <ComboBox Style="{StaticResource Combo}" ItemsSource="{Binding Formats}" SelectedItem="{Binding Format}" DisplayMemberPath="Label"
+                                  ToolTip="Vale para todos os registradores da leitura; cada endereço ainda pode ser ajustado na tabela" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" IsEnabled="{Binding UsesOrder}">
+                        <TextBlock Text="Ordem dos bytes" Style="{StaticResource L}" />
+                        <ComboBox Style="{StaticResource Combo}" ItemsSource="{Binding Orders}" SelectedItem="{Binding Order}" DisplayMemberPath="Label" />
+                    </StackPanel>
+                </Grid>
                 <CheckBox Style="{StaticResource Check}" Content="Ativa" IsChecked="{Binding Enabled}" Margin="0,10,0,0" />
             </StackPanel>
         </DataTemplate>

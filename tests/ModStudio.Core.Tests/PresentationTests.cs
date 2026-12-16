@@ -711,3 +711,79 @@ public class ThemeSettingTests
         Assert.Contains("\"Light\"", File.ReadAllText(file));
     }
 }
+
+public class PollFormatTests
+{
+    private static PollDefinition Holding(ushort addr, ushort qty) =>
+        new() { UnitId = 1, Function = FunctionCode.ReadHoldingRegisters, Address = addr, Quantity = qty };
+
+    [Fact]
+    public void New_poll_applies_float_to_every_value_and_keeps_names()
+    {
+        var tags = new List<RegisterTag>
+        {
+            new() { Table = DataTable.HoldingRegister, Address = 0, Name = "Tensão", Unit = "V" },
+            new() { Table = DataTable.HoldingRegister, Address = 1, Name = "vira 2ª parte" },
+        };
+        var vm = new PollEditorViewModel(AddressNotation.Modicon, 1) { Quantity = "4" };
+        Assert.True(vm.IsRegister);
+        vm.Format = vm.Formats.First(f => f.Value == RegisterDataType.Float32);
+        vm.Order = vm.Orders.First(o => o.Value == WordOrder.CDAB);
+        Assert.True(vm.UsesOrder);
+        Assert.True(vm.TryConfirm());
+        var p = new PollDefinition();
+        vm.ApplyTo(p);
+        vm.ApplyFormatTo(p, tags);
+
+        Assert.Equal(new ushort[] { 0, 2 }, tags.Select(t => t.Address).Order());
+        Assert.All(tags, t => { Assert.Equal(RegisterDataType.Float32, t.Type); Assert.Equal(WordOrder.CDAB, t.Order); });
+        Assert.Equal("Tensão", tags.Single(t => t.Address == 0).Name);
+        Assert.Equal("V", tags.Single(t => t.Address == 0).Unit);
+    }
+
+    [Fact]
+    public void Odd_quantity_with_32_bits_is_refused()
+    {
+        var vm = new PollEditorViewModel(AddressNotation.Modicon, 1) { Quantity = "3" };
+        vm.Format = vm.Formats.First(f => f.Value == RegisterDataType.UInt32);
+        Assert.False(vm.TryConfirm());
+        Assert.Contains("múltipla de 2", vm.Error);
+    }
+
+    [Fact]
+    public void Edit_shows_current_format_or_mixed_and_mixed_keeps_tags()
+    {
+        var p = Holding(10, 4);
+        var tags = new List<RegisterTag>
+        {
+            new() { Table = DataTable.HoldingRegister, Address = 10, Type = RegisterDataType.Hex16 },
+            new() { Table = DataTable.HoldingRegister, Address = 11, Type = RegisterDataType.Hex16 },
+            new() { Table = DataTable.HoldingRegister, Address = 12, Type = RegisterDataType.Hex16 },
+            new() { Table = DataTable.HoldingRegister, Address = 13, Type = RegisterDataType.Hex16 },
+        };
+        var same = new PollEditorViewModel(AddressNotation.Modicon, 1, p, tags);
+        Assert.Equal(RegisterDataType.Hex16, same.Format.Value);
+
+        tags[3].Type = RegisterDataType.Binary16;
+        var mixed = new PollEditorViewModel(AddressNotation.Modicon, 1, p, tags);
+        Assert.Null(mixed.Format.Value);
+        mixed.ApplyFormatTo(p, tags);
+        Assert.Equal(RegisterDataType.Binary16, tags[3].Type);
+
+        // Voltar a "inteiro com sinal" sem nome nem escala apaga os tags (é o padrão).
+        same.Format = same.Formats.First(f => f.Value == RegisterDataType.Int16);
+        same.ApplyFormatTo(p, tags);
+        Assert.Empty(tags);
+    }
+
+    [Fact]
+    public void Coils_have_no_format()
+    {
+        var vm = new PollEditorViewModel(AddressNotation.Modicon, 1);
+        vm.Function = vm.Functions.First(f => f.Value == FunctionCode.ReadCoils);
+        Assert.False(vm.IsRegister);
+        var tags = new List<RegisterTag>();
+        var p = new PollDefinition(); vm.ApplyTo(p); vm.ApplyFormatTo(p, tags);
+        Assert.Empty(tags);
+    }
+}

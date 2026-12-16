@@ -1,5 +1,6 @@
 using System.Globalization;
 using ModStudio.Core.Analysis;
+using ModStudio.Core.Data;
 using ModStudio.Core.Master;
 using ModStudio.Core.Protocol;
 using ModStudio.Presentation.Services;
@@ -17,7 +18,8 @@ public sealed partial class PollEditorViewModel : DialogViewModel
     private readonly AddressNotation _notation;
     private readonly bool _isNew;
 
-    public PollEditorViewModel(AddressNotation notation, byte defaultUnit, PollDefinition? existing = null)
+    /// <param name="tags">Nomes e formatos do device, para mostrar o formato atual da leitura.</param>
+    public PollEditorViewModel(AddressNotation notation, byte defaultUnit, PollDefinition? existing = null, IReadOnlyList<RegisterTag>? tags = null)
     {
         _notation = notation;
         _isNew = existing is null;
@@ -29,10 +31,27 @@ public sealed partial class PollEditorViewModel : DialogViewModel
         _quantity = p.Quantity.ToString(CultureInfo.InvariantCulture);
         _intervalMs = ((int)p.Interval.TotalMilliseconds).ToString(CultureInfo.InvariantCulture);
         _enabled = p.Enabled;
+
+        // Formato: o mesmo em toda a leitura aparece selecionado; misturado, a opção é manter.
+        var current = existing is null ? [(RegisterDataType.Int16, WordOrder.ABCD)] : CurrentFormats(p, tags ?? []);
+        if (current.Count == 1)
+        {
+            _format = Formats.First(f => f.Value == current[0].Type);
+            _order = Orders.First(o => o.Value == current[0].Order);
+        }
+        else
+        {
+            Formats = [Mixed, .. TagEditorViewModel.TypeChoices.Select(c => new Choice<RegisterDataType?>(c.Value, c.Label))];
+            _format = Formats[0];
+            _order = Orders[0];
+        }
     }
+
+    private static readonly Choice<RegisterDataType?> Mixed = new(null, "Vários formatos (manter como estão)");
 
     public override string Title => _isNew ? "Nova leitura" : "Editar leitura";
     public override string ConfirmText => _isNew ? "Adicionar" : "Salvar";
+    public override double Width => 560;
 
     public IReadOnlyList<Choice<FunctionCode>> Functions { get; } =
     [
@@ -42,9 +61,19 @@ public sealed partial class PollEditorViewModel : DialogViewModel
         new(FunctionCode.ReadDiscreteInputs,   "02 Discrete inputs (1x)"),
     ];
 
+    public IReadOnlyList<Choice<RegisterDataType?>> Formats { get; } =
+        [.. TagEditorViewModel.TypeChoices.Select(c => new Choice<RegisterDataType?>(c.Value, c.Label))];
+    public IReadOnlyList<Choice<WordOrder>> Orders => TagEditorViewModel.OrderChoices;
+
     [ObservableProperty] private string _name;
     [ObservableProperty] private string _unitId;
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(AddressHint))] private Choice<FunctionCode> _function;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(AddressHint), nameof(IsRegister))] private Choice<FunctionCode> _function;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(UsesOrder))] private Choice<RegisterDataType?> _format;
+    [ObservableProperty] private Choice<WordOrder> _order;
+
+    /// <summary>Holding e input registers têm formato; coils e discrete inputs são bits.</summary>
+    public bool IsRegister => TableOf(Function.Value) is DataTable.HoldingRegister or DataTable.InputRegister;
+    public bool UsesOrder => Format.Value is { } t && RegisterCodec.RegisterCount(t) > 1;
     [ObservableProperty] private string _address;
     [ObservableProperty] private string _quantity;
     [ObservableProperty] private string _intervalMs;
@@ -78,7 +107,47 @@ public sealed partial class PollEditorViewModel : DialogViewModel
         AddressFormat.TryParse(Address, TableOf(Function.Value), _notation, out var a);
         if (a + q > 65536) return "A leitura passa do fim da tabela (65535).";
         if (!int.TryParse(IntervalMs, out int iv) || iv < 10 || iv > 3_600_000) return "Ciclo entre 10 ms e 1 hora.";
+        if (IsRegister && Format.Value is { } t && RegisterCodec.RegisterCount(t) is var n and > 1 && q % n != 0)
+            return $"Com {Format.Label} cada valor ocupa {n} registradores: use uma quantidade múltipla de {n}.";
         return null;
+    }
+
+    /// <summary>Formatos (tipo, ordem) em uso nos valores da leitura, sem repetição.</summary>
+    private static List<(RegisterDataType Type, WordOrder Order)> CurrentFormats(PollDefinition p, IReadOnlyList<RegisterTag> tags)
+    {
+        var table = TableOf(p.Function);
+        var found = new List<(RegisterDataType, WordOrder)>();
+        for (int i = 0; i < p.Quantity;)
+        {
+            var tag = tags.FirstOrDefault(t => t.Table == table && t.Address == p.Address + i);
+            var type = tag?.Type ?? RegisterDataType.Int16;
+            var f = (type, RegisterCodec.RegisterCount(type) > 1 ? tag!.Order : WordOrder.ABCD);
+            if (!found.Contains(f)) found.Add(f);
+            i += tag?.RegisterCount ?? 1;
+        }
+        return found;
+    }
+
+    /// <summary>
+    /// Aplica o formato escolhido a todos os valores da leitura (holding/input). Nome, escala e
+    /// unidade de cada endereço ficam; endereços que passam a ser a 2ª parte de um valor perdem o próprio tag.
+    /// </summary>
+    public void ApplyFormatTo(PollDefinition p, List<RegisterTag> tags)
+    {
+        if (!IsRegister || Format.Value is not { } type) return;
+        var table = TableOf(p.Function);
+        int n = RegisterCodec.RegisterCount(type);
+        for (int i = 0; i < p.Quantity; i++)
+        {
+            ushort addr = (ushort)(p.Address + i);
+            var tag = tags.FirstOrDefault(t => t.Table == table && t.Address == addr);
+            if (i % n != 0) { if (tag is not null) tags.Remove(tag); continue; }
+            if (tag is null) { tag = new RegisterTag { Table = table, Address = addr }; tags.Add(tag); }
+            tag.Type = type;
+            tag.Order = n > 1 ? Order.Value : WordOrder.ABCD;
+            if (tag.Name.Length == 0 && tag.Type == RegisterDataType.Int16 && !tag.HasScaling && tag.Unit.Length == 0 && tag.Decimals is null)
+                tags.Remove(tag);
+        }
     }
 
     public void ApplyTo(PollDefinition p)

@@ -33,7 +33,11 @@ public sealed partial class TagEditorViewModel : DialogViewModel
     public string AddressText { get; }
     public bool IsRegister => Table is DataTable.HoldingRegister or DataTable.InputRegister;
 
-    public IReadOnlyList<Choice<RegisterDataType>> Types { get; } =
+    public IReadOnlyList<Choice<RegisterDataType>> Types => TypeChoices;
+    public IReadOnlyList<Choice<WordOrder>> Orders => OrderChoices;
+
+    /// <summary>Formatos de registrador (também no diálogo de leitura).</summary>
+    public static IReadOnlyList<Choice<RegisterDataType>> TypeChoices { get; } =
     [
         new(RegisterDataType.Int16,    "Inteiro 16 bits com sinal"),
         new(RegisterDataType.UInt16,   "Inteiro 16 bits sem sinal"),
@@ -47,7 +51,7 @@ public sealed partial class TagEditorViewModel : DialogViewModel
         new(RegisterDataType.Float64,  "Float 64 bits (double)"),
     ];
 
-    public IReadOnlyList<Choice<WordOrder>> Orders { get; } =
+    public static IReadOnlyList<Choice<WordOrder>> OrderChoices { get; } =
     [
         new(WordOrder.ABCD, "ABCD (big-endian, padrão Modbus)"),
         new(WordOrder.CDAB, "CDAB (words trocadas)"),
