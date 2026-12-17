@@ -135,10 +135,8 @@
             <!-- Detalhe e estatística -->
             <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
                 <StackPanel>
-                    <Border Style="{StaticResource Card}">
+                    <Border Style="{StaticResource Card}" Visibility="{Binding Detail, Converter={StaticResource NullToVis}}">
                         <Grid>
-                            <TextBlock Text="Selecione um telegrama para ver o detalhe." Style="{StaticResource Muted}"
-                                       Visibility="{Binding Detail, Converter={StaticResource NullToVis}, ConverterParameter=inverso}" />
                             <StackPanel DataContext="{Binding Detail}" Visibility="{Binding Converter={StaticResource NullToVis}}">
                                 <DockPanel>
                                     <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" FontWeight="SemiBold" FontSize="12"
