@@ -71,7 +71,7 @@ public sealed partial class DataTableViewModel : PageViewModel, IDisposable
         _timer = ui.StartTimer(TimeSpan.FromMilliseconds(250), () => { if (IsVisible) Update(); });
     }
 
-    public override string Title => "Tabela de dados";
+    public override string Title => "Mapa de Memória";
 
     /// <summary>O técnico pediu para ver endereços no gráfico.</summary>
     public event Action<IReadOnlyList<SeriesKey>>? SendToChartRequested;

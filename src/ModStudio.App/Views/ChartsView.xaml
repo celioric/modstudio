@@ -140,7 +140,7 @@
                 <sp:WpfPlot x:Name="Plot" />
                 <Border Style="{StaticResource InfoBox}" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="460"
                         Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
-                    <TextBlock TextWrapping="Wrap" Text="Nenhuma série no gráfico. Use &quot;Adicionar série&quot;, ou &quot;Enviar ao gráfico&quot; na Tabela de dados. Todo endereço lido por um device ou visto na captura vira série." />
+                    <TextBlock TextWrapping="Wrap" Text="Nenhuma série no gráfico. Use &quot;Adicionar série&quot;, ou &quot;Enviar ao gráfico&quot; no Mapa de Memória. Todo endereço lido por um device ou visto na captura vira série." />
                 </Border>
             </Grid>
         </Border>

@@ -22,7 +22,6 @@
                             CommandParameter="{Binding SelectedItems, ElementName=Table}" ToolTip="Leva os endereços selecionados (ou todos) para Gráficos" />
                 </StackPanel>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Subtitle}" Style="{StaticResource PageSubtitle}" />
                     <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" />
                 </StackPanel>
             </DockPanel>

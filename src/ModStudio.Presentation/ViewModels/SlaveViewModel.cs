@@ -100,7 +100,7 @@ public sealed partial class SlaveViewModel : PageViewModel, IDisposable
     public string EmptyMessage => Device switch
     {
         null => "Selecione um device Slave (Data Server) na barra lateral, ou adicione um com o modo \"Slave (Data Server)\".",
-        { Config.Role: DeviceRole.Master } => $"\"{Device.Config.Name}\" é um Master (Data Client). As leituras dele ficam na Tabela de dados.",
+        { Config.Role: DeviceRole.Master } => $"\"{Device.Config.Name}\" é um Master (Data Client). As leituras dele ficam no Mapa de Memória.",
         _ => "",
     };
 

@@ -53,7 +53,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         // Tabela de dados e Simulador abrem pelo clique no device (mestre / escravo) da barra lateral: fora do menu.
         _hidden =
         [
-            new() { Key = "tabela",  Label = "Tabela de dados",      Page = DataTable, Icon = "M3 5h18v14H3zM3 10h18M9 5v14" },
+            new() { Key = "tabela",  Label = "Mapa de Memória",      Page = DataTable, Icon = "M3 5h18v14H3zM3 10h18M9 5v14" },
             new() { Key = "escravo", Label = "Simulador de Slave (Data Server)", Page = Slave,     Icon = "M5 4h14v6H5zM5 14h14v6H5zM9 7h.01M9 17h.01" },
         ];
         Footer =
