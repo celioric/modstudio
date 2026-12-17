@@ -29,19 +29,19 @@
                         </Style>
                     </DataGrid.RowStyle>
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Slave&#x0a;(Data Server)" Binding="{Binding Unit}" Width="Auto" MinWidth="64" />
-                        <DataGridTextColumn Header="Transações" Binding="{Binding Transactions, StringFormat=N0}" Width="Auto" MinWidth="64" />
-                        <DataGridTextColumn Header="OK" Binding="{Binding Ok, StringFormat=N0}" Width="Auto" MinWidth="64" />
-                        <DataGridTextColumn Header="Exceções" Binding="{Binding Exceptions, StringFormat=N0}" Width="Auto" MinWidth="64" />
-                        <DataGridTextColumn Header="Timeouts" Binding="{Binding Timeouts, StringFormat=N0}" Width="Auto" MinWidth="64" />
-                        <DataGridTextColumn Header="CRC" Binding="{Binding CrcErrors, StringFormat=N0}" Width="Auto" MinWidth="64" />
-                        <DataGridTextColumn Header="Inválidas" Binding="{Binding Invalid, StringFormat=N0}" Width="Auto" MinWidth="64" />
-                        <DataGridTextColumn Header="Sucesso" Binding="{Binding SuccessRate}" Width="Auto" MinWidth="64" />
-                        <DataGridTextColumn Header="Resp. mín." Binding="{Binding MinResponse}" Width="Auto" MinWidth="64" />
-                        <DataGridTextColumn Header="Resp. média" Binding="{Binding AvgResponse}" Width="Auto" MinWidth="64" />
-                        <DataGridTextColumn Header="Resp. máx." Binding="{Binding MaxResponse}" Width="Auto" MinWidth="64" />
-                        <DataGridTextColumn Header="Funções mais usadas" Binding="{Binding TopFunctions}" Width="*" MinWidth="120" />
-                        <DataGridTextColumn Header="Exceções mais comuns" Binding="{Binding TopExceptions}" Width="*" MinWidth="120" />
+                        <DataGridTextColumn Header="Slave&#x0a;(Data Server)" Binding="{Binding Unit}" Width="Auto" MinWidth="52" />
+                        <DataGridTextColumn Header="Transações" Binding="{Binding Transactions, StringFormat=N0}" Width="Auto" MinWidth="52" />
+                        <DataGridTextColumn Header="OK" Binding="{Binding Ok, StringFormat=N0}" Width="Auto" MinWidth="52" />
+                        <DataGridTextColumn Header="Exceções" Binding="{Binding Exceptions, StringFormat=N0}" Width="Auto" MinWidth="52" />
+                        <DataGridTextColumn Header="Timeouts" Binding="{Binding Timeouts, StringFormat=N0}" Width="Auto" MinWidth="52" />
+                        <DataGridTextColumn Header="CRC" Binding="{Binding CrcErrors, StringFormat=N0}" Width="Auto" MinWidth="52" />
+                        <DataGridTextColumn Header="Inválidas" Binding="{Binding Invalid, StringFormat=N0}" Width="Auto" MinWidth="52" />
+                        <DataGridTextColumn Header="Sucesso" Binding="{Binding SuccessRate}" Width="Auto" MinWidth="52" />
+                        <DataGridTextColumn Header="Resp. mín." Binding="{Binding MinResponse}" Width="Auto" MinWidth="52" />
+                        <DataGridTextColumn Header="Resp. média" Binding="{Binding AvgResponse}" Width="Auto" MinWidth="52" />
+                        <DataGridTextColumn Header="Resp. máx." Binding="{Binding MaxResponse}" Width="Auto" MinWidth="52" />
+                        <DataGridTextColumn Header="Funções mais usadas" Binding="{Binding TopFunctions}" Width="*" MinWidth="100" />
+                        <DataGridTextColumn Header="Exceções mais comuns" Binding="{Binding TopExceptions}" Width="*" MinWidth="100" />
                     </DataGrid.Columns>
                 </DataGrid>
                 <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="10,8" Background="{DynamicResource SurfaceAltBrush}" DataContext="{Binding Total}">
