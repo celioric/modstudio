@@ -783,6 +783,7 @@ public class ThemeSettingTests
         Assert.False(vm.ThemeAuto);
         Assert.False(vm.ThemeLight);
         Assert.Equal(AppTheme.Dark, AppSettings.Load(file).Theme);
+        Assert.StartsWith("Salvo às", vm.SavedText);
 
         vm.ThemeLight = true;
         Assert.Equal(AppTheme.Light, AppSettings.Load(file).Theme);

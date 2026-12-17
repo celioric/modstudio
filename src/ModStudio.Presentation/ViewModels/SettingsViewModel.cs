@@ -37,7 +37,7 @@ public sealed partial class SettingsViewModel : PageViewModel
         {
             if (_ws.Settings.Theme == value) return;
             _ws.Settings.Theme = value;
-            _ws.Settings.Save();
+            Saved();
             OnPropertyChanged();
             OnPropertyChanged(nameof(ThemeAuto)); OnPropertyChanged(nameof(ThemeLight)); OnPropertyChanged(nameof(ThemeDark));
             ThemeChanged?.Invoke(value);
