@@ -277,6 +277,10 @@ public class PresentationTests
         main.NavigateTo("analise");
         await Until(() => main.Analysis.TotalCount >= 8, ui);
         Assert.Equal(0, main.Analysis.ErrorCount);
+        Assert.True(main.Analysis.OkTransactions > 0);
+        Assert.Equal(0, main.Analysis.FailedTransactions);
+        Assert.Equal("100,0%", main.Analysis.OkPercentText);
+        Assert.Equal("0,0%", main.Analysis.ErrorPercentText);
         Assert.Contains(main.Analysis.Rows, r => r.Channel == "CLP" && r.Status == "OK");
         Assert.Contains(main.Analysis.Rows, r => r.Channel.StartsWith("Medidor simulado · ", StringComparison.Ordinal));
         main.Analysis.SelectedQuickFilter = main.Analysis.QuickFilters[1];
@@ -301,6 +305,8 @@ public class PresentationTests
         main.NavigateTo("escravo");
         main.Slave.ForcedException = main.Slave.Exceptions.First(e => e.Code == ExceptionCode.ServerDeviceBusy);
         await Until(() => main.Analysis.ErrorCount > 0, ui);
+        await Until(() => main.Analysis.FailedTransactions > 0, ui);
+        Assert.True(main.Analysis.HasFailures);
         Assert.True(main.Tools[0].Badge is not null);
         main.Slave.ForcedException = main.Slave.Exceptions[0];
 

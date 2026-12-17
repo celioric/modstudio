@@ -90,6 +90,47 @@ public sealed partial class AnalysisViewModel : PageViewModel, IDisposable
     /// <summary>Erros desde a última visita à tela (o número laranja no menu).</summary>
     [ObservableProperty] private long _unseenErrors;
 
+    /// <summary>Transações concluídas com resposta normal (inclui as lentas).</summary>
+    [ObservableProperty] private long _okTransactions;
+    /// <summary>Transações com exceção, timeout, CRC ou resposta inválida, e quadros com erro sem transação.</summary>
+    [ObservableProperty] private long _failedTransactions;
+
+    /// <summary>Percentual de OK e de erros abaixo do contador ("OK 99,8% · Erros 0,2%").</summary>
+    public string OkPercentText => Percent(OkTransactions);
+    public string ErrorPercentText => Percent(FailedTransactions);
+    public bool HasQuality => OkTransactions + FailedTransactions > 0;
+    public bool HasFailures => FailedTransactions > 0;
+
+    private string Percent(long n)
+    {
+        long total = OkTransactions + FailedTransactions;
+        return total == 0 ? "" : (100.0 * n / total).ToString("0.0", CultureInfo.GetCultureInfo("pt-BR")) + "%";
+    }
+
+    partial void OnOkTransactionsChanged(long value) => NotifyQuality();
+    partial void OnFailedTransactionsChanged(long value) => NotifyQuality();
+    private void NotifyQuality()
+    {
+        OnPropertyChanged(nameof(OkPercentText));
+        OnPropertyChanged(nameof(ErrorPercentText));
+        OnPropertyChanged(nameof(HasQuality));
+        OnPropertyChanged(nameof(HasFailures));
+    }
+
+    /// <summary>Conta a transação de um pedido já concluído (ou um quadro com erro que não tem transação).</summary>
+    private void Tally(TelegramRowViewModel r)
+    {
+        if (r.IsRequest)
+        {
+            switch (r.Transaction?.Status)
+            {
+                case TransactionStatus.Ok: OkTransactions++; break;
+                case TransactionStatus.Exception or TransactionStatus.Timeout or TransactionStatus.CrcError or TransactionStatus.Invalid: FailedTransactions++; break;
+            }
+        }
+        else if (r.Transaction is null && r.IsError) FailedTransactions++;
+    }
+
     public string CountText => $"{Rows.Count.ToString("N0", CultureInfo.GetCultureInfo("pt-BR"))} de {TotalCount.ToString("N0", CultureInfo.GetCultureInfo("pt-BR"))} telegramas";
 
     /// <summary>Pedido para a lista rolar até o fim (a tela assina).</summary>
@@ -122,6 +163,7 @@ public sealed partial class AnalysisViewModel : PageViewModel, IDisposable
             _all.Add(row);
             added.Add(row);
             if (row.IsRequest && a.Transaction is { IsComplete: false } tr) _pendingRequests[tr.Id] = row;
+            else Tally(row);
         }
         while (_closed.TryDequeue(out var t))
         {
@@ -129,6 +171,7 @@ public sealed partial class AnalysisViewModel : PageViewModel, IDisposable
             {
                 bool wasError = req.IsError;
                 req.Refresh();
+                Tally(req);
                 if (!wasError && req.IsError) CountError();
             }
         }
@@ -189,6 +232,8 @@ public sealed partial class AnalysisViewModel : PageViewModel, IDisposable
         _seq = 0;
         TotalCount = 0;
         ErrorCount = 0;
+        OkTransactions = 0;
+        FailedTransactions = 0;
         UnseenErrors = 0;
         Selected = null;
         Rows = [];

@@ -18,7 +18,27 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="1" Text="{Binding CountText}" Style="{StaticResource PageSubtitle}" VerticalAlignment="Center" FontSize="13" Margin="12,0,0,0" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <TextBlock Text="{Binding CountText}" Style="{StaticResource PageSubtitle}" FontSize="13" HorizontalAlignment="Right" />
+                    <!-- Qualidade da comunicação: % de transações OK e com erro (exceção, timeout, CRC, inválida). -->
+                    <TextBlock FontSize="12" HorizontalAlignment="Right" Margin="0,2,0,0"
+                               Visibility="{Binding HasQuality, Converter={StaticResource BoolToVis}}"
+                               ToolTip="Transações desde o início ou desde Limpar. Erros = exceção, sem resposta, CRC ou resposta inválida.">
+                        <Run Text="OK " Foreground="{DynamicResource MutedTextBrush}" /><Run Text="{Binding OkPercentText, Mode=OneWay}" Foreground="{DynamicResource OkBrush}" FontWeight="SemiBold" />
+                        <Run Text="  ·  Erros " Foreground="{DynamicResource MutedTextBrush}" /><Run Text="{Binding ErrorPercentText, Mode=OneWay}" FontWeight="SemiBold">
+                            <Run.Style>
+                                <Style TargetType="Run">
+                                    <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasFailures}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Run.Style>
+                        </Run>
+                    </TextBlock>
+                </StackPanel>
                 <WrapPanel Orientation="Horizontal">
                     <Grid Width="320" Margin="0,2,10,2">
                         <TextBox x:Name="FilterBox" Style="{StaticResource Field}" Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged, Delay=300}" Padding="28,0,8,0"
