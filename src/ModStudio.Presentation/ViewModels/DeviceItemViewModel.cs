@@ -39,7 +39,7 @@ public sealed partial class DeviceItemViewModel : ObservableObject, IDisposable
     public void Refresh()
     {
         Name = Config.Name;
-        Summary = Describe(Config);
+        Summary = DescribeTwoLines(Config);
         State = Device.State;
         IsOn = Device.IsStarted;
         ErrorText = Device.State == ConnectionState.Fault ? Device.LastError : null;
@@ -64,6 +64,16 @@ public sealed partial class DeviceItemViewModel : ObservableObject, IDisposable
         return c.Transport == Core.Capture.TransportKind.Tcp
             ? c.Role == DeviceRole.Master ? $"{role} TCP · {c.Host}:{c.Port}" : $"{role} TCP · porta {c.Port}"
             : $"{role} RTU · {c.PortName} · {c.BaudRate} {c.SerialFormat}";
+    }
+
+    /// <summary>Barra lateral (estreita): papel numa linha, conexão na outra.</summary>
+    public static string DescribeTwoLines(DeviceConfig c)
+    {
+        string role = c.Role == DeviceRole.Master ? "Master (Data Client)" : "Slave (Data Server)";
+        string link = c.Transport == Core.Capture.TransportKind.Tcp
+            ? c.Role == DeviceRole.Master ? $"TCP · {c.Host}:{c.Port}" : $"TCP · porta {c.Port}"
+            : $"RTU · {c.PortName} · {c.BaudRate} {c.SerialFormat}";
+        return role + "\n" + link;
     }
 
     /// <summary>O botão de acesso rápido da barra lateral.</summary>

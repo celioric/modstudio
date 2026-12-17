@@ -62,7 +62,7 @@ public sealed partial class DeviceEditorViewModel : DialogViewModel
     public bool IsTcp   { get => !IsRtu;    set => IsRtu = !value; }
 
     public string HostLabel    => IsMaster ? "Endereço IP do Slave (Data Server)" : "Escutar em (IP local; 0.0.0.0 = todas as placas)";
-    public string UnitIdsLabel => IsMaster ? "ID do Slave (Data Server), padrão das leituras" : "IDs que o Slave (Data Server) responde";
+    public string UnitIdsLabel => IsMaster ? "Unit ID padrão" : "Unit IDs atendidos";
 
     public ObservableCollection<string> Ports { get; } = [];
     public IReadOnlyList<int> BaudRates { get; } = [1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200];
