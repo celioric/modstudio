@@ -193,7 +193,9 @@ public class PresentationTests
             r.Start = "40001"; r.Count = "3";
             r.Format = r.Formats.First(f => f.Value == RegisterDataType.Float32);
             Assert.False(r.TryConfirm());                     // 3 não é múltiplo de 2
+            Assert.Contains("múltipla de 2", r.Error);
             r.Count = "4";
+            Assert.Null(r.Error);                             // corrigiu: o aviso some na hora
             r.Order = r.Orders.First(o => o.Value == WordOrder.CDAB);
             return true;
         };

@@ -16,6 +16,16 @@ public abstract partial class DialogViewModel : ObservableObject
     /// <summary>Mensagem do primeiro problema, ou nulo se pode confirmar.</summary>
     protected abstract string? Validate();
 
+    /// <summary>
+    /// Depois que um erro apareceu, cada campo alterado revalida: a mensagem some (ou muda)
+    /// assim que o problema é corrigido, sem esperar outro clique em confirmar.
+    /// </summary>
+    protected override void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (Error is not null && e.PropertyName != nameof(Error)) Error = Validate();
+    }
+
     /// <summary>Chamado pela janela no botão de confirmar.</summary>
     public bool TryConfirm()
     {

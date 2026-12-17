@@ -59,6 +59,7 @@ public partial class ChartsView : UserControl
         p.Axes.DateTimeTicksBottom();             // cria um eixo novo: a cor vem depois
         p.Axes.Color(Theme("MutedTextBrush"));
         p.Axes.Right.IsVisible = false;
+        UsePointDecimal(p.Axes.Left);
         Plot.UserInputProcessor.DoubleLeftClickBenchmark(false);
 
         _crosshair = p.Add.Crosshair(0, 0);
@@ -155,6 +156,13 @@ public partial class ChartsView : UserControl
         Plot.Refresh();
     }
 
+    /// <summary>Rótulos do eixo Y com ponto decimal e sem milhar, como o resto da interface.</summary>
+    private static void UsePointDecimal(IYAxis axis) =>
+        axis.TickGenerator = new ScottPlot.TickGenerators.NumericAutomatic
+        {
+            LabelFormatter = v => v.ToString("0.########", ModStudio.Core.Data.NumberCulture.Value),
+        };
+
     private IYAxis AxisFor(string unit)
     {
         if (_unitAxes.TryGetValue(unit, out var y)) return y;
@@ -162,6 +170,7 @@ public partial class ChartsView : UserControl
         if (_unitAxes.Count == 0) y = p.Axes.Left;
         else { y = p.Axes.AddRightAxis(); _extraAxes.Add(y); p.Axes.Color(Theme("MutedTextBrush")); }
         y.Label.Text = unit;
+        UsePointDecimal(y);
         _unitAxes[unit] = y;
         return y;
     }
