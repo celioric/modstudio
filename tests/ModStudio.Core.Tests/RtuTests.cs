@@ -142,6 +142,23 @@ public class RtuFrameSplitterTests
         Assert.True(output[1].GapBefore > TimeSpan.FromMilliseconds(40));
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void First_bytes_arriving_alone_through_usb_latency_do_not_split_the_response(int head)
+    {
+        // Conversor USB (FTDI, latency timer 16 ms) entrega o começo sozinho e o resto depois.
+        var s = new RtuFrameSplitter(Timing9600, TimeSpan.FromMilliseconds(5));
+        var output = new List<RtuRawFrame>();
+        output.AddRange(s.Push(Rsp.AsSpan(0, head), T0));
+        output.AddRange(s.Poll(T0 + TimeSpan.FromMilliseconds(16)));
+        output.AddRange(s.Push(Rsp.AsSpan(head), T0 + TimeSpan.FromMilliseconds(17)));
+        var f = Assert.Single(output);
+        Assert.Equal(Rsp, f.Bytes);
+        Assert.True(f.CrcValid);
+    }
+
     [Fact]
     public void Unknown_function_frame_found_by_crc_scan_on_silence()
     {

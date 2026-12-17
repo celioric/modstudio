@@ -119,7 +119,10 @@ public sealed class RtuFrameSplitter
     /// <summary>Silêncio que fecha o frame pendente agora: maior se ele está claramente incompleto.</summary>
     private TimeSpan SilenceLimit()
     {
-        if (IncompleteFrameGrace <= TimeSpan.Zero || _buf.Count < 2) return SilenceThreshold;
+        if (IncompleteFrameGrace <= TimeSpan.Zero || _buf.Count == 0) return SilenceThreshold;
+        // Menos que o frame mínimo nunca é frame: conversores USB (latency timer do FTDI,
+        // 16 ms) costumam entregar o 1º byte sozinho e o resto depois.
+        if (_buf.Count < RtuFrame.MinLength) return SilenceThreshold + IncompleteFrameGrace;
         var span = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_buf);
         return ExpectsMore(span, PduDirection.Request) || ExpectsMore(span, PduDirection.Response)
             ? SilenceThreshold + IncompleteFrameGrace
