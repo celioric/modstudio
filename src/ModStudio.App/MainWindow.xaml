@@ -276,7 +276,7 @@
 
             <!-- Faixa do projeto -->
             <Border Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="24,6">
-                <DockPanel LastChildFill="True">
+                <DockPanel LastChildFill="False">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                         <Button Style="{StaticResource IconToolButton}" Height="28" Margin="6,0,0,0" Content="Novo"
                                 Tag="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M12 12v6M9 15h6" Command="{Binding NewProjectCommand}" ToolTip="Novo projeto (Ctrl+N)" />
@@ -318,10 +318,6 @@
                         </Button>
                         <Button Style="{StaticResource IconToolButton}" Height="28" Margin="6,0,0,0" Content="Salvar como…"
                                 Tag="M11 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v3M7 3v5h8V3M7 21v-7h4M19 13.5l2 2-5.5 5.5H13.5v-2z" Command="{Binding SaveProjectAsCommand}" ToolTip="Salvar com outro nome (Ctrl+Shift+S)" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="Projeto" Style="{StaticResource PageSubtitle}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                        <TextBlock Text="{Binding ProjectName}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
                     </StackPanel>
                 </DockPanel>
             </Border>
