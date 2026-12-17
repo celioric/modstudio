@@ -141,7 +141,7 @@ public sealed class Device : IAsyncDisposable
 
     /// <summary>Escrita avulsa do mestre. Falha se o device não estiver rodando como mestre.</summary>
     public Task<MasterResult> ExecuteAsync(byte unitId, Protocol.ModbusPdu request, CancellationToken ct = default) =>
-        (_master ?? throw new InvalidOperationException("Device não está online como mestre.")).ExecuteAsync(unitId, request, ct);
+        (_master ?? throw new InvalidOperationException("Device não está online como Master (Data Client).")).ExecuteAsync(unitId, request, ct);
 
     // ── Supervisão: conecta, observa e reconecta ─────────────────────────────
 

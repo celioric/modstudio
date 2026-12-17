@@ -60,7 +60,7 @@ public sealed partial class DeviceItemViewModel : ObservableObject, IDisposable
 
     public static string Describe(DeviceConfig c)
     {
-        string role = c.Role == DeviceRole.Master ? "Mestre" : "Escravo";
+        string role = c.Role == DeviceRole.Master ? "Master (Data Client)" : "Slave (Data Server)";
         return c.Transport == Core.Capture.TransportKind.Tcp
             ? c.Role == DeviceRole.Master ? $"{role} TCP · {c.Host}:{c.Port}" : $"{role} TCP · porta {c.Port}"
             : $"{role} RTU · {c.PortName} · {c.BaudRate} {c.SerialFormat}";

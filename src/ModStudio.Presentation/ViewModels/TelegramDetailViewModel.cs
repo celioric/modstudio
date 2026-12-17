@@ -25,7 +25,7 @@ public sealed class TelegramDetailViewModel
         Title = $"Telegrama #{row.Seq}";
         Status = row.Status;
         Kind = row.Kind;
-        Subtitle = $"{(a.Direction == PduDirection.Request ? "Pedido" : a.Direction == PduDirection.Response ? "Resposta" : "Direção desconhecida")} · escravo {row.Unit} · {row.Function}";
+        Subtitle = $"{(a.Direction == PduDirection.Request ? "Pedido" : a.Direction == PduDirection.Response ? "Resposta" : "Direção desconhecida")} · Slave (Data Server) {row.Unit} · {row.Function}";
         Bytes = BuildBytes(t, a.Info);
         Fields = BuildFields(row, notation);
     }
@@ -45,7 +45,7 @@ public sealed class TelegramDetailViewModel
         for (int i = 0; i < raw.Length; i++)
         {
             (ByteRole role, string tip) = t.Transport == TransportKind.Rtu
-                ? i == 0 ? (ByteRole.Unit, "Endereço do escravo")
+                ? i == 0 ? (ByteRole.Unit, "Endereço do Slave (Data Server)")
                 : i == 1 ? (ByteRole.Function, "Código de função")
                 : i >= raw.Length - 2 && raw.Length >= 4 ? (ByteRole.Crc, "CRC-16 (byte baixo primeiro)")
                 : exception && i == 2 ? (ByteRole.Error, "Código de exceção")
@@ -73,10 +73,10 @@ public sealed class TelegramDetailViewModel
             new("Origem", t.Source switch
             {
                 TelegramSource.Captured => "Captura passiva",
-                TelegramSource.MasterTx => "Enviado pelo mestre",
-                TelegramSource.MasterRx => "Recebido pelo mestre",
-                TelegramSource.SlaveRx  => "Recebido pelo escravo",
-                TelegramSource.SlaveTx  => "Enviado pelo escravo",
+                TelegramSource.MasterTx => "Enviado pelo Master (Data Client)",
+                TelegramSource.MasterRx => "Recebido pelo Master (Data Client)",
+                TelegramSource.SlaveRx  => "Recebido pelo Slave (Data Server)",
+                TelegramSource.SlaveTx  => "Enviado pelo Slave (Data Server)",
                 _ => t.Source.ToString(),
             }),
         };

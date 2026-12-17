@@ -114,8 +114,8 @@ public sealed partial class DataTableViewModel : PageViewModel, IDisposable
 
     public string EmptyMessage => Device switch
     {
-        null => "Selecione um device mestre na barra lateral, ou adicione um.",
-        { Config.Role: DeviceRole.Slave } => $"\"{Device.Config.Name}\" é um escravo simulado. Os valores dele ficam na tela Simulador de escravo.",
+        null => "Selecione um device Master (Data Client) na barra lateral, ou adicione um.",
+        { Config.Role: DeviceRole.Slave } => $"\"{Device.Config.Name}\" é um Slave (Data Server) simulado. Os valores dele ficam na tela Simulador de Slave (Data Server).",
         _ => "",
     };
 
@@ -126,7 +126,7 @@ public sealed partial class DataTableViewModel : PageViewModel, IDisposable
     {
         var keepId = SelectedTab?.Definition.Id;
         Tabs.Clear();
-        Subtitle = "Leituras cíclicas do device mestre";
+        Subtitle = "Leituras cíclicas do device Master (Data Client)";
         NotifyDevice();
         if (HasDevice)
         {
@@ -389,8 +389,8 @@ public sealed partial class DataTableViewModel : PageViewModel, IDisposable
             {
                 MasterStatus.Ok        => ($"Escrita confirmada em {result.ResponseTime?.TotalMilliseconds:0} ms.", false),
                 MasterStatus.Broadcast => ("Broadcast enviado (sem resposta, como manda a norma).", false),
-                MasterStatus.Exception => ($"O escravo recusou: exceção {(result.Decoded?.Exception is { } ex ? ExceptionCodeInfo.Describe((byte)ex) : "")}.", true),
-                MasterStatus.Timeout   => ("Sem resposta do escravo (timeout).", true),
+                MasterStatus.Exception => ($"O Slave (Data Server) recusou: exceção {(result.Decoded?.Exception is { } ex ? ExceptionCodeInfo.Describe((byte)ex) : "")}.", true),
+                MasterStatus.Timeout   => ("Sem resposta do Slave (Data Server): timeout.", true),
                 _ => ($"Falhou: {result.Errors.FirstOrDefault() ?? result.Status.ToString()}", true),
             };
         }

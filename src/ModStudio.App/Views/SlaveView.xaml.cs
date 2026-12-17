@@ -26,7 +26,7 @@ public partial class SlaveView : UserControl
         if (e.EditAction != DataGridEditAction.Commit || Vm is not { } vm || e.Row.Item is not SlaveRowViewModel row) return;
         if (e.EditingElement is ContentPresenter cp && FindTextBox(cp) is { } box && !vm.SetValue(row, box.Text))
         {
-            MessageWindow.Show(Window.GetWindow(this), $"Valor inválido para {row.AddressText}: \"{box.Text}\".", "Simulador de escravo",
+            MessageWindow.Show(Window.GetWindow(this), $"Valor inválido para {row.AddressText}: \"{box.Text}\".", "Simulador de Slave (Data Server)",
                             MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }

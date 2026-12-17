@@ -89,7 +89,7 @@
                 <DockPanel Grid.Row="1" Margin="6,0,0,8" LastChildFill="False">
                     <TextBlock Text="DEVICES" Style="{StaticResource SectionLabel}" VerticalAlignment="Center" />
                     <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Height="30" Padding="10,0"
-                            Command="{Binding AddDeviceCommand}" ToolTip="Adicionar device (mestre ou escravo, TCP ou RTU)">
+                            Command="{Binding AddDeviceCommand}" ToolTip="Adicionar device: Master (Data Client) ou Slave (Data Server), TCP ou RTU">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="+" FontWeight="Bold" Margin="0,0,6,0" />
                             <TextBlock Text="Adicionar" />
@@ -100,7 +100,7 @@
                 <!-- Devices -->
                 <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <TextBlock Text="Nenhum device ainda. Use Adicionar para criar um mestre (que lê um equipamento) ou um escravo simulado."
+                        <TextBlock Text="Nenhum device ainda. Use Adicionar para criar um Master (Data Client), que lê um equipamento, ou um Slave (Data Server) simulado."
                                    Foreground="{DynamicResource SidebarMutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="6,4,6,0"
                                    Visibility="{Binding HasDevices, Converter={StaticResource BoolToVis}, ConverterParameter=inverso}" />
                         <ItemsControl ItemsSource="{Binding Devices}">

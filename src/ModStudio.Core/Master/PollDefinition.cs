@@ -25,5 +25,5 @@ public sealed class PollDefinition
     };
 
     public override string ToString() =>
-        string.IsNullOrEmpty(Name) ? $"Escravo {UnitId} · {FunctionCodeInfo.Describe((byte)Function)} · {Address}+{Quantity}" : Name;
+        string.IsNullOrEmpty(Name) ? $"Slave (Data Server) {UnitId} · {FunctionCodeInfo.Describe((byte)Function)} · {Address}+{Quantity}" : Name;
 }

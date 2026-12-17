@@ -455,7 +455,7 @@ public sealed partial class ChartsViewModel : PageViewModel, IDisposable
         s.Tag = tag;
         s.Name = tag is { Name.Length: > 0 } ? tag.Name : addr;
         s.Unit = tag?.Unit ?? "";
-        s.Source = $"{k.Channel} · escravo {k.Unit} · {addr}" + (tag is { } t && (t.HasScaling || t.RegisterCount > 1) ? $" · {DataTableViewModel.FormatLabel(k.Table, t)}" : "");
+        s.Source = $"{k.Channel} · Slave (Data Server) {k.Unit} · {addr}" + (tag is { } t && (t.HasScaling || t.RegisterCount > 1) ? $" · {DataTableViewModel.FormatLabel(k.Table, t)}" : "");
     }
 
     [RelayCommand]

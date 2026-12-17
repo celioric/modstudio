@@ -15,7 +15,7 @@
                 <Run Text="Versão " /><Run Text="{Binding Version, Mode=OneWay}" FontWeight="SemiBold" />
             </TextBlock>
             <TextBlock Style="{StaticResource Muted}" FontSize="13" Margin="0,8,0,0"
-                       Text="Análise de telegramas, mestre e escravo Modbus TCP e RTU: captura passiva, decodificação com CRC, exceções e tempos, tabela de dados, simulador de escravo e gráficos de tendência." />
+                       Text="Análise de telegramas, Master (Data Client) e Slave (Data Server) Modbus TCP e RTU: captura passiva, decodificação com CRC, exceções e tempos, tabela de dados, simulador de Slave (Data Server) e gráficos de tendência." />
 
             <Border Style="{StaticResource Card}" Margin="0,24,0,0">
                 <StackPanel>

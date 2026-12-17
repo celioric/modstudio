@@ -77,8 +77,8 @@ public sealed class DeviceConfig
 
     [JsonIgnore]
     public string Summary => Transport == TransportKind.Tcp
-        ? $"{(Role == DeviceRole.Master ? "Mestre" : "Escravo")} TCP {Host}:{Port}"
-        : $"{(Role == DeviceRole.Master ? "Mestre" : "Escravo")} RTU {PortName} {BaudRate} {SerialFormat}";
+        ? $"{(Role == DeviceRole.Master ? "Master (Data Client)" : "Slave (Data Server)")} TCP {Host}:{Port}"
+        : $"{(Role == DeviceRole.Master ? "Master (Data Client)" : "Slave (Data Server)")} RTU {PortName} {BaudRate} {SerialFormat}";
 }
 
 public sealed record InitialValue(DataTable Table, ushort Address, ushort Value);

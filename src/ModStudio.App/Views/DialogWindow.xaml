@@ -20,8 +20,8 @@
                         <TextBlock Text="Papel" Style="{StaticResource L}" />
                         <Border BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1" CornerRadius="6">
                             <UniformGrid Columns="2">
-                                <RadioButton Style="{StaticResource Segment}" GroupName="role" Content="Mestre" IsChecked="{Binding IsMaster}" ToolTip="A ferramenta consulta o equipamento (cliente)" />
-                                <RadioButton Style="{StaticResource Segment}" GroupName="role" Content="Escravo" IsChecked="{Binding IsSlave}" ToolTip="A ferramenta simula um equipamento (servidor)" />
+                                <RadioButton Style="{StaticResource Segment}" GroupName="role" Content="Master (Data Client)" IsChecked="{Binding IsMaster}" ToolTip="A ferramenta consulta o equipamento (cliente)" />
+                                <RadioButton Style="{StaticResource Segment}" GroupName="role" Content="Slave (Data Server)" IsChecked="{Binding IsSlave}" ToolTip="A ferramenta simula um equipamento (servidor)" />
                             </UniformGrid>
                         </Border>
                     </StackPanel>
@@ -118,7 +118,7 @@
                 <Grid Margin="0,14,0,0">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="90" /><ColumnDefinition Width="12" /><ColumnDefinition /></Grid.ColumnDefinitions>
                     <StackPanel>
-                        <TextBlock Text="Escravo (ID)" Style="{StaticResource L}" />
+                        <TextBlock Text="ID do Slave (Data Server)" Style="{StaticResource L}" />
                         <TextBox Style="{StaticResource MonoField}" Text="{Binding UnitId, UpdateSourceTrigger=PropertyChanged}" />
                     </StackPanel>
                     <StackPanel Grid.Column="2">
@@ -206,7 +206,7 @@
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="90" /><ColumnDefinition Width="12" /><ColumnDefinition /></Grid.ColumnDefinitions>
                     <StackPanel>
-                        <TextBlock Text="Escravo (ID)" Style="{StaticResource L}" />
+                        <TextBlock Text="ID do Slave (Data Server)" Style="{StaticResource L}" />
                         <TextBox Style="{StaticResource MonoField}" Text="{Binding UnitId, UpdateSourceTrigger=PropertyChanged}" />
                     </StackPanel>
                     <StackPanel Grid.Column="2">

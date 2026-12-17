@@ -40,7 +40,7 @@ public sealed partial class RangeEditorViewModel : DialogViewModel
     }
     [ObservableProperty] private string _count;
 
-    public string Hint => "Fora das faixas cadastradas o escravo responde exceção 02 (endereço inválido), como um equipamento real. Sem nenhuma faixa, a tabela inteira é válida.";
+    public string Hint => "Fora das faixas cadastradas o Slave (Data Server) responde exceção 02 (endereço inválido), como um equipamento real. Sem nenhuma faixa, a tabela inteira é válida.";
 
     protected override string? Validate()
     {

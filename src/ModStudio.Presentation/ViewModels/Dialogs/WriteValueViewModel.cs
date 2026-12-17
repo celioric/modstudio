@@ -77,7 +77,7 @@ public sealed partial class WriteValueViewModel : DialogViewModel
 
     protected override string? Validate()
     {
-        if (!byte.TryParse(UnitId, out _)) return "ID do escravo entre 0 (broadcast) e 247.";
+        if (!byte.TryParse(UnitId, out _)) return "ID do Slave (Data Server) entre 0 (broadcast) e 247.";
         return TryBuild(out _, out var err) ? null : err;
     }
 

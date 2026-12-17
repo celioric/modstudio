@@ -62,7 +62,7 @@ public sealed partial class SlaveViewModel : PageViewModel, IDisposable
         _timer = ui.StartTimer(TimeSpan.FromMilliseconds(300), () => { if (IsVisible) Update(); });
     }
 
-    public override string Title => "Simulador de escravo";
+    public override string Title => "Simulador de Slave (Data Server)";
 
     public IReadOnlyList<SlaveTableOption> Tables { get; } =
     [
@@ -73,8 +73,8 @@ public sealed partial class SlaveViewModel : PageViewModel, IDisposable
     public IReadOnlyList<ExceptionOption> Exceptions { get; } =
     [
         new(null, "Nunca"), new(ExceptionCode.IllegalFunction, "01 Função ilegal"), new(ExceptionCode.IllegalDataAddress, "02 Endereço inválido"),
-        new(ExceptionCode.IllegalDataValue, "03 Valor inválido"), new(ExceptionCode.ServerDeviceFailure, "04 Falha no escravo"),
-        new(ExceptionCode.ServerDeviceBusy, "06 Escravo ocupado"),
+        new(ExceptionCode.IllegalDataValue, "03 Valor inválido"), new(ExceptionCode.ServerDeviceFailure, "04 Falha no Slave (Data Server)"),
+        new(ExceptionCode.ServerDeviceBusy, "06 Slave (Data Server) ocupado"),
     ];
 
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasDevice), nameof(EmptyMessage), nameof(IsRtu))] private Device? _device;
@@ -99,8 +99,8 @@ public sealed partial class SlaveViewModel : PageViewModel, IDisposable
     public bool IsRtu => Device?.Config.Transport == TransportKind.Rtu;
     public string EmptyMessage => Device switch
     {
-        null => "Selecione um device escravo na barra lateral, ou adicione um com o papel \"Escravo\".",
-        { Config.Role: DeviceRole.Master } => $"\"{Device.Config.Name}\" é um mestre. As leituras dele ficam na Tabela de dados.",
+        null => "Selecione um device Slave (Data Server) na barra lateral, ou adicione um com o papel \"Slave (Data Server)\".",
+        { Config.Role: DeviceRole.Master } => $"\"{Device.Config.Name}\" é um Master (Data Client). As leituras dele ficam na Tabela de dados.",
         _ => "",
     };
 

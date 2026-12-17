@@ -100,7 +100,7 @@ public sealed partial class PollEditorViewModel : DialogViewModel
 
     protected override string? Validate()
     {
-        if (!byte.TryParse(UnitId, out var u) || u > 247) return "ID do escravo entre 0 e 247.";
+        if (!byte.TryParse(UnitId, out var u) || u > 247) return "ID do Slave (Data Server) entre 0 e 247.";
         if (!AddressFormat.TryParse(Address, TableOf(Function.Value), _notation, out _)) return "Endereço inválido.";
         int max = Function.Value is FunctionCode.ReadCoils or FunctionCode.ReadDiscreteInputs ? 2000 : 125;
         if (!int.TryParse(Quantity, out int q) || q < 1 || q > max) return $"Quantidade entre 1 e {max} nesta função.";

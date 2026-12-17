@@ -56,7 +56,7 @@ public sealed class TcpSlave : IAsyncDisposable
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         _ = Task.Run(() => AcceptLoopAsync(l, ct));
-        Log?.Invoke($"Escravo TCP escutando em {l.LocalEndpoint}");
+        Log?.Invoke($"Slave (Data Server) TCP escutando em {l.LocalEndpoint}");
     }
 
     public void Stop()
@@ -69,7 +69,7 @@ public sealed class TcpSlave : IAsyncDisposable
         lock (_clients) { all = _clients.ToArray(); _clients.Clear(); }
         foreach (var c in all) c.Tcp.Dispose();
         ConnectionsChanged?.Invoke();
-        Log?.Invoke("Escravo TCP parado");
+        Log?.Invoke("Slave (Data Server) TCP parado");
     }
 
     public ValueTask DisposeAsync()

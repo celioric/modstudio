@@ -29,7 +29,7 @@ public sealed class TelegramQuery
             {
                 case "escravo" or "id" or "unit" or "slave":
                     var ids = ParseList(val, s => byte.TryParse(s, out var b) ? b : (byte?)null);
-                    if (ids is null) { q.Error = $"Escravo inválido: {val}"; break; }
+                    if (ids is null) { q.Error = $"Slave (Data Server) inválido: {val}"; break; }
                     q._terms.Add(r => r.Telegram.UnitId is { } u && ids.Contains(u));
                     break;
                 case "fc" or "funcao" or "função":

@@ -60,7 +60,7 @@ public sealed class TcpMaster : IModbusMaster
         await _lock.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            var stream = _stream ?? throw new InvalidOperationException("Mestre TCP não conectado.");
+            var stream = _stream ?? throw new InvalidOperationException("Master (Data Client) TCP não conectado.");
             ushort tid = ++_nextTid;
             byte[] frame = TcpFrame.Encode(tid, unitId, request);
 
@@ -90,7 +90,7 @@ public sealed class TcpMaster : IModbusMaster
                     if (item is null)
                     {
                         await DisconnectAsync().ConfigureAwait(false);
-                        return new MasterResult { Status = MasterStatus.InvalidResponse, Request = reqTg, Errors = ["Conexão fechada pelo escravo."] };
+                        return new MasterResult { Status = MasterStatus.InvalidResponse, Request = reqTg, Errors = ["Conexão fechada pelo Slave (Data Server)."] };
                     }
 
                     var tg = Telegram.FromTcp(item, TelegramSource.MasterRx, PduDirection.Response, _endpoint, ++_seq);
@@ -127,7 +127,7 @@ public sealed class TcpMaster : IModbusMaster
     {
         await DisconnectAsync().ConfigureAwait(false);
         string why = e is IOException { InnerException: SocketException se } ? $"{se.SocketErrorCode}" : e.Message;
-        return new MasterResult { Status = MasterStatus.InvalidResponse, Request = request, Errors = [$"Conexão fechada pelo escravo ({why})."] };
+        return new MasterResult { Status = MasterStatus.InvalidResponse, Request = request, Errors = [$"Conexão fechada pelo Slave (Data Server): {why}."] };
     }
 
     private async Task<TcpStreamItem?> NextItemAsync(NetworkStream stream, CancellationToken ct)

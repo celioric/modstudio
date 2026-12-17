@@ -61,8 +61,8 @@ public sealed partial class DeviceEditorViewModel : DialogViewModel
     public bool IsSlave { get => !IsMaster; set => IsMaster = !value; }
     public bool IsTcp   { get => !IsRtu;    set => IsRtu = !value; }
 
-    public string HostLabel    => IsMaster ? "Endereço IP do escravo" : "Escutar em (IP local; 0.0.0.0 = todas as placas)";
-    public string UnitIdsLabel => IsMaster ? "ID do escravo (padrão das leituras)" : "IDs que o escravo responde";
+    public string HostLabel    => IsMaster ? "Endereço IP do Slave (Data Server)" : "Escutar em (IP local; 0.0.0.0 = todas as placas)";
+    public string UnitIdsLabel => IsMaster ? "ID do Slave (Data Server), padrão das leituras" : "IDs que o Slave (Data Server) responde";
 
     public ObservableCollection<string> Ports { get; } = [];
     public IReadOnlyList<int> BaudRates { get; } = [1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200];
@@ -125,8 +125,8 @@ public sealed partial class DeviceEditorViewModel : DialogViewModel
     protected override string? Validate()
     {
         if (string.IsNullOrWhiteSpace(Name)) return "Dê um nome ao device.";
-        if (!TryParseIds(UnitIds, out var ids) || ids.Count == 0) return "IDs de escravo: números de 0 a 247 separados por vírgula.";
-        if (IsMaster && ids.Count > 1) return "No mestre, informe um ID só (o padrão das leituras).";
+        if (!TryParseIds(UnitIds, out var ids) || ids.Count == 0) return "IDs de Slave (Data Server): números de 0 a 247 separados por vírgula.";
+        if (IsMaster && ids.Count > 1) return "No Master (Data Client), informe um ID só (o padrão das leituras).";
         if (!int.TryParse(TimeoutMs, out int to) || to is < 10 or > 60000) return "Timeout entre 10 e 60000 ms.";
         if (!int.TryParse(FaultAfter, out int fa) || fa is < 1 or > 100) return "\"Falha após\" entre 1 e 100 erros seguidos.";
         if (!int.TryParse(ReconnectSeconds, out int rs) || rs is < 1 or > 3600) return "Intervalo de reconexão entre 1 e 3600 s.";
@@ -139,7 +139,7 @@ public sealed partial class DeviceEditorViewModel : DialogViewModel
         else
         {
             if (!int.TryParse(Port, out int p) || p is < 1 or > 65535) return "Porta TCP entre 1 e 65535.";
-            if (IsMaster && string.IsNullOrWhiteSpace(Host)) return "Informe o IP ou nome do escravo.";
+            if (IsMaster && string.IsNullOrWhiteSpace(Host)) return "Informe o IP ou nome do Slave (Data Server).";
             if (!IsMaster && !IPAddress.TryParse(Host.Trim(), out _)) return "Escutar em: informe um IP local (0.0.0.0 para todas as placas).";
         }
         return null;

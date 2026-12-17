@@ -89,7 +89,7 @@
                         <TextBlock Text="{Binding RangesText}" Style="{StaticResource Muted}" VerticalAlignment="Center" />
                     </DockPanel>
                     <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Muted}" Margin="0,8,0,0"
-                               Text="Clique no valor para editar (vale na hora para os mestres). Botão direito: nome e formato, simulação. Laranja = escrito por um mestre agora há pouco." />
+                               Text="Clique no valor para editar; vale na hora para os Masters (Data Clients). Botão direito: nome e formato, simulação. Laranja = escrito por um Master (Data Client) agora há pouco." />
                     <Border Style="{StaticResource Card}" Padding="0">
                         <DataGrid x:Name="Map" Style="{StaticResource Grid}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
                                   SelectionMode="Single" IsReadOnly="False" CellEditEnding="OnCellEditEnding" BeginningEdit="OnBeginningEdit">
@@ -163,7 +163,7 @@
                                 </Grid>
                                 <Grid Margin="0,0,0,8">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="110" /></Grid.ColumnDefinitions>
-                                    <TextBlock Text="Ignorar pedidos (%)" VerticalAlignment="Center" FontSize="13" ToolTip="Simula timeout: o escravo fica calado nessa fração dos pedidos" />
+                                    <TextBlock Text="Ignorar pedidos (%)" VerticalAlignment="Center" FontSize="13" ToolTip="Simula timeout: o Slave (Data Server) fica calado nessa fração dos pedidos" />
                                     <TextBox Grid.Column="1" Style="{StaticResource MonoField}" Text="{Binding NoResponsePercent, UpdateSourceTrigger=PropertyChanged, Delay=400}" />
                                 </Grid>
                                 <Grid Margin="0,0,0,8" Visibility="{Binding IsRtu, Converter={StaticResource BoolToVis}}">
@@ -172,13 +172,13 @@
                                     <TextBox Grid.Column="1" Style="{StaticResource MonoField}" Text="{Binding CorruptCrcPercent, UpdateSourceTrigger=PropertyChanged, Delay=400}" />
                                 </Grid>
                                 <TextBlock Text="{Binding BehaviorError}" Foreground="{DynamicResource ErrorBrush}" FontSize="12" TextWrapping="Wrap" />
-                                <TextBlock Style="{StaticResource Muted}" Text="Fora das faixas cadastradas o escravo responde exceção 02. Tudo aqui vale na hora, com o escravo online." Margin="0,4,0,0" />
+                                <TextBlock Style="{StaticResource Muted}" Text="Fora das faixas cadastradas o Slave (Data Server) responde exceção 02. Tudo aqui vale na hora, com o Slave (Data Server) online." Margin="0,4,0,0" />
                             </StackPanel>
                         </Border>
 
                         <Border Style="{StaticResource Card}" Margin="0,16,0,0">
                             <StackPanel>
-                                <TextBlock Text="Mestres conectados" Style="{StaticResource CardTitle}" />
+                                <TextBlock Text="Masters (Data Clients) conectados" Style="{StaticResource CardTitle}" />
                                 <ItemsControl ItemsSource="{Binding Connections}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate DataType="{x:Type vm:SlaveConnectionRow}">
@@ -191,7 +191,7 @@
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                                <TextBlock Style="{StaticResource Muted}" Visibility="{Binding HasConnections, Converter={StaticResource BoolToVis}, ConverterParameter=inverso}" Text="Nenhum mestre TCP conectado agora (no RTU não há conexão: veja os pedidos abaixo)." />
+                                <TextBlock Style="{StaticResource Muted}" Visibility="{Binding HasConnections, Converter={StaticResource BoolToVis}, ConverterParameter=inverso}" Text="Nenhum Master (Data Client) TCP conectado agora (no RTU não há conexão: veja os pedidos abaixo)." />
                             </StackPanel>
                         </Border>
 

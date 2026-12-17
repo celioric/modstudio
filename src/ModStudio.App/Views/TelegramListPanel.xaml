@@ -22,14 +22,14 @@
                 <WrapPanel Orientation="Horizontal">
                     <Grid Width="320" Margin="0,2,10,2">
                         <TextBox x:Name="FilterBox" Style="{StaticResource Field}" Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged, Delay=300}" Padding="28,0,8,0"
-                                 ToolTip="Ex.: escravo=3 fc=3 end=40001 canal=CLP — ou um trecho de hex (01 03 00)" />
+                                 ToolTip="Ex.: slave=3 fc=3 end=40001 canal=CLP — ou um trecho de hex (01 03 00)" />
                         <Viewbox Width="14" Height="14" HorizontalAlignment="Left" Margin="10,0,0,0" IsHitTestVisible="False">
                             <Canvas Width="24" Height="24">
                                 <Path Data="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5" Stroke="{DynamicResource MutedTextBrush}" StrokeThickness="2" />
                             </Canvas>
                         </Viewbox>
                         <!-- Texto de exemplo: some assim que o campo recebe o foco (não espera digitar). -->
-                        <TextBlock Text="Filtro: escravo=3 fc=3 end=40001 canal=CLP" Foreground="{DynamicResource MutedTextBrush}" FontSize="13"
+                        <TextBlock Text="Filtro: slave=3 fc=3 end=40001 canal=CLP" Foreground="{DynamicResource MutedTextBrush}" FontSize="13"
                                    Margin="29,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
@@ -162,7 +162,7 @@
                                 </Border>
                                 <WrapPanel Margin="0,8,0,12">
                                     <Border Width="9" Height="9" Background="{DynamicResource ByteHeaderBg}" Margin="0,0,4,0" /><TextBlock Text="MBAP" Style="{StaticResource Muted}" FontSize="11" Margin="0,0,10,0" />
-                                    <Border Width="9" Height="9" Background="{DynamicResource ByteUnitBg}" Margin="0,0,4,0" /><TextBlock Text="Escravo" Style="{StaticResource Muted}" FontSize="11" Margin="0,0,10,0" />
+                                    <Border Width="9" Height="9" Background="{DynamicResource ByteUnitBg}" Margin="0,0,4,0" /><TextBlock Text="Slave (Data Server)" Style="{StaticResource Muted}" FontSize="11" Margin="0,0,10,0" />
                                     <Border Width="9" Height="9" Background="{DynamicResource ByteFunctionBg}" Margin="0,0,4,0" /><TextBlock Text="Função" Style="{StaticResource Muted}" FontSize="11" Margin="0,0,10,0" />
                                     <Border Width="9" Height="9" Background="{DynamicResource ByteDataBg}" Margin="0,0,4,0" /><TextBlock Text="Dados" Style="{StaticResource Muted}" FontSize="11" Margin="0,0,10,0" />
                                     <Border Width="9" Height="9" Background="{DynamicResource ByteCrcBg}" Margin="0,0,4,0" /><TextBlock Text="CRC" Style="{StaticResource Muted}" FontSize="11" />
@@ -199,7 +199,7 @@
 
                     <Border Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="{Binding ShowUnitStats, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
-                            <TextBlock Text="Estatísticas por escravo" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="Estatísticas por Slave (Data Server)" Style="{StaticResource CardTitle}" />
                             <Grid TextBlock.FontSize="12" TextBlock.Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,0,4">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="0.6*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="1.1*" /><ColumnDefinition Width="0.8*" /><ColumnDefinition Width="0.8*" /><ColumnDefinition Width="1.1*" />
