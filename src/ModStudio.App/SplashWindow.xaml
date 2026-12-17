@@ -42,7 +42,7 @@
 
             <TextBlock Grid.Row="2" x:Name="StatusText" Text="Iniciando…" Foreground="{StaticResource PapelBrush}" Opacity="0.8" FontSize="13" />
 
-            <!-- Barra de progresso: trilho translúcido e preenchimento laranja com brilho. -->
+            <!-- Barra de progresso: trilho translúcido e preenchimento laranja, sem brilho. -->
             <Grid Grid.Row="3" Height="7" Margin="-2,8,0,8">
                 <Border x:Name="ProgressTrack" CornerRadius="3.5" Background="#2EFFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1" />
                 <!-- Largura definida no código (e não escala): a ponta fica sempre arredondada. -->
@@ -53,9 +53,6 @@
                             <GradientStop Color="#FF9E45" Offset="1" />
                         </LinearGradientBrush>
                     </Border.Background>
-                    <Border.Effect>
-                        <DropShadowEffect Color="#F5821F" BlurRadius="12" ShadowDepth="0" Opacity="0.75" />
-                    </Border.Effect>
                 </Border>
             </Grid>
 
