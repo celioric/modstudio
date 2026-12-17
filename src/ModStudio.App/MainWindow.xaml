@@ -127,31 +127,84 @@
                                         </Border.ContextMenu>
                                         <Grid>
                                             <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <!-- LED com halo -->
-                                            <Grid Width="16" Height="16" VerticalAlignment="Top" Margin="0,3,10,0">
-                                                <Ellipse Fill="{Binding State, Converter={StaticResource StateToLed}}" Opacity="0.25" />
-                                                <Ellipse Width="10" Height="10" Fill="{Binding State, Converter={StaticResource StateToLed}}" />
-                                            </Grid>
-                                            <StackPanel Grid.Column="1">
+                                            <StackPanel Margin="2,0,0,0">
                                                 <TextBlock Text="{Binding Name}" Foreground="White" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
                                                 <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource SidebarMutedBrush}" FontSize="12" TextTrimming="CharacterEllipsis" />
                                                 <TextBlock Text="{Binding StateText}" Foreground="{Binding State, Converter={StaticResource StateToText}}" FontSize="12" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
                                             </StackPanel>
-                                            <Button Grid.Column="2" Style="{StaticResource SidebarSmallButton}" VerticalAlignment="Center" Margin="6,0,0,0"
+                                            <!-- Liga/desliga que também mostra o estado: cinza desligado, âmbar pulsando
+                                                 ao conectar, verde com onda lenta online, vermelho em falha. -->
+                                            <Button Grid.Column="1" VerticalAlignment="Center" Margin="6,0,0,0" Cursor="Hand" FocusVisualStyle="{x:Null}"
                                                     Command="{Binding ToggleCommand}" ToolTip="{Binding ToggleTip}">
-                                                <Button.Background>
-                                                    <SolidColorBrush Color="Transparent" />
-                                                </Button.Background>
-                                                <Viewbox Width="16" Height="16">
-                                                    <Canvas Width="24" Height="24">
-                                                        <Path Data="M12 3v9M6.3 7.5a8 8 0 1 0 11.4 0" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                                                    </Canvas>
-                                                </Viewbox>
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Grid Width="36" Height="36" Background="Transparent">
+                                                            <Ellipse x:Name="Halo" Width="30" Height="30" Opacity="0" Fill="{DynamicResource LedOfflineBrush}" RenderTransformOrigin="0.5,0.5">
+                                                                <Ellipse.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1" /></Ellipse.RenderTransform>
+                                                            </Ellipse>
+                                                            <Ellipse x:Name="Ring" Width="30" Height="30" StrokeThickness="1.5" Fill="Transparent"
+                                                                     Stroke="{DynamicResource LedOfflineBrush}" />
+                                                            <Viewbox Width="15" Height="15">
+                                                                <Canvas Width="24" Height="24">
+                                                                    <Path x:Name="Icon" Data="M12 3v9M6.3 7.5a8 8 0 1 0 11.4 0" StrokeThickness="2.4"
+                                                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stroke="{DynamicResource SidebarMutedBrush}" />
+                                                                </Canvas>
+                                                            </Viewbox>
+                                                        </Grid>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource LaranjaBrush}" />
+                                                            </Trigger>
+                                                            <DataTrigger Binding="{Binding State}" Value="Connecting">
+                                                                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource LedConnectingBrush}" />
+                                                                <Setter TargetName="Icon" Property="Stroke" Value="{DynamicResource LedConnectingBrush}" />
+                                                                <Setter TargetName="Halo" Property="Fill" Value="{DynamicResource LedConnectingBrush}" />
+                                                                <DataTrigger.EnterActions>
+                                                                    <BeginStoryboard x:Name="PulseConnecting">
+                                                                        <Storyboard RepeatBehavior="Forever">
+                                                                            <DoubleAnimation Storyboard.TargetName="Halo" Storyboard.TargetProperty="Opacity" From="0.55" To="0" Duration="0:0:0.9" />
+                                                                            <DoubleAnimation Storyboard.TargetName="Halo" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" From="1" To="1.2" Duration="0:0:0.9" />
+                                                                            <DoubleAnimation Storyboard.TargetName="Halo" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="1" To="1.2" Duration="0:0:0.9" />
+                                                                        </Storyboard>
+                                                                    </BeginStoryboard>
+                                                                </DataTrigger.EnterActions>
+                                                                <DataTrigger.ExitActions>
+                                                                    <StopStoryboard BeginStoryboardName="PulseConnecting" />
+                                                                </DataTrigger.ExitActions>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding State}" Value="Online">
+                                                                <Setter TargetName="Ring" Property="Fill" Value="{DynamicResource LedOnlineBrush}" />
+                                                                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource LedOnlineBrush}" />
+                                                                <Setter TargetName="Icon" Property="Stroke" Value="{DynamicResource GrafiteBrush}" />
+                                                                <Setter TargetName="Halo" Property="Fill" Value="{DynamicResource LedOnlineBrush}" />
+                                                                <DataTrigger.EnterActions>
+                                                                    <BeginStoryboard x:Name="PulseOnline">
+                                                                        <Storyboard RepeatBehavior="Forever">
+                                                                            <DoubleAnimation Storyboard.TargetName="Halo" Storyboard.TargetProperty="Opacity" From="0.45" To="0" Duration="0:0:1.8" />
+                                                                            <DoubleAnimation Storyboard.TargetName="Halo" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" From="1" To="1.22" Duration="0:0:1.8" />
+                                                                            <DoubleAnimation Storyboard.TargetName="Halo" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="1" To="1.22" Duration="0:0:1.8" />
+                                                                        </Storyboard>
+                                                                    </BeginStoryboard>
+                                                                </DataTrigger.EnterActions>
+                                                                <DataTrigger.ExitActions>
+                                                                    <StopStoryboard BeginStoryboardName="PulseOnline" />
+                                                                </DataTrigger.ExitActions>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding State}" Value="Fault">
+                                                                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource LedFaultBrush}" />
+                                                                <Setter TargetName="Icon" Property="Stroke" Value="{DynamicResource LedFaultBrush}" />
+                                                                <Setter TargetName="Halo" Property="Fill" Value="{DynamicResource LedFaultBrush}" />
+                                                                <Setter TargetName="Halo" Property="Opacity" Value="0.22" />
+                                                            </DataTrigger>
+                                                            <Trigger Property="IsPressed" Value="True">
+                                                                <Setter TargetName="Ring" Property="Opacity" Value="0.7" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
                                             </Button>
                                         </Grid>
                                     </Border>
