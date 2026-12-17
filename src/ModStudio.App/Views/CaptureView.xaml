@@ -22,7 +22,9 @@
                                 <DataTrigger Binding="{Binding IsRunning}" Value="True">
                                     <Setter Property="Content" Value="Parar captura" />
                                     <Setter Property="Tag" Value="M6 6h12v12H6z" />
-                                    <Setter Property="Background" Value="{DynamicResource HighlightBrush}" />
+                                    <Setter Property="Background" Value="{DynamicResource StopFillBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource StopFillBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource OnFillTextBrush}" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>

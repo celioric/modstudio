@@ -23,6 +23,7 @@
     <SolidColorBrush x:Key="OkBrush"      Color="#4CC27E" />
     <SolidColorBrush x:Key="WarnBrush"    Color="#E0A445" />
     <SolidColorBrush x:Key="ErrorBrush"   Color="#FF7A6E" />
+    <SolidColorBrush x:Key="StopFillBrush" Color="#D63B2F" />
     <SolidColorBrush x:Key="NeutralBrush" Color="#9AA6AF" />
     <SolidColorBrush x:Key="ErrorSoftBrush" Color="#3A2422" />
 
