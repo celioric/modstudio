@@ -59,7 +59,7 @@ public sealed partial class AnalysisViewModel : PageViewModel, IDisposable
     }
 
     public AnalysisScope Scope { get; }
-    public override string Title => Scope == AnalysisScope.Capture ? "Telegramas capturados" : "Análise de telegramas";
+    public override string Title => Scope == AnalysisScope.Capture ? "Telegramas capturados" : "Telegramas Modbus";
     /// <summary>Abrir .pcap fica na tela Captura, junto com o sniffer.</summary>
     public bool CanImport => Scope == AnalysisScope.Capture;
     /// <summary>A estatística por escravo é do analisador inteiro: aparece só na Análise.</summary>

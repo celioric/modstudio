@@ -45,7 +45,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
         Tools =
         [
-            new() { Key = "analise",  Label = "Análise de telegramas", Page = Analysis,   Icon = "M4 6h16M4 12h10M4 18h7M18 15l3 3-3 3" },
+            new() { Key = "analise",  Label = "Telegramas Modbus", Page = Analysis,   Icon = "M4 6h16M4 12h10M4 18h7M18 15l3 3-3 3" },
             new() { Key = "graficos", Label = "Gráficos",              Page = Charts,     Icon = "M3 3v18h18M7 15l4-5 3 3 5-7" },
             new() { Key = "captura",  Label = "Captura (sniffer)",     Page = Capture,    Icon = "M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 12l7-7" },
             new() { Key = "estat",    Label = "Estatísticas",          Page = Statistics, Icon = "M6 20V10M12 20V4M18 20v-7" },
