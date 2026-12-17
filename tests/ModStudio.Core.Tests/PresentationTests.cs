@@ -170,6 +170,7 @@ public class PresentationTests
         };
         await main.AddDeviceCommand.ExecuteAsync(null);
         Assert.Equal(DataTable.HoldingRegister, main.Slave.SelectedTable.Table);
+        Assert.False(main.Slave.HasRanges);           // sem faixas, "Apagar faixas" fica escondido
 
         DataTable? offered = null;
         dialogs.OnShow = d => { var r = (RangeEditorViewModel)d; offered = r.Table.Value; r.Start = "30001"; r.Count = "5"; return true; };
@@ -179,6 +180,11 @@ public class PresentationTests
         Assert.Equal(DataTable.InputRegister, main.Slave.SelectedTable.Table);
         var range = Assert.Single(main.Devices.Single().Config.SlaveRanges);
         Assert.Equal(new AddressRange(DataTable.InputRegister, 0, 5), range);
+        Assert.True(main.Slave.HasRanges);
+
+        main.Slave.ClearRangesCommand.Execute(null);
+        Assert.Empty(main.Devices.Single().Config.SlaveRanges);
+        Assert.False(main.Slave.HasRanges);
     }
 
     [Fact]

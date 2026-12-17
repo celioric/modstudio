@@ -84,7 +84,8 @@
 
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                        <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Apagar faixas desta tabela" Command="{Binding ClearRangesCommand}" VerticalAlignment="Center" />
+                        <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Apagar faixas desta tabela" Command="{Binding ClearRangesCommand}" VerticalAlignment="Center"
+                                Visibility="{Binding HasRanges, Converter={StaticResource BoolToVis}}" />
                         <TextBlock Text="{Binding RangesText}" Style="{StaticResource Muted}" VerticalAlignment="Center" />
                     </DockPanel>
                     <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Muted}" Margin="0,8,0,0"

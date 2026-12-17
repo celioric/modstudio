@@ -82,6 +82,8 @@ public sealed partial class SlaveViewModel : PageViewModel, IDisposable
     public ObservableCollection<SlaveRowViewModel> Rows { get; } = [];
     [ObservableProperty] private SlaveRowViewModel? _selectedRow;
     [ObservableProperty] private string _rangesText = "";
+    /// <summary>A aba aberta tem faixas cadastradas (só então "Apagar faixas" aparece).</summary>
+    [ObservableProperty] private bool _hasRanges;
     public ObservableCollection<SlaveConnectionRow> Connections { get; } = [];
     public ObservableCollection<SlaveLogLine> Log { get; } = [];
 
@@ -132,11 +134,12 @@ public sealed partial class SlaveViewModel : PageViewModel, IDisposable
     {
         Rows.Clear();
         Subtitle = Device is { } dv ? $"{dv.Config.Name} · {DeviceItemViewModel.Describe(dv.Config)} · IDs {string.Join(", ", dv.Config.UnitIds)}" : "";
-        if (!HasDevice) { RangesText = ""; return; }
+        if (!HasDevice) { RangesText = ""; HasRanges = false; return; }
         var c = Device!.Config;
         var table = SelectedTable.Table;
         var n = _ws.Settings.AddressNotation;
         var ranges = c.SlaveRanges.Where(r => r.Table == table).OrderBy(r => r.Start).ToList();
+        HasRanges = ranges.Count > 0;
         IEnumerable<int> addresses = ranges.Count > 0
             ? ranges.SelectMany(r => Enumerable.Range(r.Start, r.Count)).Distinct().Order()
             : Enumerable.Range(0, DefaultRows);
