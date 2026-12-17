@@ -16,9 +16,9 @@ public partial class AboutView : UserControl
         if (target.StartsWith("copy:", StringComparison.Ordinal))
         {
             try { Clipboard.SetText(target[5..]); } catch (System.Runtime.InteropServices.ExternalException) { return; }
-            PhoneLabel.Text = "COPIADO";
+            PhoneTile.Label = "COPIADO";
             var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) };
-            t.Tick += (_, _) => { t.Stop(); PhoneLabel.Text = "TELEFONE"; };
+            t.Tick += (_, _) => { t.Stop(); PhoneTile.Label = "TELEFONE"; };
             t.Start();
             return;
         }
