@@ -137,7 +137,8 @@
                                             </StackPanel>
                                             <!-- Liga/desliga que também mostra o estado: cinza desligado, âmbar pulsando
                                                  ao conectar, verde com onda lenta online, vermelho em falha. -->
-                                            <Button Grid.Column="1" VerticalAlignment="Center" Margin="6,0,0,0" Cursor="Hand" FocusVisualStyle="{x:Null}"
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Top" Margin="6,-2,0,0">
+                                            <Button Cursor="Hand" FocusVisualStyle="{x:Null}"
                                                     Command="{Binding ToggleCommand}" ToolTip="{Binding ToggleTip}">
                                                 <Button.Template>
                                                     <ControlTemplate TargetType="Button">
@@ -206,6 +207,36 @@
                                                     </ControlTemplate>
                                                 </Button.Template>
                                             </Button>
+                                            <!-- Lixeira: remove o device (pede confirmação). -->
+                                            <Button Cursor="Hand" FocusVisualStyle="{x:Null}" Margin="0,2,0,0" ToolTip="Remover device"
+                                                    AutomationProperties.Name="Remover device"
+                                                    Command="{Binding DataContext.RemoveDeviceCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Grid Width="36" Height="28" Background="Transparent">
+                                                            <Border x:Name="Bg" Width="28" Height="26" CornerRadius="5" Background="Transparent" />
+                                                            <Viewbox Width="15" Height="15">
+                                                                <Canvas Width="24" Height="24">
+                                                                    <Path x:Name="Icon" Data="M4 7h16M10 11v6M14 11v6M5.5 7l1 12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2l1-12M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"
+                                                                          StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                                                          Stroke="{DynamicResource SidebarMutedBrush}" />
+                                                                </Canvas>
+                                                            </Viewbox>
+                                                        </Grid>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="Icon" Property="Stroke" Value="{DynamicResource LedFaultBrush}" />
+                                                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource SidebarHoverBrush}" />
+                                                            </Trigger>
+                                                            <Trigger Property="IsPressed" Value="True">
+                                                                <Setter TargetName="Bg" Property="Opacity" Value="0.7" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                            </StackPanel>
                                         </Grid>
                                     </Border>
                                     <DataTemplate.Triggers>
