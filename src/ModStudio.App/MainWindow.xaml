@@ -100,9 +100,6 @@
                 <!-- Devices -->
                 <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <TextBlock Text="Nenhum device ainda. Use Adicionar para criar um Master (Data Client), que lê um equipamento, ou um Slave (Data Server) simulado."
-                                   Foreground="{DynamicResource SidebarMutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="6,4,6,0"
-                                   Visibility="{Binding HasDevices, Converter={StaticResource BoolToVis}, ConverterParameter=inverso}" />
                         <ItemsControl ItemsSource="{Binding Devices}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type vm:DeviceItemViewModel}">
