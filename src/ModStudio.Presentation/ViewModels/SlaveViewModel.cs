@@ -99,7 +99,7 @@ public sealed partial class SlaveViewModel : PageViewModel, IDisposable
     public bool IsRtu => Device?.Config.Transport == TransportKind.Rtu;
     public string EmptyMessage => Device switch
     {
-        null => "Selecione um device Slave (Data Server) na barra lateral, ou adicione um com o papel \"Slave (Data Server)\".",
+        null => "Selecione um device Slave (Data Server) na barra lateral, ou adicione um com o modo \"Slave (Data Server)\".",
         { Config.Role: DeviceRole.Master } => $"\"{Device.Config.Name}\" é um Master (Data Client). As leituras dele ficam na Tabela de dados.",
         _ => "",
     };
