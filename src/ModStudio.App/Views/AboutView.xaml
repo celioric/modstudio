@@ -19,6 +19,21 @@
 
             <Border Style="{StaticResource Card}" Margin="0,24,0,0">
                 <StackPanel>
+                    <TextBlock Text="Softenge" Style="{StaticResource CardTitle}" />
+                    <TextBlock FontSize="13">
+                        <Run Text="Site: " Foreground="{DynamicResource MutedTextBrush}" /><Hyperlink NavigateUri="https://www.softenge.com.br" RequestNavigate="OnLink" Foreground="{DynamicResource LaranjaEscuroBrush}">www.softenge.com.br</Hyperlink>
+                    </TextBlock>
+                    <TextBlock FontSize="13" Margin="0,6,0,0">
+                        <Run Text="E-mail: " Foreground="{DynamicResource MutedTextBrush}" /><Hyperlink NavigateUri="mailto:contato@softenge.com.br" RequestNavigate="OnLink" Foreground="{DynamicResource LaranjaEscuroBrush}">contato@softenge.com.br</Hyperlink>
+                    </TextBlock>
+                    <TextBlock FontSize="13" Margin="0,6,0,0">
+                        <Run Text="Telefone: " Foreground="{DynamicResource MutedTextBrush}" /><Run Text="+55 47 3054-0222" />
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                <StackPanel>
                     <TextBlock Text="Captura de rede" Style="{StaticResource CardTitle}" />
                     <TextBlock Text="{Binding NpcapStatus}" TextWrapping="Wrap" FontSize="13" />
                     <TextBlock Text="{Binding DataLocation}" TextWrapping="Wrap" FontSize="13" Margin="0,8,0,0" Foreground="{DynamicResource MutedTextBrush}" />
