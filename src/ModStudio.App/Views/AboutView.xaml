@@ -32,7 +32,7 @@
                             <!-- aba numerada no topo -->
                             <Grid HorizontalAlignment="Center" VerticalAlignment="Top" Width="64" Height="16" Margin="0,-1,0,0">
                                 <Path Data="M0 0L8 15H56L64 0" Fill="{DynamicResource SurfaceAltBrush}" Stroke="{DynamicResource InputBorderBrush}" StrokeThickness="1" />
-                                <TextBlock Text="{TemplateBinding Number}" FontFamily="{StaticResource MonoFont}" FontSize="10" Foreground="{DynamicResource MutedTextBrush}"
+                                <TextBlock Text="{TemplateBinding Number}" FontFamily="{StaticResource MonoFont}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource MutedTextBrush}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0" />
                             </Grid>
                             <!-- detalhe na base -->
@@ -91,11 +91,11 @@
                                    Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
                     </StackPanel>
                     <UniformGrid Columns="3" Margin="-6,16,-6,0">
-                        <local:ContactTile Number="01" Label="SITE" Value="www.softenge.com.br" Tag="https://www.softenge.com.br" Click="OnContact" ToolTip="Abrir o site no navegador"
+                        <local:ContactTile Number="01" AutomationProperties.Name="Site: www.softenge.com.br" Label="SITE" Value="www.softenge.com.br" Tag="https://www.softenge.com.br" Click="OnContact" ToolTip="Abrir o site no navegador"
                                            Icon="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM3 12h18M12 3c2.5 2.5 3.8 5.6 3.8 9s-1.3 6.5-3.8 9M12 3c-2.5 2.5-3.8 5.6-3.8 9s1.3 6.5 3.8 9" />
-                        <local:ContactTile Number="02" Label="E-MAIL" Value="contato@softenge.com.br" Tag="mailto:contato@softenge.com.br" Click="OnContact" ToolTip="Escrever um e-mail"
+                        <local:ContactTile Number="02" AutomationProperties.Name="E-mail: contato@softenge.com.br" Label="E-MAIL" Value="contato@softenge.com.br" Tag="mailto:contato@softenge.com.br" Click="OnContact" ToolTip="Escrever um e-mail"
                                            Icon="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3.5 6.5l8.5 6.5l8.5-6.5" />
-                        <local:ContactTile x:Name="PhoneTile" Number="03" Label="TELEFONE" Value="+55 47 3054-0222" Tag="copy:+55 47 3054-0222" Click="OnContact" ToolTip="Copiar o número"
+                        <local:ContactTile x:Name="PhoneTile" Number="03" AutomationProperties.Name="Telefone: +55 47 3054-0222" Label="TELEFONE" Value="+55 47 3054-0222" Tag="copy:+55 47 3054-0222" Click="OnContact" ToolTip="Copiar o número"
                                            Icon="M5 3.5h3.5l2 5l-2.5 1.6a11 11 0 0 0 5.4 5.4l1.6-2.5l5 2v3.5a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 5.5a2 2 0 0 1 2-2z" />
                     </UniformGrid>
                 </StackPanel>
