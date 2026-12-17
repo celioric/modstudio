@@ -267,16 +267,30 @@
                                 </ContextMenu>
                             </Button.ContextMenu>
                         </Button>
-                        <Button Style="{StaticResource IconToolButton}" Height="28" Margin="6,0,0,0" Content="Salvar"
-                                Tag="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 3v5h8V3M7 21v-7h10v7" Command="{Binding SaveProjectCommand}" ToolTip="Salvar projeto (Ctrl+S)" />
+                        <!-- Com alterações não salvas o Salvar fica laranja (cor do botão principal). -->
+                        <Button Height="28" Margin="6,0,0,0" Content="Salvar"
+                                Tag="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 3v5h8V3M7 21v-7h10v7" Command="{Binding SaveProjectCommand}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource IconToolButton}">
+                                    <Setter Property="ToolTip" Value="Salvar projeto (Ctrl+S)" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsDirty}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource LaranjaBrush}" />
+                                            <Setter Property="BorderBrush" Value="{DynamicResource LaranjaBrush}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource GrafiteBrush}" />
+                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                            <Setter Property="ToolTip" Value="Salvar projeto (Ctrl+S): há alterações não salvas" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
                         <Button Style="{StaticResource IconToolButton}" Height="28" Margin="6,0,0,0" Content="Salvar como…"
                                 Tag="M11 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v3M7 3v5h8V3M7 21v-7h4M19 13.5l2 2-5.5 5.5H13.5v-2z" Command="{Binding SaveProjectAsCommand}" ToolTip="Salvar com outro nome (Ctrl+Shift+S)" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock Text="Projeto" Style="{StaticResource PageSubtitle}" Margin="0,0,8,0" VerticalAlignment="Center" />
                         <TextBlock Text="{Binding ProjectName}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
-                        <TextBlock Text=" · alterações não salvas" Foreground="{DynamicResource LaranjaEscuroBrush}" FontSize="12" VerticalAlignment="Center"
-                                   Visibility="{Binding IsDirty, Converter={StaticResource BoolToVis}}" />
                     </StackPanel>
                 </DockPanel>
             </Border>
