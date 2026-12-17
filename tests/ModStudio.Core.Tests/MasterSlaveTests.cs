@@ -294,6 +294,32 @@ public class PollerTests
     }
 
     [Fact]
+    public async Task Impossible_poll_from_project_file_is_skipped_and_the_others_keep_running()
+    {
+        var map = new RegisterMap();
+        map.WriteRegisters(DataTable.HoldingRegister, 0, [42]);
+        await using var slave = new TcpSlave(new SlaveProcessor(map));
+        slave.Start(IPAddress.Loopback, 0);
+        await using var master = new TcpMaster();
+        await master.ConnectAsync("127.0.0.1", slave.LocalEndpoint!.Port);
+
+        await using var poller = new Poller(master);
+        var beyond = poller.Add(new PollDefinition { Address = 65535, Quantity = 2, Interval = TimeSpan.FromMilliseconds(20) });
+        var tooMany = poller.Add(new PollDefinition { Function = FunctionCode.ReadCoils, Quantity = 2001, Interval = TimeSpan.FromMilliseconds(20) });
+        var good = poller.Add(new PollDefinition { Address = 0, Quantity = 1, Interval = TimeSpan.FromMilliseconds(20) });
+        poller.Start();
+        await Task.Delay(200);
+
+        Assert.Contains("65535", beyond.ConfigError);
+        Assert.Contains("2000", tooMany.ConfigError);
+        Assert.Equal(0, beyond.Requests);
+        Assert.Equal(0, tooMany.Requests);
+        Assert.Null(good.ConfigError);
+        Assert.True(good.Successes > 0);
+        Assert.Equal(0, good.Failures);
+    }
+
+    [Fact]
     public void Rejects_write_function_as_poll() =>
         Assert.Throws<NotSupportedException>(() => new PollDefinition { Function = FunctionCode.WriteSingleRegister }.BuildRequest());
 }

@@ -208,6 +208,12 @@ public sealed partial class DataTableViewModel : PageViewModel, IDisposable
             tab.Tx = st.Requests.ToString("N0", PtBr);
             tab.Errors = st.Failures.ToString("N0", PtBr);
             tab.LastResponse = st.LastResult?.ResponseTime is { } rt ? $"{rt.TotalMilliseconds.ToString("0", PtBr)} ms" : "—";
+            if (st.ConfigError is { } invalid)
+            {
+                tab.HasError = true;
+                tab.LastError = $"Leitura não enviada: {invalid}";
+                continue;
+            }
             tab.HasError = st.LastResult is { IsSuccess: false };
             tab.LastError = st.LastResult switch
             {

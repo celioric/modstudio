@@ -15,6 +15,11 @@ public sealed class PollState
     public DateTime? LastUpdate { get; internal set; }
     public ushort[]? Registers { get; internal set; }
     public bool[]?   Bits { get; internal set; }
+    /// <summary>
+    /// Leitura impossível (quantidade fora do limite do protocolo ou faixa além de 65535, por
+    /// exemplo num projeto editado à mão): fica parada com este motivo, sem derrubar as outras.
+    /// </summary>
+    public string? ConfigError { get; internal set; }
     internal DateTime NextDue;
 }
 
@@ -43,11 +48,22 @@ public sealed class Poller : IAsyncDisposable
 
     public PollState Add(PollDefinition def)
     {
-        def.BuildRequest();   // valida já: quantidade e função
-        var st = new PollState { Definition = def, NextDue = DateTime.UtcNow };
+        var st = new PollState { Definition = def, NextDue = DateTime.UtcNow, ConfigError = Validate(def) };
         lock (_lock) _polls.Add(st);
         _wake.Release();
         return st;
+    }
+
+    /// <summary>Motivo, em português, de a leitura não poder ser enviada; null se estiver ok.</summary>
+    public static string? Validate(PollDefinition def)
+    {
+        bool bits = def.Function is FunctionCode.ReadCoils or FunctionCode.ReadDiscreteInputs;
+        bool regs = def.Function is FunctionCode.ReadHoldingRegisters or FunctionCode.ReadInputRegisters;
+        if (!bits && !regs) return $"Função {(byte)def.Function:X2} não serve para leitura cíclica (só 01 a 04).";
+        int max = bits ? 2000 : 125;
+        if (def.Quantity < 1 || def.Quantity > max) return $"Quantidade {def.Quantity} fora do limite do protocolo (1 a {max}).";
+        if (def.Address + def.Quantity > 0x10000) return $"A faixa {def.Address}+{def.Quantity} passa do endereço 65535.";
+        return null;
     }
 
     public void Remove(Guid id)
@@ -71,7 +87,7 @@ public sealed class Poller : IAsyncDisposable
             while (!ct.IsCancellationRequested)
             {
                 PollState? next;
-                lock (_lock) next = _polls.Where(p => p.Definition.Enabled).MinBy(p => p.NextDue);
+                lock (_lock) next = _polls.Where(p => p.Definition.Enabled && p.ConfigError is null).MinBy(p => p.NextDue);
                 if (next is null)
                 {
                     await _wake.WaitAsync(TimeSpan.FromMilliseconds(200), ct).ConfigureAwait(false);
