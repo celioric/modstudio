@@ -87,8 +87,6 @@
                     <StackPanel Orientation="Horizontal">
                         <Rectangle Width="4" Height="22" RadiusX="2" RadiusY="2" Fill="{DynamicResource LaranjaBrush}" VerticalAlignment="Center" />
                         <TextBlock Text="Contato" FontFamily="{StaticResource BrandFont}" FontWeight="SemiBold" FontSize="20" Margin="10,0,0,0" VerticalAlignment="Center" />
-                        <TextBlock Text="softenge" FontFamily="{StaticResource BrandFont}" FontWeight="SemiBold" FontSize="14" Margin="10,3,0,0"
-                                   Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
                     </StackPanel>
                     <UniformGrid Columns="3" Margin="-6,16,-6,0">
                         <local:ContactTile Number="01" AutomationProperties.Name="Site: www.softenge.com.br" Label="SITE" Value="www.softenge.com.br" Tag="https://www.softenge.com.br" Click="OnContact" ToolTip="Abrir o site no navegador"
