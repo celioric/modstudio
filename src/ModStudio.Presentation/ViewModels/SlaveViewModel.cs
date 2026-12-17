@@ -279,6 +279,7 @@ public sealed partial class SlaveViewModel : PageViewModel, IDisposable
         var dlg = new RangeEditorViewModel(_ws.Settings.AddressNotation, SelectedTable.Table);
         if (!_dialogs.Show(dlg)) return;
         Device!.Config.SlaveRanges.Add(dlg.ToRange());
+        dlg.ApplyFormatTo(Device.Config.Tags);
         Device.ApplySlaveSettings();
         _ws.MarkDirty();
         SelectedTable = Tables.First(t => t.Table == dlg.Table.Value);

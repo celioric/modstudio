@@ -185,6 +185,22 @@ public class PresentationTests
         main.Slave.ClearRangesCommand.Execute(null);
         Assert.Empty(main.Devices.Single().Config.SlaveRanges);
         Assert.False(main.Slave.HasRanges);
+
+        // Faixa com formato: Float32 CDAB em 4 registradores = 2 valores.
+        dialogs.OnShow = d =>
+        {
+            var r = (RangeEditorViewModel)d;
+            r.Start = "40001"; r.Count = "3";
+            r.Format = r.Formats.First(f => f.Value == RegisterDataType.Float32);
+            Assert.False(r.TryConfirm());                     // 3 não é múltiplo de 2
+            r.Count = "4";
+            r.Order = r.Orders.First(o => o.Value == WordOrder.CDAB);
+            return true;
+        };
+        main.Slave.AddRangeCommand.Execute(main.Slave.Tables.First(t => t.Table == DataTable.HoldingRegister));
+        var tags = main.Devices.Single().Config.Tags.Where(t => t.Table == DataTable.HoldingRegister).OrderBy(t => t.Address).ToList();
+        Assert.Equal(new ushort[] { 0, 2 }, tags.Select(t => t.Address).ToArray());
+        Assert.All(tags, t => { Assert.Equal(RegisterDataType.Float32, t.Type); Assert.Equal(WordOrder.CDAB, t.Order); });
     }
 
     [Fact]

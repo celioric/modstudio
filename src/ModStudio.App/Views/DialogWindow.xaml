@@ -271,6 +271,18 @@
                         <TextBox Style="{StaticResource MonoField}" Text="{Binding Count, UpdateSourceTrigger=PropertyChanged}" />
                     </StackPanel>
                 </Grid>
+                <Grid Margin="0,14,0,0" Visibility="{Binding IsRegister, Converter={StaticResource BoolToVis}}">
+                    <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Formato" Style="{StaticResource L}" />
+                        <ComboBox Style="{StaticResource Combo}" ItemsSource="{Binding Formats}" SelectedItem="{Binding Format}" DisplayMemberPath="Label"
+                                  ToolTip="Vale para todos os registradores da faixa; cada endereço ainda pode ser ajustado na tabela" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" IsEnabled="{Binding UsesOrder}">
+                        <TextBlock Text="Ordem dos bytes" Style="{StaticResource L}" />
+                        <ComboBox Style="{StaticResource Combo}" ItemsSource="{Binding Orders}" SelectedItem="{Binding Order}" DisplayMemberPath="Label" />
+                    </StackPanel>
+                </Grid>
                 <TextBlock Text="{Binding Hint}" Style="{StaticResource Muted}" Margin="0,8,0,0" />
             </StackPanel>
         </DataTemplate>

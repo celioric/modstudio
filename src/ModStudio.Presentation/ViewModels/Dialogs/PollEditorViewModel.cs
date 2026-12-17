@@ -135,16 +135,21 @@ public sealed partial class PollEditorViewModel : DialogViewModel
     public void ApplyFormatTo(PollDefinition p, List<RegisterTag> tags)
     {
         if (!IsRegister || Format.Value is not { } type) return;
-        var table = TableOf(p.Function);
+        ApplyFormat(TableOf(p.Function), p.Address, p.Quantity, type, Order.Value, tags);
+    }
+
+    /// <summary>Formato único numa faixa de registradores (usado também pelas faixas do Slave).</summary>
+    public static void ApplyFormat(DataTable table, int start, int count, RegisterDataType type, WordOrder order, List<RegisterTag> tags)
+    {
         int n = RegisterCodec.RegisterCount(type);
-        for (int i = 0; i < p.Quantity; i++)
+        for (int i = 0; i < count; i++)
         {
-            ushort addr = (ushort)(p.Address + i);
+            ushort addr = (ushort)(start + i);
             var tag = tags.FirstOrDefault(t => t.Table == table && t.Address == addr);
             if (i % n != 0) { if (tag is not null) tags.Remove(tag); continue; }
             if (tag is null) { tag = new RegisterTag { Table = table, Address = addr }; tags.Add(tag); }
             tag.Type = type;
-            tag.Order = n > 1 ? Order.Value : WordOrder.ABCD;
+            tag.Order = n > 1 ? order : WordOrder.ABCD;
             if (tag.Name.Length == 0 && tag.Type == RegisterDataType.Int16 && !tag.HasScaling && tag.Unit.Length == 0 && tag.Decimals is null)
                 tags.Remove(tag);
         }
