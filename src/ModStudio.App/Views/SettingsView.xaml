@@ -1,4 +1,4 @@
-<UserControl x:Class="ModStudio.App.Views.SettingsView"
+<UserControl x:Class="ModStudio.App.Views.SettingsView" PreviewKeyDown="OnPreviewKeyDown"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid>
@@ -8,7 +8,9 @@
         </Grid.RowDefinitions>
         <Border Style="{StaticResource PageHeader}">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="Salvar" Command="{Binding SaveCommand}" VerticalAlignment="Center" MinWidth="110" />
+                <!-- Sem botão Salvar: cada alteração grava sozinha (pedido do usuário). -->
+                <TextBlock DockPanel.Dock="Right" Text="{Binding SavedText}" Style="{StaticResource Muted}" VerticalAlignment="Center"
+                           Visibility="{Binding SavedText, Converter={StaticResource NullToVis}}" />
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="Valem para todos os projetos" Style="{StaticResource PageSubtitle}" />
                     <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" />
@@ -56,13 +58,13 @@
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="140" /></Grid.ColumnDefinitions>
                             <Grid.RowDefinitions><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
                             <TextBlock Text="Timeout: pedido sem resposta depois de (ms)" VerticalAlignment="Center" FontSize="13" />
-                            <TextBox Grid.Column="1" Style="{StaticResource MonoField}" Text="{Binding TimeoutMs, UpdateSourceTrigger=PropertyChanged}" Margin="0,4" />
+                            <TextBox Grid.Column="1" Style="{StaticResource MonoField}" Text="{Binding TimeoutMs, UpdateSourceTrigger=LostFocus}" Margin="0,4" />
                             <TextBlock Grid.Row="1" Text="Marcar resposta lenta acima de (ms, 0 = desligado)" VerticalAlignment="Center" FontSize="13" />
-                            <TextBox Grid.Row="1" Grid.Column="1" Style="{StaticResource MonoField}" Text="{Binding SlowMs, UpdateSourceTrigger=PropertyChanged}" Margin="0,4" />
+                            <TextBox Grid.Row="1" Grid.Column="1" Style="{StaticResource MonoField}" Text="{Binding SlowMs, UpdateSourceTrigger=LostFocus}" Margin="0,4" />
                             <TextBlock Grid.Row="2" Text="Telegramas mantidos na lista" VerticalAlignment="Center" FontSize="13" />
-                            <TextBox Grid.Row="2" Grid.Column="1" Style="{StaticResource MonoField}" Text="{Binding MaxTelegrams, UpdateSourceTrigger=PropertyChanged}" Margin="0,4" />
+                            <TextBox Grid.Row="2" Grid.Column="1" Style="{StaticResource MonoField}" Text="{Binding MaxTelegrams, UpdateSourceTrigger=LostFocus}" Margin="0,4" />
                             <TextBlock Grid.Row="3" Text="Portas Modbus TCP na captura de rede" VerticalAlignment="Center" FontSize="13" />
-                            <TextBox Grid.Row="3" Grid.Column="1" Style="{StaticResource MonoField}" Text="{Binding ServerPorts, UpdateSourceTrigger=PropertyChanged}" Margin="0,4" />
+                            <TextBox Grid.Row="3" Grid.Column="1" Style="{StaticResource MonoField}" Text="{Binding ServerPorts, UpdateSourceTrigger=LostFocus}" Margin="0,4" />
                         </Grid>
                     </StackPanel>
                 </Border>
@@ -88,7 +90,7 @@
                         <Grid>
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="140" /></Grid.ColumnDefinitions>
                             <TextBlock Text="Guardar os últimos (minutos, 0 = tudo)" VerticalAlignment="Center" FontSize="13" />
-                            <TextBox Grid.Column="1" Style="{StaticResource MonoField}" Text="{Binding RetentionMinutes, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBox Grid.Column="1" Style="{StaticResource MonoField}" Text="{Binding RetentionMinutes, UpdateSourceTrigger=LostFocus}" />
                         </Grid>
                         <TextBlock Style="{StaticResource Muted}" Margin="0,10,0,0">
                             <Run Text="Arquivo desta sessão (apagado ao fechar): " /><Run Text="{Binding DatabasePath, Mode=OneWay}" FontFamily="{StaticResource MonoFont}" />

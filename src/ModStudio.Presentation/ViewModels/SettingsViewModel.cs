@@ -54,14 +54,90 @@ public sealed partial class SettingsViewModel : PageViewModel
     [ObservableProperty] private string _retentionMinutes = "";
     [ObservableProperty] private string _serverPorts = "";
     [ObservableProperty] private string? _message;
+    /// <summary>"Salvo às 18:20:05": confirmação discreta no lugar do antigo botão Salvar.</summary>
+    [ObservableProperty] private string? _savedText;
 
     public bool Protocol { get => !Modicon; set => Modicon = !value; }
-    partial void OnModiconChanged(bool value) => OnPropertyChanged(nameof(Protocol));
+
+    // ── Salvamento automático ────────────────────────────────────────────────
+    // Cada campo grava sozinho quando muda (a tela tira o foco/Enter dos campos de texto).
+    // Valor inválido não grava: a mensagem explica e o arquivo fica com o último válido.
+
+    private bool _loading;
+
+    partial void OnModiconChanged(bool value)
+    {
+        OnPropertyChanged(nameof(Protocol));
+        if (_loading) return;
+        var notation = value ? AddressNotation.Modicon : AddressNotation.Protocol;
+        if (_ws.Settings.AddressNotation == notation) return;
+        _ws.Settings.AddressNotation = notation;
+        Saved();
+        NotationChanged?.Invoke();
+    }
+
+    partial void OnMaxTelegramsChanged(string value)
+    {
+        if (_loading) return;
+        if (!int.TryParse(value, out int max) || max is < 1000 or > 2_000_000) { Message = "Telegramas na lista entre 1000 e 2000000."; return; }
+        if (_ws.Settings.MaxTelegramsInMemory != max) { _ws.Settings.MaxTelegramsInMemory = max; Saved(); } else Message = null;
+    }
+
+    partial void OnRetentionMinutesChanged(string value)
+    {
+        if (_loading) return;
+        if (!int.TryParse(value, out int ret) || ret is < 0 or > 100_000) { Message = "Histórico dos gráficos: minutos, ou 0 para guardar tudo."; return; }
+        if (_ws.Settings.RetentionMinutes != ret) { _ws.Settings.RetentionMinutes = ret; Saved(); } else Message = null;
+    }
+
+    partial void OnServerPortsChanged(string value)
+    {
+        if (_loading) return;
+        if (_ws.Settings.TcpServerPorts != value) { _ws.Settings.TcpServerPorts = value; Saved(); }
+    }
+
+    partial void OnTimeoutMsChanged(string value)
+    {
+        if (_loading) return;
+        if (!int.TryParse(value, out int to) || to is < 10 or > 60000) { Message = "Timeout da análise entre 10 e 60000 ms."; return; }
+        _ = ApplyAnalyzerAsync(to, _ws.Settings.SlowResponseMs);
+    }
+
+    partial void OnSlowMsChanged(string value)
+    {
+        if (_loading) return;
+        if (!int.TryParse(value, out int slow) || slow is < 0 or > 60000) { Message = "Resposta lenta entre 0 (desligado) e 60000 ms."; return; }
+        _ = ApplyAnalyzerAsync(_ws.Settings.AnalyzerTimeoutMs, slow);
+    }
+
+    /// <summary>Timeout e resposta lenta reiniciam a análise: pergunta antes; se não, volta o valor.</summary>
+    private async Task ApplyAnalyzerAsync(int timeout, int slow)
+    {
+        var s = _ws.Settings;
+        if (s.AnalyzerTimeoutMs == timeout && s.SlowResponseMs == slow) { Message = null; return; }
+        if (!_dialogs.Confirm("Configurações", "Mudar o timeout ou a resposta lenta reinicia a análise (a lista atual é apagada). Continuar?"))
+        {
+            Load();
+            Message = null;
+            return;
+        }
+        s.AnalyzerTimeoutMs = timeout;
+        s.SlowResponseMs = slow;
+        Saved();
+        await _ws.ApplySettingsAsync();
+    }
+
+    private void Saved()
+    {
+        _ws.Settings.Save();
+        Message = null;
+        SavedText = $"Salvo às {DateTime.Now:HH:mm:ss}";
+    }
 
     public string DatabasePath => _ws.Store.Path;
     public string SettingsPath => _ws.Settings.FilePath ?? "";
 
-    protected override void OnShown() { Load(); LoadAssociation(); Message = null; }
+    protected override void OnShown() { Load(); LoadAssociation(); Message = null; SavedText = null; }
 
     // ── Arquivos .modstudio (duplo clique) ────────────────────────────────
 
@@ -136,6 +212,13 @@ public sealed partial class SettingsViewModel : PageViewModel
 
     private void Load()
     {
+        _loading = true;
+        try { LoadFields(); }
+        finally { _loading = false; }
+    }
+
+    private void LoadFields()
+    {
         var s = _ws.Settings;
         Modicon = s.AddressNotation == AddressNotation.Modicon;
         TimeoutMs = s.AnalyzerTimeoutMs.ToString(CultureInfo.InvariantCulture);
@@ -143,31 +226,5 @@ public sealed partial class SettingsViewModel : PageViewModel
         MaxTelegrams = s.MaxTelegramsInMemory.ToString(CultureInfo.InvariantCulture);
         RetentionMinutes = s.RetentionMinutes.ToString(CultureInfo.InvariantCulture);
         ServerPorts = s.TcpServerPorts;
-    }
-
-    [RelayCommand]
-    private async Task SaveAsync()
-    {
-        if (!int.TryParse(TimeoutMs, out int to) || to is < 10 or > 60000) { Message = "Timeout da análise entre 10 e 60000 ms."; return; }
-        if (!int.TryParse(SlowMs, out int slow) || slow is < 0 or > 60000) { Message = "Resposta lenta entre 0 (desligado) e 60000 ms."; return; }
-        if (!int.TryParse(MaxTelegrams, out int max) || max is < 1000 or > 2_000_000) { Message = "Telegramas na lista entre 1.000 e 2.000.000."; return; }
-        if (!int.TryParse(RetentionMinutes, out int ret) || ret is < 0 or > 100_000) { Message = "Histórico dos gráficos: minutos, ou 0 para guardar tudo."; return; }
-
-        var s = _ws.Settings;
-        var notation = Modicon ? AddressNotation.Modicon : AddressNotation.Protocol;
-        bool analyzerChanged = s.AnalyzerTimeoutMs != to || s.SlowResponseMs != slow;
-        if (analyzerChanged && !_dialogs.Confirm("Configurações", "Mudar o timeout ou a resposta lenta reinicia a análise (a lista atual é apagada). Continuar?")) return;
-
-        bool notationChanged = s.AddressNotation != notation;
-        s.AddressNotation = notation;
-        s.AnalyzerTimeoutMs = to;
-        s.SlowResponseMs = slow;
-        s.MaxTelegramsInMemory = max;
-        s.RetentionMinutes = ret;
-        s.TcpServerPorts = ServerPorts;
-        s.Save();
-        if (analyzerChanged) await _ws.ApplySettingsAsync();
-        if (notationChanged) NotationChanged?.Invoke();
-        Message = "Configurações salvas.";
     }
 }

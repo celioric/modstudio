@@ -788,6 +788,50 @@ public class ThemeSettingTests
         Assert.Equal(AppTheme.Light, AppSettings.Load(file).Theme);
         Assert.Contains("\"Light\"", File.ReadAllText(file));
     }
+
+    [Fact]
+    public async Task Every_change_is_saved_without_a_save_button()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), $"ms-auto-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(dir);
+        string file = Path.Combine(dir, "settings.json");
+        var ws = new Workspace(AppSettings.Load(file), new CaptureStore(Path.Combine(dir, "t.db"), deleteOnDispose: true));
+        var dialogs = new FakeDialogs();
+        var vm = new SettingsViewModel(ws, dialogs);
+        Assert.Null(vm.SavedText);
+
+        int notation = 0;
+        vm.NotationChanged += () => notation++;
+        vm.Protocol = true;
+        Assert.Equal(AddressNotation.Protocol, AppSettings.Load(file).AddressNotation);
+        Assert.Equal(1, notation);
+        Assert.StartsWith("Salvo às", vm.SavedText);
+
+        vm.MaxTelegrams = "50000";
+        vm.RetentionMinutes = "30";
+        vm.ServerPorts = "502, 1502";
+        var back = AppSettings.Load(file);
+        Assert.Equal(50000, back.MaxTelegramsInMemory);
+        Assert.Equal(30, back.RetentionMinutes);
+        Assert.Equal("502, 1502", back.TcpServerPorts);
+
+        // Inválido: avisa e não grava.
+        vm.MaxTelegrams = "12";
+        Assert.NotNull(vm.Message);
+        Assert.Equal(50000, AppSettings.Load(file).MaxTelegramsInMemory);
+
+        // Timeout da análise pergunta; "não" volta o valor gravado.
+        int before = ws.Settings.AnalyzerTimeoutMs;
+        dialogs.ConfirmAnswer = false;
+        vm.TimeoutMs = (before + 100).ToString();
+        await Task.Delay(50);
+        Assert.Equal(before.ToString(), vm.TimeoutMs);
+        Assert.Equal(before, AppSettings.Load(file).AnalyzerTimeoutMs);
+        dialogs.ConfirmAnswer = true;
+        vm.TimeoutMs = (before + 100).ToString();
+        await Task.Delay(200);
+        Assert.Equal(before + 100, AppSettings.Load(file).AnalyzerTimeoutMs);
+    }
 }
 
 public class PollFormatTests
