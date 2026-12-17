@@ -19,12 +19,14 @@
         </Border>
 
         <!-- Estado (sempre) e configuração (recolhe sozinha ao iniciar a captura) -->
-        <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="24,10">
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="24,10"
+                SizeChanged="OnStripSizeChanged">
             <!-- Estado | Abrir/Iniciar logo ao lado | espaço | configuração e ações da lista.
-                 O estado fica com até 300 px e encolhe (com reticências) na janela mínima. -->
+                 O estado fica com até 380 px e encolhe (com reticências); com a faixa estreita,
+                 Configuração/Pausar/Limpar/Exportar viram só ícone (OnStripSizeChanged). -->
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="3*" MaxWidth="300" />
+                    <ColumnDefinition Width="20*" MinWidth="170" MaxWidth="380" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -53,7 +55,7 @@
                 </Button>
                 </StackPanel>
                 <!-- Ações da lista de capturados -->
-                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" DataContext="{Binding Telegrams}">
+                <StackPanel x:Name="ListActions" Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" DataContext="{Binding Telegrams}">
                     <Button Command="{Binding TogglePauseCommand}" ToolTip="Congela a lista para examinar; a captura continua">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource IconToolButton}">
@@ -78,7 +80,7 @@
                         </Button.ContextMenu>
                     </Button>
                 </StackPanel>
-                <ToggleButton Grid.Column="3" IsChecked="{Binding ShowSettings}" VerticalAlignment="Center" Margin="12,0,8,0" Tag="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4">
+                <ToggleButton x:Name="SettingsToggle" Grid.Column="3" IsChecked="{Binding ShowSettings}" VerticalAlignment="Center" Margin="12,0,8,0" Tag="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4">
                     <ToggleButton.Style>
                         <Style TargetType="ToggleButton" BasedOn="{StaticResource IconToolToggle}">
                             <Setter Property="Content" Value="Configuração ▾" />
@@ -92,8 +94,8 @@
                 </ToggleButton>
                 <!-- Estado em cima, contadores embaixo: cabe na janela mínima. -->
                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal">
-                    <Ellipse Width="10" Height="10" Margin="0,0,8,0" VerticalAlignment="Center">
+                <DockPanel>
+                    <Ellipse DockPanel.Dock="Left" Width="10" Height="10" Margin="0,0,8,0" VerticalAlignment="Center">
                         <Ellipse.Style>
                             <Style TargetType="Ellipse">
                                 <Setter Property="Fill" Value="{DynamicResource LedOfflineBrush}" />
@@ -105,9 +107,11 @@
                             </Style>
                         </Ellipse.Style>
                     </Ellipse>
-                    <TextBlock Text="{Binding StatusText}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                </StackPanel>
+                    <TextBlock Text="{Binding StatusText}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding StatusText}" />
+                </DockPanel>
                 <TextBlock Text="{Binding CountersText}" Style="{StaticResource Muted}" Margin="18,2,0,0" FontFamily="{StaticResource MonoFont}" TextTrimming="CharacterEllipsis"
+                           TextWrapping="NoWrap" ToolTip="{Binding CountersText}"
                            Visibility="{Binding CountersText, Converter={StaticResource NullToVis}}" />
                 </StackPanel>
             </Grid>

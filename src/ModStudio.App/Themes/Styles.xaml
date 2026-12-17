@@ -136,6 +136,16 @@
             <TextBlock Text="{Binding}" VerticalAlignment="Center" />
         </StackPanel>
     </DataTemplate>
+    <!-- Só o ícone, para faixas apertadas (o texto vai para a dica). -->
+    <DataTemplate x:Key="IconOnlyContent">
+        <Viewbox Width="15" Height="15" VerticalAlignment="Center">
+            <Canvas Width="24" Height="24">
+                <Path Data="{Binding Tag, RelativeSource={RelativeSource AncestorType=ButtonBase}}" StrokeThickness="1.9"
+                      StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}" />
+            </Canvas>
+        </Viewbox>
+    </DataTemplate>
     <Style x:Key="IconToolButton" TargetType="Button" BasedOn="{StaticResource ToolButton}">
         <Setter Property="Padding" Value="10,0,12,0" />
         <Setter Property="ContentTemplate" Value="{StaticResource IconContent}" />

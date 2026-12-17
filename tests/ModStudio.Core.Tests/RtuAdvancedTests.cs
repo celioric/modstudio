@@ -85,9 +85,11 @@ public class RtuAdvancedTests
     {
         var m = new FlakyMaster(1);
         await using var poller = new Poller(m) { Retries = 1 };
+        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        poller.PollCompleted += _ => done.TrySetResult();
         var st = poller.Add(new PollDefinition { Address = 0, Quantity = 1, Interval = TimeSpan.FromSeconds(10) });
         poller.Start();
-        await WaitFor(() => st.Requests >= 1);
+        await done.Task.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.Equal(2, m.Calls);
         Assert.Equal(1, st.Requests);
         Assert.Equal(1, st.Successes);
@@ -99,9 +101,11 @@ public class RtuAdvancedTests
     {
         var m = new FlakyMaster(1);
         await using var poller = new Poller(m);
+        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        poller.PollCompleted += _ => done.TrySetResult();
         var st = poller.Add(new PollDefinition { Address = 0, Quantity = 1, Interval = TimeSpan.FromSeconds(10) });
         poller.Start();
-        await WaitFor(() => st.Requests >= 1);
+        await done.Task.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.Equal(1, m.Calls);
         Assert.Equal(1, st.Failures);
         Assert.Equal(1, st.ConsecutiveFailures);
@@ -159,13 +163,4 @@ public class RtuAdvancedTests
         Assert.Equal(0, e.ToConfig().RtuRetries);
     }
 
-    private static async Task WaitFor(Func<bool> cond)
-    {
-        var sw = Stopwatch.StartNew();
-        while (!cond())
-        {
-            if (sw.Elapsed > TimeSpan.FromSeconds(5)) throw new TimeoutException();
-            await Task.Delay(10);
-        }
-    }
 }
