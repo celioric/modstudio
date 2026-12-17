@@ -24,28 +24,35 @@ public sealed class RtuMaster : IModbusMaster
     private readonly Task             _reader;
     private readonly string           _endpoint;
     private readonly object           _splitLock = new();
+    private readonly RtsControl       _rts;
+    private readonly RtuLinkOptions   _options;
     private DateTime _lastActivity = DateTime.MinValue;
     private long     _seq;
 
     /// <param name="silenceThreshold">Silêncio que fecha um frame. Padrão: o maior entre t3,5 e
     /// 5 ms, porque a serial do Windows entrega bytes em blocos.</param>
     public RtuMaster(Stream stream, RtuTiming timing, string endpoint = "RTU", ITelegramClock? clock = null,
-                     TimeSpan? silenceThreshold = null)
-        : this(stream, null, timing, endpoint, clock, silenceThreshold) { }
+                     TimeSpan? silenceThreshold = null, RtuLinkOptions? options = null)
+        : this(stream, null, timing, endpoint, clock, silenceThreshold, options) { }
 
-    private RtuMaster(Stream stream, SerialPort? port, RtuTiming timing, string endpoint, ITelegramClock? clock, TimeSpan? silenceThreshold)
+    private RtuMaster(Stream stream, SerialPort? port, RtuTiming timing, string endpoint, ITelegramClock? clock, TimeSpan? silenceThreshold,
+                      RtuLinkOptions? options)
     {
+        _options  = options ?? RtuLinkOptions.Default;
+        silenceThreshold ??= _options.Silence;
         _stream   = stream;
         _port     = port;
         _clock    = clock ?? HighResolutionClock.Shared;
         _endpoint = endpoint;
         Timing    = timing;
-        _splitter = new RtuFrameSplitter(timing, silenceThreshold ?? Max(timing.T35, TimeSpan.FromMilliseconds(5)));
+        _splitter = new RtuFrameSplitter(timing, silenceThreshold ?? RtuLinkOptions.AutoMasterSilence(timing)) { IncompleteFrameGrace = _options.UsbTolerance };
+        _rts      = new RtsControl(port, _options, timing);
         _reader   = Task.Run(ReadLoopAsync);
     }
 
     /// <summary>Abre a porta serial com os parâmetros dados.</summary>
-    public static RtuMaster OpenSerial(SerialSettings settings, ITelegramClock? clock = null, TimeSpan? silenceThreshold = null)
+    public static RtuMaster OpenSerial(SerialSettings settings, ITelegramClock? clock = null, TimeSpan? silenceThreshold = null,
+                                       RtuLinkOptions? options = null)
     {
         var port = new SerialPort(settings.PortName, settings.BaudRate, ToPortParity(settings.Parity), settings.DataBits, ToPortStopBits(settings.StopBits))
         {
@@ -54,7 +61,7 @@ public sealed class RtuMaster : IModbusMaster
             WriteTimeout = 1000,
         };
         port.Open();
-        return new RtuMaster(port.BaseStream, port, RtuTiming.From(settings), settings.ToString(), clock, silenceThreshold);
+        return new RtuMaster(port.BaseStream, port, RtuTiming.From(settings), settings.ToString(), clock, silenceThreshold, options);
     }
 
     public event Action<Telegram>? TelegramObserved;
@@ -73,14 +80,14 @@ public sealed class RtuMaster : IModbusMaster
             // Sobras de antes (ruído, resposta atrasada) não podem ser confundidas com a resposta.
             while (_frames.Reader.TryRead(out var stale)) Publish(stale, TelegramSource.MasterRx, null, "Frame recebido fora de uma transação.");
 
-            // Respeita o silêncio de 3,5 caracteres antes de transmitir.
+            // Respeita o silêncio de 3,5 caracteres (ou o atraso entre pedidos configurado) antes de transmitir.
+            var gap = _options.InterRequestDelay > Timing.T35 ? _options.InterRequestDelay : Timing.T35;
             var since = _clock.UtcNow - _lastActivity;
-            if (since < Timing.T35) await Task.Delay(Timing.T35 - since, ct).ConfigureAwait(false);
+            if (since < gap) await Task.Delay(gap - since, ct).ConfigureAwait(false);
 
             byte[] frame = RtuFrame.Encode(unitId, request);
             DateTime start = _clock.UtcNow;
-            await _stream.WriteAsync(frame, ct).ConfigureAwait(false);
-            await _stream.FlushAsync(ct).ConfigureAwait(false);
+            await _rts.WriteAsync(_stream, frame, ct).ConfigureAwait(false);
             DateTime sentAt = _clock.UtcNow;
             _lastActivity = sentAt;
 

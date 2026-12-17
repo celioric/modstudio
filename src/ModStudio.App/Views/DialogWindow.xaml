@@ -92,6 +92,75 @@
                     <TextBlock Text="s quando cair" VerticalAlignment="Center" FontSize="13" />
                 </StackPanel>
 
+                <!-- RTU › Avançado: recolhido; os padrões são o comportamento de sempre do ModStudio. -->
+                <StackPanel Margin="0,14,0,0" Visibility="{Binding IsRtu, Converter={StaticResource BoolToVis}}">
+                    <ToggleButton IsChecked="{Binding ShowAdvanced}" HorizontalAlignment="Left" Tag="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4"
+                                  ToolTip="Tempos e sinais da serial. Só mude se o equipamento ou o conversor pedir.">
+                        <ToggleButton.Style>
+                            <Style TargetType="ToggleButton" BasedOn="{StaticResource IconToolToggle}">
+                                <Setter Property="Content" Value="Avançado ▾" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ShowAdvanced}" Value="True">
+                                        <Setter Property="Content" Value="Avançado ▴" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ToggleButton.Style>
+                    </ToggleButton>
+                    <Border Margin="0,10,0,0" Padding="14,12" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}"
+                            Visibility="{Binding ShowAdvanced, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="16" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Silêncio entre frames (ms)" Style="{StaticResource L}" />
+                                    <DockPanel>
+                                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Check}" Content="Automático" IsChecked="{Binding SilenceAuto}" Margin="10,0,0,0" VerticalAlignment="Center"
+                                                  ToolTip="3,5 caracteres (t3.5) com um mínimo para a serial do Windows" />
+                                        <TextBox Style="{StaticResource MonoField}" Text="{Binding SilenceMs, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsSilenceManual}"
+                                                 ToolTip="Pausa na linha que marca o fim de um frame" />
+                                    </DockPanel>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Tolerância do conversor USB (ms)" Style="{StaticResource L}" />
+                                    <TextBox Style="{StaticResource MonoField}" Text="{Binding UsbToleranceMs, UpdateSourceTrigger=PropertyChanged}"
+                                             ToolTip="Espera a mais quando um frame chega partido (conversores USB entregam em blocos)" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="{Binding AutoSilenceText}" Style="{StaticResource Muted}" Margin="0,6,0,0" TextWrapping="Wrap" />
+
+                            <Grid Margin="0,12,0,0" Visibility="{Binding IsMaster, Converter={StaticResource BoolToVis}}">
+                                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="16" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Atraso entre pedidos (ms)" Style="{StaticResource L}" />
+                                    <TextBox Style="{StaticResource MonoField}" Text="{Binding InterRequestDelayMs, UpdateSourceTrigger=PropertyChanged}"
+                                             ToolTip="Pausa mínima antes de cada pedido. 0 = só o t3.5" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Tentativas antes de contar erro" Style="{StaticResource L}" />
+                                    <TextBox Style="{StaticResource MonoField}" Text="{Binding Retries, UpdateSourceTrigger=PropertyChanged}"
+                                             ToolTip="Repete a leitura após timeout ou CRC errado. 0 = não repete" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="16" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="RTS" Style="{StaticResource L}" />
+                                    <ComboBox Style="{StaticResource Combo}" ItemsSource="{Binding RtsChoices}" SelectedItem="{Binding Rts}" DisplayMemberPath="Label"
+                                              ToolTip="Conversores RS-485 que chaveiam a transmissão pelo RTS: Ligado só ao transmitir" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" VerticalAlignment="Bottom">
+                                    <CheckBox Style="{StaticResource Check}" Content="DTR ligado" IsChecked="{Binding Dtr}" Margin="0,0,0,7"
+                                              ToolTip="Alguns conversores tiram a alimentação do DTR" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Button Style="{StaticResource LinkButton}" Content="Restaurar padrões" Command="{Binding RestoreAdvancedDefaultsCommand}" HorizontalAlignment="Left" Margin="0,12,0,0" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
                 <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
                     <Button Style="{StaticResource ToolButton}" Content="Testar conexão" Command="{Binding TestCommand}" />
                     <TextBlock Text="{Binding TestResult}" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap" MaxWidth="440">

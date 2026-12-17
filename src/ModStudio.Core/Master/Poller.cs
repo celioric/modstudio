@@ -41,6 +41,11 @@ public sealed class Poller : IAsyncDisposable
 
     /// <summary>Pausa mínima entre transações seguidas (alguns escravos RTU precisam).</summary>
     public TimeSpan InterPollDelay { get; set; } = TimeSpan.Zero;
+    /// <summary>
+    /// Novas tentativas, no mesmo ciclo, quando a leitura dá timeout, CRC errado ou resposta
+    /// inválida. Conta um pedido e, se todas falharem, uma falha. 0 = sem novas tentativas.
+    /// </summary>
+    public int Retries { get; set; }
 
     public event Action<PollState>? PollCompleted;
 
@@ -112,19 +117,24 @@ public sealed class Poller : IAsyncDisposable
     {
         var def = st.Definition;
         MasterResult result;
-        try
+        for (var attempt = 0; ; attempt++)
         {
-            result = await _master.ExecuteAsync(def.UnitId, def.BuildRequest(), ct).ConfigureAwait(false);
-        }
-        catch (Exception e) when (e is InvalidOperationException or IOException or System.Net.Sockets.SocketException or ObjectDisposedException)
-        {
-            // Sem conexão: conta como falha; quem cuida da reconexão é o Device.
-            result = new MasterResult
+            try
             {
-                Status = MasterStatus.InvalidResponse,
-                Request = Capture.Telegram.FromTcpBytes([], DateTime.UtcNow, Capture.TelegramSource.MasterTx, PduDirection.Request),
-                Errors = [e.Message],
-            };
+                result = await _master.ExecuteAsync(def.UnitId, def.BuildRequest(), ct).ConfigureAwait(false);
+            }
+            catch (Exception e) when (e is InvalidOperationException or IOException or System.Net.Sockets.SocketException or ObjectDisposedException)
+            {
+                // Sem conexão: conta como falha (sem nova tentativa); quem cuida da reconexão é o Device.
+                result = new MasterResult
+                {
+                    Status = MasterStatus.InvalidResponse,
+                    Request = Capture.Telegram.FromTcpBytes([], DateTime.UtcNow, Capture.TelegramSource.MasterTx, PduDirection.Request),
+                    Errors = [e.Message],
+                };
+                break;
+            }
+            if (attempt >= Retries || result.Status is not (MasterStatus.Timeout or MasterStatus.CrcError or MasterStatus.InvalidResponse)) break;
         }
 
         st.Requests++;

@@ -48,6 +48,8 @@
     <SolidColorBrush x:Key="ErrorBrush"   Color="#C0392B" />
     <!-- Botão de ação em andamento que para algo (ex.: Parar captura): vermelho com texto branco. -->
     <SolidColorBrush x:Key="StopFillBrush" Color="#C62828" />
+    <!-- Botão de algo ligado/ativo (ex.: captura rodando): verde, texto branco. -->
+    <SolidColorBrush x:Key="RunFillBrush" Color="#1E8E4F" />
     <SolidColorBrush x:Key="OnFillTextBrush" Color="#FFFFFF" />
     <SolidColorBrush x:Key="NeutralBrush" Color="#6B7780" />
     <SolidColorBrush x:Key="ErrorSoftBrush" Color="#FDECEA" />

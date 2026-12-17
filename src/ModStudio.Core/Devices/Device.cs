@@ -204,8 +204,8 @@ public sealed class Device : IAsyncDisposable
             else
             {
                 var rtu = SerialStreamFactory is { } f
-                    ? new RtuMaster(f(), RtuTiming.From(Config.Serial), Config.PortName)
-                    : RtuMaster.OpenSerial(Config.Serial);
+                    ? new RtuMaster(f(), RtuTiming.From(Config.Serial), Config.PortName, options: Config.LinkOptions)
+                    : RtuMaster.OpenSerial(Config.Serial, options: Config.LinkOptions);
                 rtu.ResponseTimeout = Config.ResponseTimeout;
                 rtu.IgnoreEcho = Config.IgnoreEcho;
                 master = rtu;
@@ -213,7 +213,7 @@ public sealed class Device : IAsyncDisposable
             master.TelegramObserved += Forward;
             _master = master;
 
-            var poller = new Poller(master);
+            var poller = new Poller(master) { Retries = Config.Transport == TransportKind.Rtu ? Config.RtuRetries : 0 };
             poller.PollCompleted += OnPoll;
             foreach (var p in Config.Polls) poller.Add(p);
             Poller = poller;
@@ -231,8 +231,8 @@ public sealed class Device : IAsyncDisposable
         else
         {
             var slave = SerialStreamFactory is { } f
-                ? new RtuSlave(f(), RtuTiming.From(Config.Serial), Processor, Config.PortName)
-                : RtuSlave.OpenSerial(Config.Serial, Processor);
+                ? new RtuSlave(f(), RtuTiming.From(Config.Serial), Processor, Config.PortName, options: Config.LinkOptions)
+                : RtuSlave.OpenSerial(Config.Serial, Processor, options: Config.LinkOptions);
             slave.UnitIds.Clear();
             foreach (var u in Config.UnitIds) slave.UnitIds.Add(u);
             slave.TelegramObserved += Forward;

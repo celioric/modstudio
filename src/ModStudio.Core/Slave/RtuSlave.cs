@@ -23,24 +23,28 @@ public sealed class RtuSlave : IAsyncDisposable
     private readonly string _channel;
     private Task? _read, _poll;
     private long _seq;
+    private readonly RtsControl _rts;
 
     public RtuSlave(Stream stream, RtuTiming timing, SlaveProcessor processor, string channel = "RTU",
-                    ITelegramClock? clock = null, TimeSpan? silenceThreshold = null)
-        : this(stream, null, timing, processor, channel, clock, silenceThreshold) { }
+                    ITelegramClock? clock = null, TimeSpan? silenceThreshold = null, RtuLinkOptions? options = null)
+        : this(stream, null, timing, processor, channel, clock, silenceThreshold, options) { }
 
     private RtuSlave(Stream stream, SerialPort? port, RtuTiming timing, SlaveProcessor processor, string channel,
-                     ITelegramClock? clock, TimeSpan? silenceThreshold)
+                     ITelegramClock? clock, TimeSpan? silenceThreshold, RtuLinkOptions? options)
     {
+        options ??= RtuLinkOptions.Default;
+        silenceThreshold ??= options.Silence;
         _stream = stream;
         _port = port;
         _clock = clock ?? HighResolutionClock.Shared;
         _channel = channel;
         Processor = processor;
         Timing = timing;
-        _splitter = new RtuFrameSplitter(timing, silenceThreshold ?? (timing.T35 > TimeSpan.FromMilliseconds(3) ? timing.T35 : TimeSpan.FromMilliseconds(3)));
+        _splitter = new RtuFrameSplitter(timing, silenceThreshold ?? RtuLinkOptions.AutoSlaveSilence(timing)) { IncompleteFrameGrace = options.UsbTolerance };
+        _rts = new RtsControl(port, options, timing);
     }
 
-    public static RtuSlave OpenSerial(SerialSettings s, SlaveProcessor processor, ITelegramClock? clock = null)
+    public static RtuSlave OpenSerial(SerialSettings s, SlaveProcessor processor, ITelegramClock? clock = null, RtuLinkOptions? options = null)
     {
         var port = new SerialPort(s.PortName, s.BaudRate, s.Parity switch
         {
@@ -51,7 +55,7 @@ public sealed class RtuSlave : IAsyncDisposable
             SerialStopBits.OnePointFive => StopBits.OnePointFive, SerialStopBits.Two => StopBits.Two, _ => StopBits.One,
         }) { Handshake = Handshake.None };
         port.Open();
-        return new RtuSlave(port.BaseStream, port, RtuTiming.From(s), processor, s.PortName, clock, null);
+        return new RtuSlave(port.BaseStream, port, RtuTiming.From(s), processor, s.PortName, clock, null, options);
     }
 
     public SlaveProcessor Processor { get; }
@@ -124,8 +128,7 @@ public sealed class RtuSlave : IAsyncDisposable
         try
         {
             var start = _clock.UtcNow;
-            await _stream.WriteAsync(raw, ct).ConfigureAwait(false);
-            await _stream.FlushAsync(ct).ConfigureAwait(false);
+            await _rts.WriteAsync(_stream, raw, ct).ConfigureAwait(false);
             TelegramObserved?.Invoke(Telegram.FromRtuBytes(raw, start, TelegramSource.SlaveTx, PduDirection.Response, _channel,
                 Interlocked.Increment(ref _seq), _clock.UtcNow) with { Channel = _channel });
         }

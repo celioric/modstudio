@@ -3,6 +3,7 @@ using System.IO.Ports;
 using System.Net;
 using System.Net.Sockets;
 using ModStudio.Core.Capture;
+using ModStudio.Core.Data;
 using ModStudio.Core.Devices;
 using ModStudio.Core.Rtu;
 
@@ -31,6 +32,14 @@ public sealed partial class DeviceEditorViewModel : DialogViewModel
         _autoReconnect = c.AutoReconnect;
         _ignoreEcho = c.IgnoreEcho;
         _reconnectSeconds = ((int)Math.Max(1, c.ReconnectInterval.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
+        _silenceAuto = c.RtuSilenceMs is null;
+        _silenceMs = c.RtuSilenceMs is { } sm ? Ms(sm) : "";
+        _usbToleranceMs = Ms(c.RtuUsbToleranceMs);
+        _interRequestDelayMs = c.RtuInterRequestDelayMs.ToString(CultureInfo.InvariantCulture);
+        _retries = c.RtuRetries.ToString(CultureInfo.InvariantCulture);
+        _rts = RtsChoices.First(r => r.Mode == c.RtuRts);
+        _dtr = c.RtuDtr;
+        if (_silenceAuto) _silenceMs = Ms(AutoSilence.TotalMilliseconds);
         RefreshPorts();
     }
 
@@ -40,15 +49,15 @@ public sealed partial class DeviceEditorViewModel : DialogViewModel
     public bool IsNew => _isNew;
 
     [ObservableProperty] private string _name;
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsSlave), nameof(HostLabel), nameof(UnitIdsLabel))]
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsSlave), nameof(HostLabel), nameof(UnitIdsLabel), nameof(AutoSilenceText))]
     private bool _isMaster;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(IsTcp))]
     private bool _isRtu;
     [ObservableProperty] private string _host;
     [ObservableProperty] private string _port;
     [ObservableProperty] private string _portName;
-    [ObservableProperty] private int _baudRate;
-    [ObservableProperty] private string _serialFormat;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(AutoSilenceText))] private int _baudRate;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(AutoSilenceText))] private string _serialFormat;
     [ObservableProperty] private string _unitIds;
     [ObservableProperty] private string _timeoutMs;
     [ObservableProperty] private string _faultAfter;
@@ -57,6 +66,84 @@ public sealed partial class DeviceEditorViewModel : DialogViewModel
     [ObservableProperty] private string _reconnectSeconds;
     [ObservableProperty] private string? _testResult;
     [ObservableProperty] private bool _testOk;
+
+    // ── RTU avançado (recolhido por padrão; os padrões são o comportamento de sempre) ──
+    [ObservableProperty] private bool _showAdvanced;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsSilenceManual))] private bool _silenceAuto;
+    [ObservableProperty] private string _silenceMs;
+    [ObservableProperty] private string _usbToleranceMs;
+    [ObservableProperty] private string _interRequestDelayMs;
+    [ObservableProperty] private string _retries;
+    [ObservableProperty] private RtsChoice _rts;
+    [ObservableProperty] private bool _dtr;
+
+    public bool IsSilenceManual => !SilenceAuto;
+
+    public sealed record RtsChoice(RtsMode Mode, string Label)
+    {
+        public override string ToString() => Label;
+    }
+
+    public IReadOnlyList<RtsChoice> RtsChoices { get; } =
+    [
+        new(RtsMode.Off, "Desligado"),
+        new(RtsMode.On, "Ligado sempre"),
+        new(RtsMode.Transmit, "Ligado só ao transmitir"),
+    ];
+
+    /// <summary>Silêncio automático para a velocidade e o formato escolhidos.</summary>
+    private TimeSpan AutoSilence
+    {
+        get
+        {
+            RtuTiming t;
+            try { t = RtuTiming.From(SerialSettings.Parse(SerialFormat, string.IsNullOrWhiteSpace(PortName) ? "COM1" : PortName, BaudRate)); }
+            catch (Exception e) when (e is FormatException or ArgumentException) { t = RtuTiming.From(BaudRate); }
+            return IsMaster ? RtuLinkOptions.AutoMasterSilence(t) : RtuLinkOptions.AutoSlaveSilence(t);
+        }
+    }
+
+    public string AutoSilenceText
+    {
+        get
+        {
+            RtuTiming t;
+            try { t = RtuTiming.From(SerialSettings.Parse(SerialFormat, string.IsNullOrWhiteSpace(PortName) ? "COM1" : PortName, BaudRate)); }
+            catch (Exception e) when (e is FormatException or ArgumentException) { return ""; }
+            var floor = IsMaster ? 5 : 3;
+            return $"Automático: {Ms(AutoSilence.TotalMilliseconds)} ms (t3.5 = {Ms(t.T35.TotalMilliseconds)} ms a {BaudRate} {SerialFormat}, mínimo {floor} ms)";
+        }
+    }
+
+    partial void OnSilenceAutoChanged(bool value)
+    {
+        if (value) SilenceMs = Ms(AutoSilence.TotalMilliseconds);
+    }
+
+    // No automático, a caixa acompanha a velocidade, o formato e o modo.
+    partial void OnBaudRateChanged(int value) => SyncAutoSilence();
+    partial void OnSerialFormatChanged(string value) => SyncAutoSilence();
+    partial void OnIsMasterChanged(bool value) => SyncAutoSilence();
+    private void SyncAutoSilence()
+    {
+        if (SilenceAuto) SilenceMs = Ms(AutoSilence.TotalMilliseconds);
+    }
+
+    /// <summary>Volta a seção Avançado aos valores de fábrica.</summary>
+    [RelayCommand]
+    private void RestoreAdvancedDefaults()
+    {
+        var d = new DeviceConfig();
+        SilenceAuto = true;
+        SilenceMs = Ms(AutoSilence.TotalMilliseconds);
+        UsbToleranceMs = Ms(d.RtuUsbToleranceMs);
+        InterRequestDelayMs = d.RtuInterRequestDelayMs.ToString(CultureInfo.InvariantCulture);
+        Retries = d.RtuRetries.ToString(CultureInfo.InvariantCulture);
+        Rts = RtsChoices.First(r => r.Mode == d.RtuRts);
+        Dtr = d.RtuDtr;
+    }
+
+    private static string Ms(double v) => Math.Round(v, 1).ToString("0.0", NumberCulture.Value);
 
     public bool IsSlave { get => !IsMaster; set => IsMaster = !value; }
     public bool IsTcp   { get => !IsRtu;    set => IsRtu = !value; }
@@ -135,6 +222,14 @@ public sealed partial class DeviceEditorViewModel : DialogViewModel
             if (string.IsNullOrWhiteSpace(PortName)) return "Escolha a porta serial.";
             try { SerialSettings.Parse(SerialFormat, PortName, BaudRate); }
             catch (Exception e) when (e is FormatException or ArgumentException) { return $"Formato serial inválido: {e.Message}"; }
+            if (!SilenceAuto && (!NumberCulture.TryParse(SilenceMs, out var sil) || sil is < 0.5 or > 1000))
+                return "Avançado: silêncio entre frames de 0.5 a 1000 ms (ou marque Automático).";
+            if (!NumberCulture.TryParse(UsbToleranceMs, out var usb) || usb is < 0 or > 500)
+                return "Avançado: tolerância do conversor USB de 0 a 500 ms.";
+            if (IsMaster && (!int.TryParse(InterRequestDelayMs, out int dl) || dl is < 0 or > 10000))
+                return "Avançado: atraso entre pedidos de 0 a 10000 ms.";
+            if (IsMaster && (!int.TryParse(Retries, out int rt) || rt is < 0 or > 10))
+                return "Avançado: tentativas de 0 a 10.";
         }
         else
         {
@@ -161,6 +256,15 @@ public sealed partial class DeviceEditorViewModel : DialogViewModel
         c.AutoReconnect = AutoReconnect;
         c.IgnoreEcho = IgnoreEcho;
         c.ReconnectInterval = TimeSpan.FromSeconds(int.Parse(ReconnectSeconds, CultureInfo.InvariantCulture));
+        if (IsRtu)
+        {
+            c.RtuSilenceMs = !SilenceAuto && NumberCulture.TryParse(SilenceMs, out var sil) ? sil : null;
+            if (NumberCulture.TryParse(UsbToleranceMs, out var usb)) c.RtuUsbToleranceMs = usb;
+            if (int.TryParse(InterRequestDelayMs, out int dl)) c.RtuInterRequestDelayMs = dl;
+            if (int.TryParse(Retries, out int rt)) c.RtuRetries = rt;
+            c.RtuRts = Rts.Mode;
+            c.RtuDtr = Dtr;
+        }
     }
 
     public DeviceConfig ToConfig()

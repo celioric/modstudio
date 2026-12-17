@@ -38,6 +38,28 @@ public sealed class DeviceConfig
     /// <summary>Mestre RTU: descarta o eco do próprio pedido (RS-485 a 2 fios sem supressão de eco).</summary>
     public bool IgnoreEcho { get; set; }
 
+    // RTU avançado. Os padrões repetem o comportamento de sempre (ver RtuLinkOptions).
+    /// <summary>Silêncio entre frames em ms. Nulo = automático (t3.5, mínimo 5 ms no Master e 3 ms no Slave).</summary>
+    public double? RtuSilenceMs { get; set; }
+    /// <summary>Espera extra por frame incompleto (conversor USB), em ms.</summary>
+    public double  RtuUsbToleranceMs { get; set; } = 20;
+    /// <summary>Master: pausa mínima entre pedidos, em ms (0 = só o t3.5).</summary>
+    public int     RtuInterRequestDelayMs { get; set; }
+    /// <summary>Master: novas tentativas antes de contar uma leitura como falha.</summary>
+    public int     RtuRetries { get; set; }
+    public RtsMode RtuRts { get; set; } = RtsMode.Off;
+    public bool    RtuDtr { get; set; }
+
+    [JsonIgnore]
+    public RtuLinkOptions LinkOptions => new()
+    {
+        Silence           = RtuSilenceMs is { } s ? TimeSpan.FromMilliseconds(s) : null,
+        UsbTolerance      = TimeSpan.FromMilliseconds(RtuUsbToleranceMs),
+        InterRequestDelay = TimeSpan.FromMilliseconds(RtuInterRequestDelayMs),
+        Rts               = RtuRts,
+        Dtr               = RtuDtr,
+    };
+
     /// <summary>Escravo: endereços atendidos. Mestre: endereço padrão para escritas avulsas.</summary>
     public List<byte> UnitIds { get; set; } = [1];
 

@@ -11,26 +11,6 @@
         </Grid.RowDefinitions>
         <Border Style="{StaticResource PageHeader}">
             <DockPanel>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                <Button Style="{StaticResource IconToolButton}" Margin="0,0,8,0" Content="Abrir captura…" Tag="M3 18V6a1 1 0 0 1 1-1h5l2 2h8a1 1 0 0 1 1 1v2M3 18l2.6-7.2a1 1 0 0 1 .9-.8H21a1 1 0 0 1 .9 1.3L19.5 18.3a1 1 0 0 1-.9.7H4a1 1 0 0 1-1-1z" Command="{Binding Telegrams.ImportCommand}" ToolTip="Importar um arquivo .pcap (Wireshark ou exportado daqui)" />
-                <Button Command="{Binding ToggleCommand}" VerticalAlignment="Center" MinWidth="150">
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource IconPrimaryButton}">
-                            <Setter Property="Content" Value="Iniciar captura" />
-                            <Setter Property="Tag" Value="M7 4l13 8-13 8z" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsRunning}" Value="True">
-                                    <Setter Property="Content" Value="Parar captura" />
-                                    <Setter Property="Tag" Value="M6 6h12v12H6z" />
-                                    <Setter Property="Background" Value="{DynamicResource StopFillBrush}" />
-                                    <Setter Property="BorderBrush" Value="{DynamicResource StopFillBrush}" />
-                                    <Setter Property="Foreground" Value="{DynamicResource OnFillTextBrush}" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
-                </StackPanel>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="Escuta passiva: não envia nada no barramento nem na rede" Style="{StaticResource PageSubtitle}" />
                     <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" />
@@ -40,9 +20,40 @@
 
         <!-- Estado (sempre) e configuração (recolhe sozinha ao iniciar a captura) -->
         <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="24,10">
-            <DockPanel>
+            <!-- Estado | Abrir/Iniciar logo ao lado | espaço | configuração e ações da lista.
+                 O estado fica com até 300 px e encolhe (com reticências) na janela mínima. -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*" MaxWidth="300" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                <Button Style="{StaticResource IconToolButton}" Margin="0,0,8,0" Content="Abrir captura…" Tag="M3 18V6a1 1 0 0 1 1-1h5l2 2h8a1 1 0 0 1 1 1v2M3 18l2.6-7.2a1 1 0 0 1 .9-.8H21a1 1 0 0 1 .9 1.3L19.5 18.3a1 1 0 0 1-.9.7H4a1 1 0 0 1-1-1z" Command="{Binding Telegrams.ImportCommand}" ToolTip="Importar um arquivo .pcap (Wireshark ou exportado daqui)" />
+                <Button Command="{Binding ToggleCommand}" VerticalAlignment="Center" MinWidth="150">
+                    <Button.Style>
+                        <!-- Parado: botão neutro. Rodando: verde (verde = ligado/ativo no app todo). -->
+                        <Style TargetType="Button" BasedOn="{StaticResource IconToolButton}">
+                            <Setter Property="Content" Value="Iniciar captura" />
+                            <Setter Property="Tag" Value="M7 4l13 8-13 8z" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                    <Setter Property="Content" Value="Parar captura" />
+                                    <Setter Property="Tag" Value="M6 6h12v12H6z" />
+                                    <Setter Property="Background" Value="{DynamicResource RunFillBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource RunFillBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource OnFillTextBrush}" />
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                </StackPanel>
                 <!-- Ações da lista de capturados -->
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" DataContext="{Binding Telegrams}">
+                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" DataContext="{Binding Telegrams}">
                     <Button Command="{Binding TogglePauseCommand}" ToolTip="Congela a lista para examinar; a captura continua">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource IconToolButton}">
@@ -67,7 +78,7 @@
                         </Button.ContextMenu>
                     </Button>
                 </StackPanel>
-                <ToggleButton DockPanel.Dock="Right" IsChecked="{Binding ShowSettings}" VerticalAlignment="Center" Margin="12,0,8,0" Tag="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4">
+                <ToggleButton Grid.Column="3" IsChecked="{Binding ShowSettings}" VerticalAlignment="Center" Margin="12,0,8,0" Tag="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4">
                     <ToggleButton.Style>
                         <Style TargetType="ToggleButton" BasedOn="{StaticResource IconToolToggle}">
                             <Setter Property="Content" Value="Configuração ▾" />
@@ -80,7 +91,7 @@
                     </ToggleButton.Style>
                 </ToggleButton>
                 <!-- Estado em cima, contadores embaixo: cabe na janela mínima. -->
-                <StackPanel VerticalAlignment="Center">
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal">
                     <Ellipse Width="10" Height="10" Margin="0,0,8,0" VerticalAlignment="Center">
                         <Ellipse.Style>
@@ -88,7 +99,7 @@
                                 <Setter Property="Fill" Value="{DynamicResource LedOfflineBrush}" />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsRunning}" Value="True">
-                                        <Setter Property="Fill" Value="{DynamicResource LedFaultBrush}" />
+                                        <Setter Property="Fill" Value="{DynamicResource LedOnlineBrush}" />
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -99,7 +110,7 @@
                 <TextBlock Text="{Binding CountersText}" Style="{StaticResource Muted}" Margin="18,2,0,0" FontFamily="{StaticResource MonoFont}" TextTrimming="CharacterEllipsis"
                            Visibility="{Binding CountersText, Converter={StaticResource NullToVis}}" />
                 </StackPanel>
-            </DockPanel>
+            </Grid>
         </Border>
 
         <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" MaxHeight="420"
