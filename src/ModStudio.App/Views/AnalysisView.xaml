@@ -33,7 +33,6 @@
                     <Button Style="{StaticResource IconToolButton}" Margin="8,0,0,0" Content="Exportar pcap" Tag="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3" Command="{Binding ExportPcapCommand}" ToolTip="Para abrir no Wireshark" />
                 </StackPanel>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="Tráfego dos devices: Master (Data Client) e Slave (Data Server)" Style="{StaticResource PageSubtitle}" />
                     <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" />
                 </StackPanel>
             </DockPanel>
