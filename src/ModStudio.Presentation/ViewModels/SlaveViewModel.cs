@@ -42,7 +42,7 @@ public sealed record ExceptionOption(ExceptionCode? Code, string Label);
 public sealed partial class SlaveViewModel : PageViewModel, IDisposable
 {
     private const int DefaultRows = 100;
-    private static readonly CultureInfo PtBr = CultureInfo.GetCultureInfo("pt-BR");
+    private static readonly CultureInfo PtBr = ModStudio.Core.Data.NumberCulture.Value;   // ponto decimal
     private readonly Workspace _ws;
     private readonly IUiDispatcher _ui;
     private readonly IDialogService _dialogs;

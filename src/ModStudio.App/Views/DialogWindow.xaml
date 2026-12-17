@@ -179,7 +179,7 @@
                         <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition /></Grid.ColumnDefinitions>
                         <StackPanel>
                             <TextBlock Text="Escala (×)" Style="{StaticResource L}" />
-                            <TextBox Style="{StaticResource MonoField}" Text="{Binding Scale, UpdateSourceTrigger=PropertyChanged}" ToolTip="Ex.: 0,1 para um valor gravado em décimos" />
+                            <TextBox Style="{StaticResource MonoField}" Text="{Binding Scale, UpdateSourceTrigger=PropertyChanged}" ToolTip="Ex.: 0.1 para um valor gravado em décimos" />
                         </StackPanel>
                         <StackPanel Grid.Column="2">
                             <TextBlock Text="Offset (+)" Style="{StaticResource L}" />

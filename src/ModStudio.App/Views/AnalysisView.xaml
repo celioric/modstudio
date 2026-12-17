@@ -45,7 +45,7 @@
         <Border Grid.Row="3" Background="{DynamicResource GrafiteBrush}" Padding="24,7">
             <DockPanel TextBlock.Foreground="{DynamicResource SidebarTextBrush}" TextBlock.FontSize="12">
                 <TextBlock DockPanel.Dock="Right" Foreground="{DynamicResource LaranjaBrush}" FontWeight="SemiBold">
-                    <Run Text="{Binding ErrorCount, Mode=OneWay, StringFormat=N0}" /><Run Text=" erros" />
+                    <Run Text="{Binding ErrorCount, Mode=OneWay, StringFormat=0}" /><Run Text=" erros" />
                 </TextBlock>
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="{Binding DataContext.Capture.StatusText, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0,0,24,0" />

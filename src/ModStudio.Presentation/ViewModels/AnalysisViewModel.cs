@@ -104,7 +104,7 @@ public sealed partial class AnalysisViewModel : PageViewModel, IDisposable
     private string Percent(long n)
     {
         long total = OkTransactions + FailedTransactions;
-        return total == 0 ? "" : (100.0 * n / total).ToString("0.0", CultureInfo.GetCultureInfo("pt-BR")) + "%";
+        return total == 0 ? "" : (100.0 * n / total).ToString("0.0", ModStudio.Core.Data.NumberCulture.Value) + "%";
     }
 
     partial void OnOkTransactionsChanged(long value) => NotifyQuality();
@@ -131,7 +131,7 @@ public sealed partial class AnalysisViewModel : PageViewModel, IDisposable
         else if (r.Transaction is null && r.IsError) FailedTransactions++;
     }
 
-    public string CountText => $"{Rows.Count.ToString("N0", CultureInfo.GetCultureInfo("pt-BR"))} de {TotalCount.ToString("N0", CultureInfo.GetCultureInfo("pt-BR"))} telegramas";
+    public string CountText => $"{Rows.Count.ToString("N0", ModStudio.Core.Data.NumberCulture.Value)} de {TotalCount.ToString("N0", ModStudio.Core.Data.NumberCulture.Value)} telegramas";
 
     /// <summary>Pedido para a lista rolar até o fim (a tela assina).</summary>
     public event Action? ScrollToEndRequested;
@@ -251,7 +251,7 @@ public sealed partial class AnalysisViewModel : PageViewModel, IDisposable
             long size = f.Exists ? f.Length : 0;
             var wal = new FileInfo(_ws.Store.Path + "-wal");
             if (wal.Exists) size += wal.Length;
-            StorageText = $"Base temporária: {(size / 1048576.0).ToString("0.0", CultureInfo.GetCultureInfo("pt-BR"))} MB";
+            StorageText = $"Base temporária: {(size / 1048576.0).ToString("0.0", ModStudio.Core.Data.NumberCulture.Value)} MB";
         }
         catch (IOException) { }
     }

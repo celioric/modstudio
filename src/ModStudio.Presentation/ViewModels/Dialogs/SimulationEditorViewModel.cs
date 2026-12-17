@@ -8,7 +8,7 @@ namespace ModStudio.Presentation.ViewModels.Dialogs;
 /// <summary>Como um endereço do escravo varia sozinho.</summary>
 public sealed partial class SimulationEditorViewModel : DialogViewModel
 {
-    private static readonly CultureInfo PtBr = CultureInfo.GetCultureInfo("pt-BR");
+    private static readonly CultureInfo PtBr = ModStudio.Core.Data.NumberCulture.Value;   // ponto decimal
 
     public SimulationEditorViewModel(DataTable table, ushort address, AddressNotation notation, RegisterSimulation? existing)
     {
@@ -53,7 +53,7 @@ public sealed partial class SimulationEditorViewModel : DialogViewModel
         if (Kind.Value == SimulationKind.Fixed) return null;
         if (!TagEditorViewModel.TryNum(Min, out var mn) || !TagEditorViewModel.TryNum(Max, out var mx)) return "Mínimo e máximo precisam ser números.";
         if (mn < 0 || mx > 65535 || mn > mx) return "Use 0 ≤ mínimo ≤ máximo ≤ 65535.";
-        if (!TagEditorViewModel.TryNum(Period, out var p) || p < 0.1 || p > 86400) return "Período entre 0,1 s e 1 dia.";
+        if (!TagEditorViewModel.TryNum(Period, out var p) || p < 0.1 || p > 86400) return "Período entre 0.1 s e 1 dia.";
         return null;
     }
 

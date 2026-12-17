@@ -129,7 +129,7 @@ public sealed partial class CaptureViewModel : PageViewModel, IAsyncDisposable
                 if (SilenceMs.Trim().Length > 0)
                 {
                     if (!double.TryParse(SilenceMs.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var ms) || ms is < 0.5 or > 1000)
-                    { _dialogs.ShowError("Captura", "Silêncio entre quadros: de 0,5 a 1000 ms, ou vazio."); return; }
+                    { _dialogs.ShowError("Captura", "Silêncio entre quadros: de 0.5 a 1000 ms, ou vazio."); return; }
                     silence = TimeSpan.FromMilliseconds(ms);
                 }
                 var s = SerialSettings.Parse(SerialFormat, PortName, BaudRate);
@@ -180,10 +180,10 @@ public sealed partial class CaptureViewModel : PageViewModel, IAsyncDisposable
     {
         if (!IsRunning) return;
         var span = DateTime.Now - _startedAt;
-        string extra = _serial is { } s ? $"{s.BytesReceived.ToString("N0", CultureInfo.GetCultureInfo("pt-BR"))} bytes"
-                     : _network is { } n ? $"{n.PacketsReceived.ToString("N0", CultureInfo.GetCultureInfo("pt-BR"))} pacotes, {n.PacketsDropped} perdidos"
+        string extra = _serial is { } s ? $"{s.BytesReceived.ToString("N0", ModStudio.Core.Data.NumberCulture.Value)} bytes"
+                     : _network is { } n ? $"{n.PacketsReceived.ToString("N0", ModStudio.Core.Data.NumberCulture.Value)} pacotes, {n.PacketsDropped} perdidos"
                      : "";
-        CountersText = $"{Interlocked.Read(ref _telegrams).ToString("N0", CultureInfo.GetCultureInfo("pt-BR"))} telegramas · {extra} · {span:hh\\:mm\\:ss}";
+        CountersText = $"{Interlocked.Read(ref _telegrams).ToString("N0", ModStudio.Core.Data.NumberCulture.Value)} telegramas · {extra} · {span:hh\\:mm\\:ss}";
     }
 
     public async ValueTask DisposeAsync()

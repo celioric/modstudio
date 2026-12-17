@@ -238,10 +238,10 @@
                                                     <ColumnDefinition Width="0.6*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="1.1*" /><ColumnDefinition Width="0.8*" /><ColumnDefinition Width="0.8*" /><ColumnDefinition Width="1.1*" />
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock Text="{Binding Unit}" />
-                                                <TextBlock Grid.Column="1" Text="{Binding Transactions, StringFormat=N0}" TextAlignment="Right" />
-                                                <TextBlock Grid.Column="2" Text="{Binding Timeouts, StringFormat=N0}" TextAlignment="Right" />
-                                                <TextBlock Grid.Column="3" Text="{Binding CrcErrors, StringFormat=N0}" TextAlignment="Right" />
-                                                <TextBlock Grid.Column="4" Text="{Binding Exceptions, StringFormat=N0}" TextAlignment="Right" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Transactions, StringFormat=0}" TextAlignment="Right" />
+                                                <TextBlock Grid.Column="2" Text="{Binding Timeouts, StringFormat=0}" TextAlignment="Right" />
+                                                <TextBlock Grid.Column="3" Text="{Binding CrcErrors, StringFormat=0}" TextAlignment="Right" />
+                                                <TextBlock Grid.Column="4" Text="{Binding Exceptions, StringFormat=0}" TextAlignment="Right" />
                                                 <TextBlock Grid.Column="5" Text="{Binding AvgResponse}" TextAlignment="Right" />
                                             </Grid>
                                         </Border>

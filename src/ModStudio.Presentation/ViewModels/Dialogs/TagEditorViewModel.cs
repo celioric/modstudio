@@ -8,7 +8,7 @@ namespace ModStudio.Presentation.ViewModels.Dialogs;
 /// <summary>Nome, formato, escala e unidade de um endereço.</summary>
 public sealed partial class TagEditorViewModel : DialogViewModel
 {
-    private static readonly CultureInfo PtBr = CultureInfo.GetCultureInfo("pt-BR");
+    private static readonly CultureInfo PtBr = ModStudio.Core.Data.NumberCulture.Value;   // ponto decimal
 
     public TagEditorViewModel(DataTable table, ushort address, AddressNotation notation, RegisterTag? existing)
     {
@@ -97,5 +97,5 @@ public sealed partial class TagEditorViewModel : DialogViewModel
     }
 
     internal static bool TryNum(string text, out double v) =>
-        double.TryParse(text.Trim(), NumberStyles.Float, PtBr, out v) || double.TryParse(text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out v);
+        ModStudio.Core.Data.NumberCulture.TryParse(text, out v);
 }

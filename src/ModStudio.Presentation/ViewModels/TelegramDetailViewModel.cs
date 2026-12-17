@@ -16,7 +16,7 @@ public sealed record DetailField(string Name, string Value, bool IsError = false
 /// <summary>Painel de detalhe do telegrama selecionado: hex anotado e campos decodificados.</summary>
 public sealed class TelegramDetailViewModel
 {
-    private static readonly CultureInfo PtBr = CultureInfo.GetCultureInfo("pt-BR");
+    private static readonly CultureInfo PtBr = ModStudio.Core.Data.NumberCulture.Value;   // ponto decimal
 
     public TelegramDetailViewModel(TelegramRowViewModel row, AddressNotation notation)
     {

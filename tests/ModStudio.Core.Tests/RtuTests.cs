@@ -177,7 +177,7 @@ public class RtuFrameSplitterTests
         var timing = RtuTiming.From(9600, 10);
         var s = new RtuFrameSplitter(timing) { StrictTiming = true };
         var req = Req;
-        // Metade do frame, pausa de 2 ms (> t1,5 = 1,56 ms e < t3,5), resto.
+        // Metade do frame, pausa de 2 ms (> t1.5 = 1.56 ms e < t3.5), resto.
         var t = T0 + timing.CharacterTime * 3;
         Assert.Empty(s.Push(req[..4], t));
         var frames = s.Push(req[4..], t + TimeSpan.FromMilliseconds(2) + timing.CharacterTime * 4);
@@ -205,7 +205,7 @@ public class RtuFrameSplitterTests
     [Fact]
     public void Incomplete_frame_waits_grace_period_for_late_bytes()
     {
-        // Conversor USB entrega o resto do frame 15 ms depois: passa do t3,5 mas está na tolerância.
+        // Conversor USB entrega o resto do frame 15 ms depois: passa do t3.5 mas está na tolerância.
         var s = new RtuFrameSplitter(Timing9600);
         var req = Req;
         Assert.Empty(s.Push(req[..3], T0));

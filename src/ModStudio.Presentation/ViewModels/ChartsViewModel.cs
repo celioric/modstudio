@@ -55,7 +55,7 @@ public sealed record SeriesData(DateTime[] Times, double[] Values)
 /// </summary>
 public sealed partial class ChartsViewModel : PageViewModel, IDisposable
 {
-    private static readonly CultureInfo PtBr = CultureInfo.GetCultureInfo("pt-BR");
+    private static readonly CultureInfo PtBr = ModStudio.Core.Data.NumberCulture.Value;   // ponto decimal
     public static readonly IReadOnlyList<string> Palette =
         ["#F5821F", "#2F7DB8", "#2E9E5B", "#8E5BB5", "#C0392B", "#1A9C9C", "#9C6B3C", "#7A8790", "#D4A017", "#E84393", "#2F3A42", "#00A8E8"];
     private readonly Workspace _ws;
@@ -518,7 +518,7 @@ public sealed partial class ChartsViewModel : PageViewModel, IDisposable
             {
                 var d = LoadRange(s, ViewFrom, IsLive ? null : ViewTo, int.MaxValue);
                 for (int i = 0; i < d.Times.Length; i++)
-                    w.WriteLine($"{d.Times[i]:dd/MM/yyyy HH:mm:ss.fff};{s.Name};{s.Source};{d.Values[i].ToString("0.######", PtBr)};{s.Unit}");
+                    w.WriteLine($"{d.Times[i]:dd/MM/yyyy HH:mm:ss.fff};{s.Name};{s.Source};{d.Values[i].ToString("0.######", CultureInfo.GetCultureInfo("pt-BR"))};{s.Unit}");
             }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _dialogs.ShowError("Exportar CSV", e.Message); }

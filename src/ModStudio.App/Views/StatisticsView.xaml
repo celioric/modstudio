@@ -30,12 +30,12 @@
                     </DataGrid.RowStyle>
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Slave&#x0a;(Data Server)" Binding="{Binding Unit}" Width="Auto" MinWidth="52" />
-                        <DataGridTextColumn Header="Transações" Binding="{Binding Transactions, StringFormat=N0}" Width="Auto" MinWidth="52" />
-                        <DataGridTextColumn Header="OK" Binding="{Binding Ok, StringFormat=N0}" Width="Auto" MinWidth="52" />
-                        <DataGridTextColumn Header="Exceções" Binding="{Binding Exceptions, StringFormat=N0}" Width="Auto" MinWidth="52" />
-                        <DataGridTextColumn Header="Timeouts" Binding="{Binding Timeouts, StringFormat=N0}" Width="Auto" MinWidth="52" />
-                        <DataGridTextColumn Header="CRC" Binding="{Binding CrcErrors, StringFormat=N0}" Width="Auto" MinWidth="52" />
-                        <DataGridTextColumn Header="Inválidas" Binding="{Binding Invalid, StringFormat=N0}" Width="Auto" MinWidth="52" />
+                        <DataGridTextColumn Header="Transações" Binding="{Binding Transactions, StringFormat=0}" Width="Auto" MinWidth="52" />
+                        <DataGridTextColumn Header="OK" Binding="{Binding Ok, StringFormat=0}" Width="Auto" MinWidth="52" />
+                        <DataGridTextColumn Header="Exceções" Binding="{Binding Exceptions, StringFormat=0}" Width="Auto" MinWidth="52" />
+                        <DataGridTextColumn Header="Timeouts" Binding="{Binding Timeouts, StringFormat=0}" Width="Auto" MinWidth="52" />
+                        <DataGridTextColumn Header="CRC" Binding="{Binding CrcErrors, StringFormat=0}" Width="Auto" MinWidth="52" />
+                        <DataGridTextColumn Header="Inválidas" Binding="{Binding Invalid, StringFormat=0}" Width="Auto" MinWidth="52" />
                         <DataGridTextColumn Header="Sucesso" Binding="{Binding SuccessRate}" Width="Auto" MinWidth="52" />
                         <DataGridTextColumn Header="Resp. mín." Binding="{Binding MinResponse}" Width="Auto" MinWidth="52" />
                         <DataGridTextColumn Header="Resp. média" Binding="{Binding AvgResponse}" Width="Auto" MinWidth="52" />
@@ -46,11 +46,11 @@
                 </DataGrid>
                 <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="10,8" Background="{DynamicResource SurfaceAltBrush}" DataContext="{Binding Total}">
                     <TextBlock FontWeight="SemiBold" FontSize="13">
-                        <Run Text="Total: " /><Run Text="{Binding Transactions, Mode=OneWay, StringFormat=N0}" /><Run Text=" transações · " />
+                        <Run Text="Total: " /><Run Text="{Binding Transactions, Mode=OneWay, StringFormat=0}" /><Run Text=" transações · " />
                         <Run Text="{Binding SuccessRate, Mode=OneWay}" /><Run Text=" de sucesso · " />
-                        <Run Text="{Binding Timeouts, Mode=OneWay, StringFormat=N0}" /><Run Text=" timeouts · " />
-                        <Run Text="{Binding CrcErrors, Mode=OneWay, StringFormat=N0}" /><Run Text=" CRC · " />
-                        <Run Text="{Binding Exceptions, Mode=OneWay, StringFormat=N0}" /><Run Text=" exceções · resposta média " />
+                        <Run Text="{Binding Timeouts, Mode=OneWay, StringFormat=0}" /><Run Text=" timeouts · " />
+                        <Run Text="{Binding CrcErrors, Mode=OneWay, StringFormat=0}" /><Run Text=" CRC · " />
+                        <Run Text="{Binding Exceptions, Mode=OneWay, StringFormat=0}" /><Run Text=" exceções · resposta média " />
                         <Run Text="{Binding AvgResponse, Mode=OneWay}" />
                     </TextBlock>
                 </Border>

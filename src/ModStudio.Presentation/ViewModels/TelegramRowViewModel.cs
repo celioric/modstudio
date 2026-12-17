@@ -12,7 +12,7 @@ public enum StatusKind { Neutral, Ok, Warning, Error }
 /// <summary>Uma linha da lista de telegramas.</summary>
 public sealed class TelegramRowViewModel : ObservableObject
 {
-    private static readonly CultureInfo PtBr = CultureInfo.GetCultureInfo("pt-BR");
+    private static readonly CultureInfo PtBr = ModStudio.Core.Data.NumberCulture.Value;   // ponto decimal
 
     public TelegramRowViewModel(AnalyzedTelegram a, long seq, AddressNotation notation)
     {

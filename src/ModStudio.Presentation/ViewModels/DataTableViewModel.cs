@@ -59,7 +59,7 @@ public sealed partial class PollTabViewModel : ObservableObject
 /// </summary>
 public sealed partial class DataTableViewModel : PageViewModel, IDisposable
 {
-    private static readonly CultureInfo PtBr = CultureInfo.GetCultureInfo("pt-BR");
+    private static readonly CultureInfo PtBr = ModStudio.Core.Data.NumberCulture.Value;   // ponto decimal
     private readonly Workspace _ws;
     private readonly IDialogService _dialogs;
     private readonly IDisposable _timer;

@@ -101,7 +101,7 @@ public sealed partial class BitsViewModel : ObservableObject
         foreach (var c in High) { c.IsKnown = value is not null && dword; c.IsOn = dword && value is uint v && (v >> c.Index & 1) == 1; }
 
         HexText = value is uint x ? "0x" + x.ToString(dword ? "X8" : "X4", CultureInfo.InvariantCulture) : "—";
-        var pt = CultureInfo.GetCultureInfo("pt-BR");
+        var pt = ModStudio.Core.Data.NumberCulture.Value;
         UnsignedText = value is uint u ? u.ToString("N0", pt) : "—";
         SignedText = value is uint s ? (dword ? ((int)s).ToString("N0", pt) : ((short)s).ToString("N0", pt)) : "—";
     }

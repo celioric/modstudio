@@ -25,8 +25,8 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        // Números e datas em pt-BR (vírgula decimal) em toda a interface.
-        var culture = CultureInfo.GetCultureInfo("pt-BR");
+        // Datas em pt-BR, números com ponto decimal (NumberCulture) em toda a interface.
+        var culture = ModStudio.Core.Data.NumberCulture.Value;
         CultureInfo.DefaultThreadCurrentCulture = culture;
         CultureInfo.DefaultThreadCurrentUICulture = culture;
         Thread.CurrentThread.CurrentCulture = culture;

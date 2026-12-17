@@ -32,7 +32,7 @@ public sealed class RegisterTag
 /// <summary>Formata valores segundo um <see cref="RegisterTag"/>, em pt-BR.</summary>
 public static class TagFormatter
 {
-    private static readonly CultureInfo PtBr = CultureInfo.GetCultureInfo("pt-BR");
+    private static readonly CultureInfo PtBr = ModStudio.Core.Data.NumberCulture.Value;   // ponto decimal
 
     /// <summary>Valor de engenharia (com escala) a partir dos registradores brutos.</summary>
     public static double Value(RegisterTag tag, ReadOnlySpan<ushort> regs) =>
@@ -71,8 +71,7 @@ public static class TagFormatter
                     regs = [Convert.ToUInt16(text.Replace(" ", "").Replace("_", ""), 2)];
                     return true;
             }
-            if (!double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, PtBr, out var eng)
-                && !double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out eng)) return false;
+            if (!NumberCulture.TryParse(text, out var eng)) return false;
             double raw = tag.Scale == 0 ? eng : (eng - tag.Offset) / tag.Scale;
             if (tag.Type is not (RegisterDataType.Float32 or RegisterDataType.Float64)) raw = Math.Round(raw);
             regs = RegisterCodec.Encode(raw, tag.Type, tag.Order);

@@ -72,7 +72,7 @@ public sealed class RtuFrameSplitter
             if (gap >= SilenceLimit())
                 FlushSegment(output, FrameBoundary.Silence);
             else if (StrictTiming && gap > Timing.T15)
-                _pendingErrors.Add($"Silêncio de {gap.TotalMilliseconds:0.###} ms dentro do frame (t1,5 = {Timing.T15.TotalMilliseconds:0.###} ms).");
+                _pendingErrors.Add($"Silêncio de {gap.TotalMilliseconds:0.###} ms dentro do frame (t1.5 = {Timing.T15.TotalMilliseconds:0.###} ms).");
         }
 
         for (int i = 0; i < data.Length; i++)
@@ -237,7 +237,7 @@ public sealed class RtuFrameSplitter
 
         TimeSpan? gap = _lastFrameEnd is DateTime prevEnd ? start - prevEnd - Timing.CharacterTime : null;
         if (StrictTiming && gap is TimeSpan g && g < Timing.T35)
-            errors.Add($"Silêncio entre frames de {g.TotalMilliseconds:0.###} ms (t3,5 = {Timing.T35.TotalMilliseconds:0.###} ms).");
+            errors.Add($"Silêncio entre frames de {g.TotalMilliseconds:0.###} ms (t3.5 = {Timing.T35.TotalMilliseconds:0.###} ms).");
         _lastFrameEnd = end;
 
         output.Add(new RtuRawFrame

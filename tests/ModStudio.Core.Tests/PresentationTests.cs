@@ -72,22 +72,22 @@ public class AddressAndTagTests
     {
         var f = new RegisterTag { Type = RegisterDataType.Float32, Order = WordOrder.CDAB, Decimals = 1 };
         var regs = RegisterCodec.Encode(13802.4, RegisterDataType.Float32, WordOrder.CDAB);
-        Assert.Equal("13.802,4", TagFormatter.Format(f, regs));
+        Assert.Equal("13802.4", TagFormatter.Format(f, regs));
 
         var t = new RegisterTag { Type = RegisterDataType.Int16, Scale = 0.1, Unit = "°C" };
-        Assert.Equal("68,4", TagFormatter.Format(t, [684]));
-        Assert.True(TagFormatter.TryParse(t, "68,4", out var raw));
+        Assert.Equal("68.4", TagFormatter.Format(t, [684]));
+        Assert.True(TagFormatter.TryParse(t, "68.4", out var raw));
         Assert.Equal(new ushort[] { 684 }, raw);
         Assert.True(TagFormatter.TryParse(t, "-0,3", out raw));
         Assert.Equal(unchecked((ushort)-3), raw[0]);
     }
 
     [Fact]
-    public void Plain_int16_shows_signed_with_thousands()
+    public void Plain_int16_shows_signed_without_thousands_separator()
     {
         var t = new RegisterTag { Type = RegisterDataType.Int16 };
         Assert.Equal("-1", TagFormatter.Format(t, [0xFFFF]));
-        Assert.Equal("1.500", TagFormatter.Format(t, [1500]));
+        Assert.Equal("1500", TagFormatter.Format(t, [1500]));
         var h = new RegisterTag { Type = RegisterDataType.Hex16 };
         Assert.True(TagFormatter.TryParse(h, "0x00FF", out var r));
         Assert.Equal(255, r[0]);
@@ -273,7 +273,7 @@ public class PresentationTests
         main.DataTable.AddPollCommand.Execute(null);
         Assert.Single(master.Config.Polls);
         await Until(() => master.State == ConnectionState.Online, ui);
-        await Until(() => main.DataTable.SelectedTab!.Rows.Single(r => r.Address == 2).Value == "68,4", ui);
+        await Until(() => main.DataTable.SelectedTab!.Rows.Single(r => r.Address == 2).Value == "68.4", ui);
         Assert.Equal("Temperatura", main.DataTable.SelectedTab!.Rows.Single(r => r.Address == 2).Name);
         // Device em destaque acima da grade, com o ID do escravo na faixa e em cada linha (a aba não repete o ID).
         Assert.Equal("CLP", main.DataTable.DeviceName);
@@ -295,8 +295,8 @@ public class PresentationTests
         Assert.Equal(0, main.Analysis.ErrorCount);
         Assert.True(main.Analysis.OkTransactions > 0);
         Assert.Equal(0, main.Analysis.FailedTransactions);
-        Assert.Equal("100,0%", main.Analysis.OkPercentText);
-        Assert.Equal("0,0%", main.Analysis.ErrorPercentText);
+        Assert.Equal("100.0%", main.Analysis.OkPercentText);
+        Assert.Equal("0.0%", main.Analysis.ErrorPercentText);
         Assert.Contains(main.Analysis.Rows, r => r.Channel == "CLP" && r.Status == "OK");
         Assert.Contains(main.Analysis.Rows, r => r.Channel.StartsWith("Medidor simulado · ", StringComparison.Ordinal));
         main.Analysis.SelectedQuickFilter = main.Analysis.QuickFilters[1];
@@ -508,7 +508,7 @@ public class ChartsTests
         Assert.Equal("450", a.Cursor2);       // amostra mais próxima
         Assert.Equal("50", a.Delta);
         Assert.Equal("100", b.Delta);
-        Assert.Contains("Δt 50,4 s", vm.CursorTimeText);
+        Assert.Contains("Δt 50.4 s", vm.CursorTimeText);
 
         // ×(−1): inverte leituras, cursores e estatísticas.
         a.Invert = true;
@@ -545,7 +545,7 @@ public class ChartsTests
     [Fact]
     public void Span_format()
     {
-        Assert.Equal("2,4 s", ChartsViewModel.FormatSpan(TimeSpan.FromSeconds(2.4)));
+        Assert.Equal("2.4 s", ChartsViewModel.FormatSpan(TimeSpan.FromSeconds(2.4)));
         Assert.Equal("1m 38s", ChartsViewModel.FormatSpan(TimeSpan.FromSeconds(98)));
         Assert.Equal("1h 05m", ChartsViewModel.FormatSpan(TimeSpan.FromMinutes(65)));
     }
@@ -884,9 +884,9 @@ public class DiscardPromptTests
     public void Huge_and_tiny_floats_use_scientific_notation()
     {
         var tag = new RegisterTag { Type = RegisterDataType.Float32 };
-        Assert.Equal("3,403E+38", TagFormatter.Format(tag, RegisterCodec.Encode(3.4028235e38, RegisterDataType.Float32, WordOrder.ABCD)));
-        Assert.Equal("98,65", TagFormatter.Format(tag, RegisterCodec.Encode(98.65, RegisterDataType.Float32, WordOrder.ABCD)));
-        Assert.Equal("1,5E-8", TagFormatter.Format(tag, RegisterCodec.Encode(1.5e-8, RegisterDataType.Float32, WordOrder.ABCD)));
+        Assert.Equal("3.403E+38", TagFormatter.Format(tag, RegisterCodec.Encode(3.4028235e38, RegisterDataType.Float32, WordOrder.ABCD)));
+        Assert.Equal("98.65", TagFormatter.Format(tag, RegisterCodec.Encode(98.65, RegisterDataType.Float32, WordOrder.ABCD)));
+        Assert.Equal("1.5E-8", TagFormatter.Format(tag, RegisterCodec.Encode(1.5e-8, RegisterDataType.Float32, WordOrder.ABCD)));
     }
 }
 
@@ -904,8 +904,8 @@ public class BitsPanelTests
         Assert.False(b.IsDword);
         Assert.Equal("1000000000000101", Bits(b.Low));
         Assert.Equal("0x8005", b.HexText);
-        Assert.Equal("32.773", b.UnsignedText);
-        Assert.Equal("-32.763", b.SignedText.Replace('\u2212', '-'));
+        Assert.Equal("32773", b.UnsignedText);
+        Assert.Equal("-32763", b.SignedText.Replace('\u2212', '-'));
         Assert.Equal("40001", b.Title);
     }
 

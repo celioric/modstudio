@@ -14,7 +14,7 @@ public sealed record StatRow(string Unit, long Transactions, long Ok, long Excep
 /// <summary>Tela "Estatísticas": contadores por escravo desde o início (ou desde o último Limpar).</summary>
 public sealed partial class StatisticsViewModel : PageViewModel, IDisposable
 {
-    private static readonly CultureInfo PtBr = CultureInfo.GetCultureInfo("pt-BR");
+    private static readonly CultureInfo PtBr = ModStudio.Core.Data.NumberCulture.Value;   // ponto decimal
     private readonly Workspace _ws;
     private readonly IDisposable _timer;
 
