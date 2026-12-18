@@ -19,7 +19,11 @@
         </Border>
         <Border Grid.Row="1" Style="{StaticResource Card}" Padding="0" Margin="24,16" VerticalAlignment="Top">
             <StackPanel>
-                <DataGrid Style="{StaticResource Grid}" ItemsSource="{Binding Rows}" IsReadOnly="True">
+                <!-- Na janela estreita as colunas não cabem (e os textos mudam com o idioma): rola na horizontal
+                     em vez de cortar. MinWidth = largura visível, para as colunas * ocuparem o resto quando sobra espaço. -->
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <DataGrid Style="{StaticResource Grid}" ItemsSource="{Binding Rows}" IsReadOnly="True"
+                          MinWidth="{Binding ViewportWidth, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
                     <DataGrid.RowStyle>
                         <Style TargetType="DataGridRow" BasedOn="{StaticResource GridRow}">
                             <Style.Triggers>
@@ -56,6 +60,7 @@
                         <DataGridTextColumn Header="{x:Static l:Strings.Stats_TopExceptions}" Binding="{Binding TopExceptions}" Width="*" MinWidth="100" />
                     </DataGrid.Columns>
                 </DataGrid>
+                </ScrollViewer>
                 <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="10,8" Background="{DynamicResource SurfaceAltBrush}" DataContext="{Binding Total}">
                     <TextBlock FontWeight="SemiBold" FontSize="13">
                         <Run Text="{x:Static l:Strings.Stats_TotalRun}" /><Run Text="{Binding Transactions, Mode=OneWay, StringFormat=0}" /><Run Text="{x:Static l:Strings.Stats_TransRun}" />
