@@ -548,7 +548,7 @@ ModStudio seguirá abierto; guarde el proyecto si es posible.</value></data>
   <data name="Type_Int64" xml:space="preserve"><value>Entero 64 bits con signo</value></data>
   <data name="Type_UInt64" xml:space="preserve"><value>Entero 64 bits sin signo</value></data>
   <data name="Type_Float64" xml:space="preserve"><value>Float 64 bits (double)</value></data>
-  <data name="Order_ABCD" xml:space="preserve"><value>ABCD (big-endian, Modbus)</value></data>
+  <data name="Order_ABCD" xml:space="preserve"><value>ABCD (big-endian, estándar)</value></data>
   <data name="Order_CDAB" xml:space="preserve"><value>CDAB (words intercambiadas)</value></data>
   <data name="Order_BADC" xml:space="preserve"><value>BADC (bytes intercambiados)</value></data>
   <data name="Order_DCBA" xml:space="preserve"><value>DCBA (little-endian)</value></data>

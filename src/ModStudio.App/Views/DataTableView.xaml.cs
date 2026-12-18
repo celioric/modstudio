@@ -14,7 +14,7 @@ public partial class DataTableView : UserControl
     private DataTableViewModel? Vm => DataContext as DataTableViewModel;
 
     /// <summary>Espaço mínimo que o título ("Mapa de Memória", em qualquer idioma) precisa ao lado dos botões.</summary>
-    private const double TitleRoom = 240;
+    private const double TitleRoom = 210;
     private bool _compact;
     private double _fullActionsWidth;
 

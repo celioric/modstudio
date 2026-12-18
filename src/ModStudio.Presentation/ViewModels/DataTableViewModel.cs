@@ -329,7 +329,7 @@ public sealed partial class DataTableViewModel : PageViewModel, IDisposable
         if (!_dialogs.Show(dlg)) return;
         Device.Config.Tags.RemoveAll(t => t.Table == row.Table && t.Address == row.Address);
         var tag = dlg.ToTag();
-        if (tag.Name.Length > 0 || tag.Type != RegisterDataType.Int16 || tag.HasScaling || tag.Unit.Length > 0 || tag.Decimals is not null)
+        if (!tag.IsDefault)
             Device.Config.Tags.Add(tag);
         _ws.MarkDirty();
         foreach (var t in Tabs) { t.LastUpdate = null; FillTab(t); }

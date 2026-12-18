@@ -309,7 +309,7 @@ public sealed partial class SlaveViewModel : PageViewModel, IDisposable
         if (!_dialogs.Show(dlg)) return;
         c.Tags.RemoveAll(t => t.Table == row.Table && t.Address == row.Address);
         var tag = dlg.ToTag();
-        if (tag.Name.Length > 0 || tag.Type != RegisterDataType.Int16 || tag.HasScaling || tag.Unit.Length > 0 || tag.Decimals is not null) c.Tags.Add(tag);
+        if (!tag.IsDefault) c.Tags.Add(tag);
         _ws.MarkDirty();
         Rebuild();
     }

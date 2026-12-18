@@ -150,7 +150,7 @@ public sealed partial class PollEditorViewModel : DialogViewModel
             if (tag is null) { tag = new RegisterTag { Table = table, Address = addr }; tags.Add(tag); }
             tag.Type = type;
             tag.Order = n > 1 ? order : WordOrder.ABCD;
-            if (tag.Name.Length == 0 && tag.Type == RegisterDataType.Int16 && !tag.HasScaling && tag.Unit.Length == 0 && tag.Decimals is null && !tag.HasRange)
+            if (tag.IsDefault)
                 tags.Remove(tag);
         }
     }

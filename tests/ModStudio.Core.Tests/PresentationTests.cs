@@ -1065,3 +1065,14 @@ public class TagRangeTests
         Assert.Equal((-150d, 0d), ChartSeriesViewModel.AxisRange([S(0, 150, invert: true)]));
     }
 }
+
+public class TagRangeOnlyTests
+{
+    [Fact]
+    public void A_tag_with_only_a_range_is_not_default()
+    {
+        Assert.True(new RegisterTag().IsDefault);
+        Assert.False(new RegisterTag { Min = 0 }.IsDefault);
+        Assert.False(new RegisterTag { Max = 50 }.IsDefault);
+    }
+}

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 using ModStudio.Core.Analysis;
 
 namespace ModStudio.Core.Data;
@@ -34,7 +35,11 @@ public sealed class RegisterTag
 
     public bool HasScaling => Scale != 1 || Offset != 0;
 
-    public bool HasRange => Min is not null || Max is not null;
+    [JsonIgnore] public bool HasRange => Min is not null || Max is not null;
+
+    /// <summary>Nada além do padrão (sem nome, Int16, sem escala, unidade, casas nem faixa): não precisa ser guardada.</summary>
+    [JsonIgnore]
+    public bool IsDefault => Name.Length == 0 && Type == RegisterDataType.Int16 && !HasScaling && Unit.Length == 0 && Decimals is null && !HasRange;
 }
 
 /// <summary>Formata valores segundo um <see cref="RegisterTag"/>, em pt-BR.</summary>
