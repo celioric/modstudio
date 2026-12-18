@@ -23,7 +23,7 @@ public sealed partial class NavItem : ObservableObject
 /// </summary>
 public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 {
-    public const string ProjectFilter = "Projeto ModStudio (*.modstudio)|*.modstudio|Todos os arquivos (*.*)|*.*";
+    public static string ProjectFilter => Strings.Main_ProjectFilter;
 
     private readonly Workspace _ws;
     private readonly IUiDispatcher _ui;
@@ -45,26 +45,26 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
         Tools =
         [
-            new() { Key = "analise",  Label = "Telegramas Modbus", Page = Analysis,   Icon = "M4 6h16M4 12h10M4 18h7M18 15l3 3-3 3" },
-            new() { Key = "graficos", Label = "Gráficos",              Page = Charts,     Icon = "M3 3v18h18M7 15l4-5 3 3 5-7" },
-            new() { Key = "captura",  Label = "Captura (sniffer)",     Page = Capture,    Icon = "M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 12l7-7" },
-            new() { Key = "estat",    Label = "Estatísticas",          Page = Statistics, Icon = "M6 20V10M12 20V4M18 20v-7" },
+            new() { Key = "analise",  Label = Strings.Nav_Telegrams, Page = Analysis,   Icon = "M4 6h16M4 12h10M4 18h7M18 15l3 3-3 3" },
+            new() { Key = "graficos", Label = Strings.Nav_Charts,              Page = Charts,     Icon = "M3 3v18h18M7 15l4-5 3 3 5-7" },
+            new() { Key = "captura",  Label = Strings.Nav_Capture,     Page = Capture,    Icon = "M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 12l7-7" },
+            new() { Key = "estat",    Label = Strings.Nav_Statistics,          Page = Statistics, Icon = "M6 20V10M12 20V4M18 20v-7" },
         ];
         // Tabela de dados e Simulador abrem pelo clique no device (mestre / escravo) da barra lateral: fora do menu.
         _hidden =
         [
-            new() { Key = "tabela",  Label = "Mapa de Memória",      Page = DataTable, Icon = "M3 5h18v14H3zM3 10h18M9 5v14" },
-            new() { Key = "escravo", Label = "Simulador de Slave (Data Server)", Page = Slave,     Icon = "M5 4h14v6H5zM5 14h14v6H5zM9 7h.01M9 17h.01" },
+            new() { Key = "tabela",  Label = Strings.Table_Title,      Page = DataTable, Icon = "M3 5h18v14H3zM3 10h18M9 5v14" },
+            new() { Key = "escravo", Label = Strings.Nav_Slave, Page = Slave,     Icon = "M5 4h14v6H5zM5 14h14v6H5zM9 7h.01M9 17h.01" },
         ];
         Footer =
         [
-            new() { Key = "config", Label = "Configurações", Page = Settings, Icon = "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" },
-            new() { Key = "sobre",  Label = "Sobre",         Page = About,    Icon = "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01" },
+            new() { Key = "config", Label = Strings.Nav_Settings, Page = Settings, Icon = "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" },
+            new() { Key = "sobre",  Label = Strings.Nav_About,         Page = About,    Icon = "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01" },
         ];
 
         ws.Devices.DevicesChanged += () => ui.Post(SyncDevices);
         ws.ProjectChanged += () => ui.Post(() => { OnPropertyChanged(nameof(WindowTitle)); OnPropertyChanged(nameof(ProjectName)); OnPropertyChanged(nameof(IsDirty)); });
-        ws.StorageFailed += e => ui.Post(() => StorageWarning = $"Falha ao gravar a base temporária: {e.Message}");
+        ws.StorageFailed += e => ui.Post(() => StorageWarning = UiLanguage.F(Strings.Main_StorageFailed, e.Message));
         Analysis.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(AnalysisViewModel.UnseenErrors))
@@ -204,7 +204,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         if (item is null) return;
         var copy = JsonSerializer.Deserialize<DeviceConfig>(JsonSerializer.Serialize(item.Config, ProjectFile.Json), ProjectFile.Json)!;
         copy.Id = Guid.NewGuid();
-        copy.Name = item.Config.Name + " (cópia)";
+        copy.Name = item.Config.Name + Strings.Main_CopySuffix;
         foreach (var p in copy.Polls) p.Id = Guid.NewGuid();
         var d = _ws.Devices.Add(copy);
         _ws.MarkDirty();
@@ -217,7 +217,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     {
         item ??= SelectedDevice;
         if (item is null) return;
-        if (!_dialogs.Confirm("Remover device", $"Remover \"{item.Name}\" do projeto? Leituras, tags e mapa dele vão junto.")) return;
+        if (!_dialogs.Confirm(Strings.Main_RemoveDevice, UiLanguage.F(Strings.Main_RemoveDeviceAsk, item.Name))) return;
         await _ws.Devices.RemoveAsync(item.Device);
         _ws.MarkDirty();
         SyncDevices();
@@ -238,7 +238,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     {
         if (!_ws.IsDirty) return true;
         // Fechar a pergunta (X ou Esc) cancela: nunca descarta sem um "Não" explícito.
-        return _dialogs.AskYesNoCancel("Projeto alterado", $"Salvar as alterações em \"{_ws.ProjectName}\" antes de continuar?") switch
+        return _dialogs.AskYesNoCancel(Strings.Main_ProjectChanged, UiLanguage.F(Strings.Main_SaveChangesAsk, _ws.ProjectName)) switch
         {
             true => Save(),
             false => true,
@@ -258,7 +258,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     private async Task OpenProjectAsync(string? path)
     {
         if (!ConfirmDiscard()) return;
-        path ??= _dialogs.OpenFile("Abrir projeto", ProjectFilter);
+        path ??= _dialogs.OpenFile(Strings.Main_OpenProject, ProjectFilter);
         if (path is null) return;
         await OpenPathAsync(path);
     }
@@ -274,7 +274,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         }
         catch (Exception e) when (e is IOException or JsonException or InvalidDataException or UnauthorizedAccessException or NotSupportedException)
         {
-            _dialogs.ShowError("Abrir projeto", $"Não foi possível abrir {Path.GetFileName(path)}:\n{e.Message}");
+            _dialogs.ShowError(Strings.Main_OpenProject, UiLanguage.F(Strings.Main_OpenFailed, Path.GetFileName(path), e.Message));
         }
     }
 
@@ -284,7 +284,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     private bool Save(bool forceDialog = false)
     {
         string? path = forceDialog ? null : _ws.ProjectPath;
-        path ??= _dialogs.SaveFile("Salvar projeto", ProjectFilter, (_ws.ProjectPath is null ? "Projeto" : Path.GetFileNameWithoutExtension(_ws.ProjectPath)) + ".modstudio");
+        path ??= _dialogs.SaveFile(Strings.Main_SaveProject, ProjectFilter, (_ws.ProjectPath is null ? Strings.Main_DefaultProjectName : Path.GetFileNameWithoutExtension(_ws.ProjectPath)) + ".modstudio");
         if (path is null) return false;
         try
         {
@@ -294,7 +294,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            _dialogs.ShowError("Salvar projeto", e.Message);
+            _dialogs.ShowError(Strings.Main_SaveProject, e.Message);
             return false;
         }
     }

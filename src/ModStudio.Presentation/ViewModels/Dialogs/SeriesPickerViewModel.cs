@@ -12,8 +12,8 @@ public sealed partial class SeriesOption : ObservableObject
 /// <summary>Escolher endereços (que já têm amostras no banco) para o gráfico.</summary>
 public sealed partial class SeriesPickerViewModel(IEnumerable<SeriesOption> options) : DialogViewModel
 {
-    public override string Title => "Adicionar séries";
-    public override string ConfirmText => "Adicionar";
+    public override string Title => Strings.Series_Title;
+    public override string ConfirmText => Strings.Common_Add;
     public override double Width => 620;
 
     public ObservableCollection<SeriesOption> Options { get; } = new(options);
@@ -25,7 +25,7 @@ public sealed partial class SeriesPickerViewModel(IEnumerable<SeriesOption> opti
         : Options.Where(o => o.Name.Contains(Search, StringComparison.CurrentCultureIgnoreCase) || o.Source.Contains(Search, StringComparison.CurrentCultureIgnoreCase));
 
     public bool IsEmpty => Options.Count == 0;
-    public string EmptyText => "Ainda não há valores gravados. As séries aparecem quando algum device ou captura lê registradores.";
+    public string EmptyText => Strings.Series_Empty;
 
-    protected override string? Validate() => Options.Any(o => o.IsChecked) ? null : "Marque pelo menos uma série.";
+    protected override string? Validate() => Options.Any(o => o.IsChecked) ? null : Strings.Series_ErrNone;
 }

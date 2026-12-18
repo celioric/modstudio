@@ -27,7 +27,7 @@ public static class Hex
         foreach (var token in text.Split([' ', '-', ':', ',', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
             clean.Append(token.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? token[2..] : token);
         string s = clean.ToString();
-        if (s.Length % 2 != 0) throw new FormatException("Quantidade ímpar de dígitos hexadecimais.");
+        if (s.Length % 2 != 0) throw new FormatException(Strings.Hex_Odd);
         var r = new byte[s.Length / 2];
         for (int i = 0; i < r.Length; i++)
             r[i] = byte.Parse(s.AsSpan(i * 2, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture);

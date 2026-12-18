@@ -30,19 +30,19 @@ public sealed record SerialSettings
     {
         string f = format.Trim().ToUpperInvariant();
         if (f.Length < 3 || !char.IsDigit(f[0]))
-            throw new FormatException($"Formato serial inválido: '{format}'. Use por exemplo 8N1.");
+            throw new FormatException(UiLanguage.F(Strings.Ser_BadFormat, format));
         int dataBits = f[0] - '0';
-        if (dataBits is < 5 or > 8) throw new FormatException($"Bits de dados inválidos em '{format}'.");
+        if (dataBits is < 5 or > 8) throw new FormatException(UiLanguage.F(Strings.Ser_BadBits, format));
         var parity = f[1] switch
         {
             'N' => SerialParity.None, 'O' => SerialParity.Odd, 'E' => SerialParity.Even,
             'M' => SerialParity.Mark, 'S' => SerialParity.Space,
-            _   => throw new FormatException($"Paridade inválida em '{format}'."),
+            _   => throw new FormatException(UiLanguage.F(Strings.Ser_BadParity, format)),
         };
         var stop = f[2..] switch
         {
             "1" => SerialStopBits.One, "1.5" or "15" => SerialStopBits.OnePointFive, "2" => SerialStopBits.Two,
-            _   => throw new FormatException($"Stop bits inválidos em '{format}'."),
+            _   => throw new FormatException(UiLanguage.F(Strings.Ser_BadStop, format)),
         };
         return new SerialSettings { PortName = portName, BaudRate = baudRate, DataBits = dataBits, Parity = parity, StopBits = stop };
     }

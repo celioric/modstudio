@@ -47,18 +47,18 @@ public sealed partial class PollEditorViewModel : DialogViewModel
         }
     }
 
-    private static readonly Choice<RegisterDataType?> Mixed = new(null, "Vários formatos (manter como estão)");
+    private static readonly Choice<RegisterDataType?> Mixed = new(null, Strings.Poll_Mixed);
 
-    public override string Title => _isNew ? "Nova leitura" : "Editar leitura";
-    public override string ConfirmText => _isNew ? "Adicionar" : "Salvar";
+    public override string Title => _isNew ? Strings.Poll_NewTitle : Strings.Poll_EditTitle;
+    public override string ConfirmText => _isNew ? Strings.Common_Add : Strings.Common_Save;
     public override double Width => 560;
 
     public IReadOnlyList<Choice<FunctionCode>> Functions { get; } =
     [
-        new(FunctionCode.ReadHoldingRegisters, "03 Holding registers (4x)"),
-        new(FunctionCode.ReadInputRegisters,   "04 Input registers (3x)"),
-        new(FunctionCode.ReadCoils,            "01 Coils (0x)"),
-        new(FunctionCode.ReadDiscreteInputs,   "02 Discrete inputs (1x)"),
+        new(FunctionCode.ReadHoldingRegisters, Strings.Fn_03),
+        new(FunctionCode.ReadInputRegisters,   Strings.Fn_04),
+        new(FunctionCode.ReadCoils,            Strings.Fn_01),
+        new(FunctionCode.ReadDiscreteInputs,   Strings.Fn_02),
     ];
 
     public IReadOnlyList<Choice<RegisterDataType?>> Formats { get; } =
@@ -87,8 +87,8 @@ public sealed partial class PollEditorViewModel : DialogViewModel
     }
 
     public string AddressHint => _notation == AddressNotation.Modicon
-        ? $"Ex.: {AddressFormat.Format(TableOf(Function.Value), 0, _notation)} para o primeiro endereço"
-        : "Endereço do protocolo, a partir de 0";
+        ? UiLanguage.F(Strings.Poll_HintModicon, AddressFormat.Format(TableOf(Function.Value), 0, _notation))
+        : Strings.Poll_HintProtocol;
 
     public static DataTable TableOf(FunctionCode f) => f switch
     {
@@ -100,15 +100,15 @@ public sealed partial class PollEditorViewModel : DialogViewModel
 
     protected override string? Validate()
     {
-        if (!byte.TryParse(UnitId, out var u) || u > 247) return "ID do Slave (Data Server) entre 0 e 247.";
-        if (!AddressFormat.TryParse(Address, TableOf(Function.Value), _notation, out _)) return "Endereço inválido.";
+        if (!byte.TryParse(UnitId, out var u) || u > 247) return Strings.Poll_ErrUnitId;
+        if (!AddressFormat.TryParse(Address, TableOf(Function.Value), _notation, out _)) return Strings.Common_BadAddress;
         int max = Function.Value is FunctionCode.ReadCoils or FunctionCode.ReadDiscreteInputs ? 2000 : 125;
-        if (!int.TryParse(Quantity, out int q) || q < 1 || q > max) return $"Quantidade entre 1 e {max} nesta função.";
+        if (!int.TryParse(Quantity, out int q) || q < 1 || q > max) return UiLanguage.F(Strings.Poll_ErrQty, max);
         AddressFormat.TryParse(Address, TableOf(Function.Value), _notation, out var a);
-        if (a + q > 65536) return "A leitura passa do fim da tabela (65535).";
-        if (!int.TryParse(IntervalMs, out int iv) || iv < 10 || iv > 3_600_000) return "Ciclo entre 10 ms e 1 hora.";
+        if (a + q > 65536) return Strings.Poll_ErrEnd;
+        if (!int.TryParse(IntervalMs, out int iv) || iv < 10 || iv > 3_600_000) return Strings.Poll_ErrCycle;
         if (IsRegister && Format.Value is { } t && RegisterCodec.RegisterCount(t) is var n and > 1 && q % n != 0)
-            return $"Com {Format.Label} cada valor ocupa {n} registradores: use uma quantidade múltipla de {n}.";
+            return UiLanguage.F(Strings.Common_ErrMultiple, Format.Label, n);
         return null;
     }
 

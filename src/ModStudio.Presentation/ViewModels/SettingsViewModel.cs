@@ -1,4 +1,5 @@
 using System.Globalization;
+using ModStudio.Core.Localization;
 using ModStudio.Presentation.Services;
 
 namespace ModStudio.Presentation.ViewModels;
@@ -20,7 +21,7 @@ public sealed partial class SettingsViewModel : PageViewModel
         LoadAssociation();
     }
 
-    public override string Title => "Configurações";
+    public override string Title => Strings.Settings_Title;
 
     /// <summary>Endereços mudaram de notação (as telas abertas se redesenham).</summary>
     public event Action? NotationChanged;
@@ -43,6 +44,30 @@ public sealed partial class SettingsViewModel : PageViewModel
             ThemeChanged?.Invoke(value);
         }
     }
+    // ── Idioma (vale ao reabrir) ───────────────────────────────────────────────
+
+    /// <summary>Idioma escolhido: a tela oferece reabrir o programa para aplicar.</summary>
+    public event Action<AppLanguage>? LanguageChanged;
+
+    public AppLanguage Language
+    {
+        get => _ws.Settings.Language;
+        set
+        {
+            if (_ws.Settings.Language == value) return;
+            _ws.Settings.Language = value;
+            Saved();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(LanguageAuto)); OnPropertyChanged(nameof(LanguagePortuguese));
+            OnPropertyChanged(nameof(LanguageEnglish)); OnPropertyChanged(nameof(LanguageSpanish));
+            LanguageChanged?.Invoke(value);
+        }
+    }
+    public bool LanguageAuto       { get => Language == AppLanguage.Auto;       set { if (value) Language = AppLanguage.Auto; } }
+    public bool LanguagePortuguese { get => Language == AppLanguage.Portuguese; set { if (value) Language = AppLanguage.Portuguese; } }
+    public bool LanguageEnglish    { get => Language == AppLanguage.English;    set { if (value) Language = AppLanguage.English; } }
+    public bool LanguageSpanish    { get => Language == AppLanguage.Spanish;    set { if (value) Language = AppLanguage.Spanish; } }
+
     public bool ThemeAuto  { get => Theme == AppTheme.Auto;  set { if (value) Theme = AppTheme.Auto; } }
     public bool ThemeLight { get => Theme == AppTheme.Light; set { if (value) Theme = AppTheme.Light; } }
     public bool ThemeDark  { get => Theme == AppTheme.Dark;  set { if (value) Theme = AppTheme.Dark; } }
@@ -79,14 +104,14 @@ public sealed partial class SettingsViewModel : PageViewModel
     partial void OnMaxTelegramsChanged(string value)
     {
         if (_loading) return;
-        if (!int.TryParse(value, out int max) || max is < 1000 or > 2_000_000) { Message = "Telegramas na lista entre 1000 e 2000000."; return; }
+        if (!int.TryParse(value, out int max) || max is < 1000 or > 2_000_000) { Message = Strings.Settings_ErrMaxTelegrams; return; }
         if (_ws.Settings.MaxTelegramsInMemory != max) { _ws.Settings.MaxTelegramsInMemory = max; Saved(); } else Message = null;
     }
 
     partial void OnRetentionMinutesChanged(string value)
     {
         if (_loading) return;
-        if (!int.TryParse(value, out int ret) || ret is < 0 or > 100_000) { Message = "Histórico dos gráficos: minutos, ou 0 para guardar tudo."; return; }
+        if (!int.TryParse(value, out int ret) || ret is < 0 or > 100_000) { Message = Strings.Settings_ErrRetention; return; }
         if (_ws.Settings.RetentionMinutes != ret) { _ws.Settings.RetentionMinutes = ret; Saved(); } else Message = null;
     }
 
@@ -99,14 +124,14 @@ public sealed partial class SettingsViewModel : PageViewModel
     partial void OnTimeoutMsChanged(string value)
     {
         if (_loading) return;
-        if (!int.TryParse(value, out int to) || to is < 10 or > 60000) { Message = "Timeout da análise entre 10 e 60000 ms."; return; }
+        if (!int.TryParse(value, out int to) || to is < 10 or > 60000) { Message = Strings.Settings_ErrTimeout; return; }
         _ = ApplyAnalyzerAsync(to, _ws.Settings.SlowResponseMs);
     }
 
     partial void OnSlowMsChanged(string value)
     {
         if (_loading) return;
-        if (!int.TryParse(value, out int slow) || slow is < 0 or > 60000) { Message = "Resposta lenta entre 0 (desligado) e 60000 ms."; return; }
+        if (!int.TryParse(value, out int slow) || slow is < 0 or > 60000) { Message = Strings.Settings_ErrSlow; return; }
         _ = ApplyAnalyzerAsync(_ws.Settings.AnalyzerTimeoutMs, slow);
     }
 
@@ -115,7 +140,7 @@ public sealed partial class SettingsViewModel : PageViewModel
     {
         var s = _ws.Settings;
         if (s.AnalyzerTimeoutMs == timeout && s.SlowResponseMs == slow) { Message = null; return; }
-        if (!_dialogs.Confirm("Configurações", "Mudar o timeout ou a resposta lenta reinicia a análise (a lista atual é apagada). Continuar?"))
+        if (!_dialogs.Confirm(Strings.Settings_Title, Strings.Settings_ConfirmRestartAnalysis))
         {
             Load();
             Message = null;
@@ -131,7 +156,7 @@ public sealed partial class SettingsViewModel : PageViewModel
     {
         _ws.Settings.Save();
         Message = null;
-        SavedText = $"Salvo às {DateTime.Now:HH:mm:ss}";
+        SavedText = UiLanguage.F(Strings.Settings_SavedAt, DateTime.Now.ToString("HH:mm:ss"));
     }
 
     public string DatabasePath => _ws.Store.Path;
@@ -152,12 +177,12 @@ public sealed partial class SettingsViewModel : PageViewModel
         string? exe = _assoc.RegisteredExe();
         AssociatedHere = FileAssociation.SamePath(exe, _assoc.CurrentExe);
         AssociationText = exe is null
-            ? "Os arquivos .modstudio ainda não abrem com o ModStudio."
+            ? Strings.Settings_AssocNone
             : AssociatedHere
-                ? "Duplo clique em um arquivo .modstudio abre o projeto neste ModStudio."
+                ? Strings.Settings_AssocHere
                 : File.Exists(exe)
-                    ? $"Os arquivos .modstudio abrem com outra cópia do ModStudio: {exe}"
-                    : $"A associação aponta para um ModStudio que não existe mais: {exe}";
+                    ? UiLanguage.F(Strings.Settings_AssocOther, exe)
+                    : UiLanguage.F(Strings.Settings_AssocMissing, exe);
     }
 
     [RelayCommand]
@@ -167,11 +192,11 @@ public sealed partial class SettingsViewModel : PageViewModel
         try
         {
             _assoc.Register();
-            Message = "Pronto: duplo clique em um arquivo .modstudio abre o projeto neste ModStudio.";
+            Message = Strings.Settings_AssocDone;
         }
         catch (Exception e) when (e is UnauthorizedAccessException or IOException or System.Security.SecurityException)
         {
-            _dialogs.ShowError("Arquivos .modstudio", $"Não foi possível gravar a associação: {e.Message}");
+            _dialogs.ShowError(Strings.Settings_AssocTitle, UiLanguage.F(Strings.Settings_AssocWriteError, e.Message));
         }
         LoadAssociation();
     }
@@ -183,11 +208,11 @@ public sealed partial class SettingsViewModel : PageViewModel
         try
         {
             _assoc.Unregister();
-            Message = "Associação removida: os arquivos .modstudio não abrem mais com duplo clique.";
+            Message = Strings.Settings_AssocRemoved;
         }
         catch (Exception e) when (e is UnauthorizedAccessException or IOException or System.Security.SecurityException)
         {
-            _dialogs.ShowError("Arquivos .modstudio", $"Não foi possível remover a associação: {e.Message}");
+            _dialogs.ShowError(Strings.Settings_AssocTitle, UiLanguage.F(Strings.Settings_AssocRemoveError, e.Message));
         }
         LoadAssociation();
     }

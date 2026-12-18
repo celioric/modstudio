@@ -32,6 +32,8 @@ public sealed class Transaction
     public TransactionStatus  Status    { get; internal set; } = TransactionStatus.Pending;
     public List<string>       Errors    { get; } = [];
     public string?            Channel   { get; init; }
+    /// <summary>Respondeu, mas acima do aviso de resposta lenta (o texto do erro depende do idioma).</summary>
+    public bool               IsSlow    { get; internal set; }
 
     public byte?        UnitId   => Request?.UnitId ?? Response?.UnitId;
     public FunctionCode? Function => (RequestInfo ?? ResponseInfo)?.Function;

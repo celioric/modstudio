@@ -37,7 +37,7 @@ public sealed partial class CaptureViewModel : PageViewModel, IAsyncDisposable
     /// <summary>Lista dos telegramas capturados (e dos .pcap abertos), com filtro e detalhe.</summary>
     public AnalysisViewModel Telegrams { get; }
 
-    public override string Title => "Captura (sniffer)";
+    public override string Title => Strings.Capture_Title;
 
     [ObservableProperty, NotifyPropertyChangedFor(nameof(IsNetwork))] private bool _isSerial = true;
     public bool IsNetwork { get => !IsSerial; set => IsSerial = !value; }
@@ -62,7 +62,7 @@ public sealed partial class CaptureViewModel : PageViewModel, IAsyncDisposable
 
     // Estado
     [ObservableProperty, NotifyPropertyChangedFor(nameof(CanEdit))] private bool _isRunning;
-    [ObservableProperty] private string _statusText = "Captura parada";
+    [ObservableProperty] private string _statusText = Strings.Capture_Stopped;
     [ObservableProperty] private string _countersText = "";
 
     public bool CanEdit => !IsRunning;
@@ -97,13 +97,12 @@ public sealed partial class CaptureViewModel : PageViewModel, IAsyncDisposable
         {
             foreach (var i in NetworkCapture.ListInterfaces()) Interfaces.Add(i);
             NpcapMissing = false;
-            NpcapMessage = Interfaces.Count == 0 ? "O Npcap não encontrou placas de rede." : null;
+            NpcapMessage = Interfaces.Count == 0 ? Strings.Capture_NoAdapters : null;
         }
         catch (Exception e) when (e is NpcapNotInstalledException or DllNotFoundException or TypeInitializationException or PlatformNotSupportedException)
         {
             NpcapMissing = true;
-            NpcapMessage = "Npcap não instalado. A captura de rede (Modbus TCP) precisa dele; o resto do programa funciona sem. " +
-                           "Na instalação, marque \"WinPcap API-compatible mode\".";
+            NpcapMessage = Strings.Capture_NpcapMissing;
         }
         SelectedInterface = Interfaces.FirstOrDefault(i => i.Name == keep) ?? Interfaces.FirstOrDefault(i => i.Addresses.Count > 0) ?? Interfaces.FirstOrDefault();
     }
@@ -124,12 +123,12 @@ public sealed partial class CaptureViewModel : PageViewModel, IAsyncDisposable
         {
             if (IsSerial)
             {
-                if (string.IsNullOrEmpty(PortName)) { _dialogs.ShowError("Captura", "Escolha a porta serial."); return; }
+                if (string.IsNullOrEmpty(PortName)) { _dialogs.ShowError(Strings.Capture_Tab, Strings.Capture_ChoosePort); return; }
                 TimeSpan? silence = null;
                 if (SilenceMs.Trim().Length > 0)
                 {
                     if (!double.TryParse(SilenceMs.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var ms) || ms is < 0.5 or > 1000)
-                    { _dialogs.ShowError("Captura", "Silêncio entre quadros: de 0.5 a 1000 ms, ou vazio."); return; }
+                    { _dialogs.ShowError(Strings.Capture_Tab, Strings.Capture_BadSilence); return; }
                     silence = TimeSpan.FromMilliseconds(ms);
                 }
                 var s = SerialSettings.Parse(SerialFormat, PortName, BaudRate);
@@ -137,18 +136,18 @@ public sealed partial class CaptureViewModel : PageViewModel, IAsyncDisposable
                 cap.TelegramCaptured += OnTelegram;
                 cap.Start();
                 _serial = cap;
-                StatusText = $"Captura ativa · {s}";
+                StatusText = UiLanguage.F(Strings.Capture_Active, s);
             }
             else
             {
-                if (SelectedInterface is null) { _dialogs.ShowError("Captura", NpcapMissing ? NpcapMessage! : "Escolha a placa de rede."); return; }
+                if (SelectedInterface is null) { _dialogs.ShowError(Strings.Capture_Tab, NpcapMissing ? NpcapMessage! : Strings.Capture_ChooseAdapter); return; }
                 _ws.Settings.TcpServerPorts = ServerPorts;
                 _ws.Settings.Save();
                 var cap = new NetworkCapture(SelectedInterface.Name, _ws.Settings.ParseServerPorts());
                 cap.TelegramCaptured += OnTelegram;
                 cap.Start(Promiscuous);
                 _network = cap;
-                StatusText = $"Captura ativa · {SelectedInterface.Description} · portas {string.Join(", ", _ws.Settings.ParseServerPorts())}";
+                StatusText = UiLanguage.F(Strings.Capture_ActiveNet, SelectedInterface.Description, string.Join(", ", _ws.Settings.ParseServerPorts()));
             }
             _startedAt = DateTime.Now;
             IsRunning = true;
@@ -157,7 +156,7 @@ public sealed partial class CaptureViewModel : PageViewModel, IAsyncDisposable
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or FormatException
                                      or InvalidOperationException or NpcapNotInstalledException or SharpPcap.PcapException)
         {
-            _dialogs.ShowError("Captura", e is UnauthorizedAccessException ? $"{PortName} está em uso por outro programa (um device desta lista também conta)." : e.Message);
+            _dialogs.ShowError(Strings.Capture_Tab, e is UnauthorizedAccessException ? UiLanguage.F(Strings.Capture_PortBusy, PortName) : e.Message);
         }
     }
 
@@ -167,7 +166,7 @@ public sealed partial class CaptureViewModel : PageViewModel, IAsyncDisposable
         if (_serial is { } s) { s.TelegramCaptured -= OnTelegram; await s.DisposeAsync(); _serial = null; }
         if (_network is { } n) { await Task.Run(n.Dispose); n.TelegramCaptured -= OnTelegram; _network = null; }
         IsRunning = false;
-        StatusText = "Captura parada";
+        StatusText = Strings.Capture_Stopped;
     }
 
     private void OnTelegram(Telegram t)
@@ -180,10 +179,10 @@ public sealed partial class CaptureViewModel : PageViewModel, IAsyncDisposable
     {
         if (!IsRunning) return;
         var span = DateTime.Now - _startedAt;
-        string extra = _serial is { } s ? $"{s.BytesReceived.ToString("N0", ModStudio.Core.Data.NumberCulture.Value)} bytes"
-                     : _network is { } n ? $"{n.PacketsReceived.ToString("N0", ModStudio.Core.Data.NumberCulture.Value)} pacotes, {n.PacketsDropped} perdidos"
+        string extra = _serial is { } s ? UiLanguage.F(Strings.Capture_Bytes, s.BytesReceived)
+                     : _network is { } n ? UiLanguage.F(Strings.Capture_Packets, n.PacketsReceived, n.PacketsDropped)
                      : "";
-        CountersText = $"{Interlocked.Read(ref _telegrams).ToString("N0", ModStudio.Core.Data.NumberCulture.Value)} telegramas · {extra} · {span:hh\\:mm\\:ss}";
+        CountersText = UiLanguage.F(Strings.Capture_Counters, Interlocked.Read(ref _telegrams), extra, span.ToString(@"hh\:mm\:ss"));
     }
 
     public async ValueTask DisposeAsync()

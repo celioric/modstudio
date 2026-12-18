@@ -26,7 +26,7 @@ public partial class SplashWindow : Window
         InitializeComponent();
         _expected = expected;
         var v = Assembly.GetExecutingAssembly().GetName().Version;
-        VersionText.Text = $"Versão {v?.ToString(3)}  ·  © {DateTime.Now.Year} Softenge";
+        VersionText.Text = ModStudio.Core.Localization.UiLanguage.F(ModStudio.Core.Localization.Strings.Splash_Version, v?.ToString(3), DateTime.Now.Year.ToString());
         _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(16), DispatcherPriority.Render, (_, _) => Tick(), Dispatcher);
         _timer.Start();
         Closed += (_, _) => _timer.Stop();

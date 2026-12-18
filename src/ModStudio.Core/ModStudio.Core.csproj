@@ -7,11 +7,24 @@
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>ModStudio.Core</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NeutralLanguage>pt-BR</NeutralLanguage>
     <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="System.IO.Ports" Version="10.0.1" />
+  </ItemGroup>
+
+  <!-- Textos da interface (pt = base; en e es viram assemblies satélites).
+       A classe Strings é gerada na compilação, também fora do Windows. -->
+  <ItemGroup>
+    <EmbeddedResource Update="Localization\Strings.resx">
+      <StronglyTypedFileName>$(IntermediateOutputPath)Strings.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>ModStudio.Core.Localization</StronglyTypedNamespace>
+      <StronglyTypedClassName>Strings</StronglyTypedClassName>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
   </ItemGroup>
 
   <ItemGroup>

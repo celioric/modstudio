@@ -33,7 +33,7 @@ public partial class MainWindow : Window
         if (sender is not FrameworkElement { ContextMenu: { } menu } button) return;
         if (ViewModel.RecentProjects.Count == 0)
         {
-            button.ToolTip = "Nenhum projeto aberto recentemente";
+            button.ToolTip = ModStudio.Core.Localization.Strings.Main_NoRecent;
             return;
         }
         menu.ItemsSource = ViewModel.RecentProjects;

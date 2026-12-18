@@ -19,8 +19,8 @@ public sealed partial class RangeEditorViewModel : DialogViewModel
         _count = "100";
     }
 
-    public override string Title => "Nova faixa de endereços";
-    public override string ConfirmText => "Adicionar";
+    public override string Title => Strings.Range_Title;
+    public override string ConfirmText => Strings.Common_Add;
 
     public IReadOnlyList<Choice<DataTable>> Tables { get; } =
     [
@@ -50,15 +50,15 @@ public sealed partial class RangeEditorViewModel : DialogViewModel
     }
     [ObservableProperty] private string _count;
 
-    public string Hint => "Fora das faixas cadastradas o Slave (Data Server) responde exceção 02 (endereço inválido), como um equipamento real. Sem nenhuma faixa, a tabela inteira é válida.";
+    public string Hint => Strings.Range_Hint;
 
     protected override string? Validate()
     {
-        if (!AddressFormat.TryParse(Start, Table.Value, _notation, out var a)) return "Endereço inicial inválido.";
-        if (!int.TryParse(Count, NumberStyles.Integer, CultureInfo.InvariantCulture, out int n) || n < 1 || n > 10000) return "Quantidade entre 1 e 10000.";
-        if (a + n > 65536) return "A faixa passa do fim da tabela.";
+        if (!AddressFormat.TryParse(Start, Table.Value, _notation, out var a)) return Strings.Range_ErrStart;
+        if (!int.TryParse(Count, NumberStyles.Integer, CultureInfo.InvariantCulture, out int n) || n < 1 || n > 10000) return Strings.Range_ErrCount;
+        if (a + n > 65536) return Strings.Range_ErrEnd;
         if (IsRegister && RegisterCodec.RegisterCount(Format.Value) is var k and > 1 && n % k != 0)
-            return $"Com {Format.Label} cada valor ocupa {k} registradores: use uma quantidade múltipla de {k}.";
+            return UiLanguage.F(Strings.Common_ErrMultiple, Format.Label, k);
         return null;
     }
 

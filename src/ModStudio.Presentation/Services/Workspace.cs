@@ -47,7 +47,7 @@ public sealed class Workspace : IAsyncDisposable
     // ── Projeto ──────────────────────────────────────────────────────────────
 
     public string? ProjectPath { get; private set; }
-    public string  ProjectName { get; private set; } = "Projeto sem nome";
+    public string  ProjectName { get; private set; } = Strings.Ws_Untitled;
     public bool    IsDirty     { get; private set; }
     public event Action? ProjectChanged;
 
@@ -62,7 +62,7 @@ public sealed class Workspace : IAsyncDisposable
     {
         await Devices.LoadAsync(new ProjectFile()).ConfigureAwait(false);
         ProjectPath = null;
-        ProjectName = "Projeto sem nome";
+        ProjectName = Strings.Ws_Untitled;
         IsDirty = false;
         ProjectChanged?.Invoke();
     }

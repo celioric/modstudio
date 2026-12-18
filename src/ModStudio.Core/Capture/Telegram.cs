@@ -90,8 +90,8 @@ public sealed record Telegram
     {
         RtuFrame.TryParse(raw, out var frame);
         var errors = new List<string>();
-        if (frame is null) errors.Add($"Frame RTU com {raw.Length} byte(s) (mínimo {RtuFrame.MinLength}).");
-        else if (!frame.CrcValid) errors.Add($"CRC inválido: recebido 0x{frame.ReceivedCrc:X4}, calculado 0x{frame.ComputedCrc:X4}.");
+        if (frame is null) errors.Add(UiLanguage.F(Strings.Tg_RtuShort, raw.Length, RtuFrame.MinLength));
+        else if (!frame.CrcValid) errors.Add(UiLanguage.F(Strings.Common_BadCrcDetail, frame.ReceivedCrc, frame.ComputedCrc));
         return new Telegram
         {
             Sequence = sequence, Timestamp = timestamp, EndTimestamp = end,

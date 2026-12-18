@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
+using ModStudio.Core.Localization;
 
 namespace ModStudio.App.Views;
 
@@ -18,16 +19,16 @@ public partial class AboutView : UserControl
     /// <summary>O que vai dentro do programa (mesma lista do THIRD-PARTY-NOTICES.md).</summary>
     private static readonly Credit[] ThirdParty =
     [
-        new(".NET, WPF e System.IO.Ports", "MIT", "https://github.com/dotnet/runtime"),
+        new(".NET, WPF, System.IO.Ports", "MIT", "https://github.com/dotnet/runtime"),
         new("CommunityToolkit.Mvvm", "MIT", "https://github.com/CommunityToolkit/dotnet"),
         new("Microsoft.Data.Sqlite", "MIT", "https://github.com/dotnet/efcore"),
         new("SQLitePCLRaw", "Apache-2.0", "https://github.com/ericsink/SQLitePCL.raw"),
-        new("SQLite", "Domínio público", "https://www.sqlite.org/copyright.html"),
+        new("SQLite", Strings.About_PublicDomain, "https://www.sqlite.org/copyright.html"),
         new("SharpPcap", "MIT", "https://github.com/dotpcap/sharppcap"),
         new("PacketDotNet", "MPL-2.0", "https://github.com/dotpcap/packetnet"),
         new("ScottPlot", "MIT", "https://github.com/ScottPlot/ScottPlot"),
-        new("SkiaSharp e HarfBuzzSharp", "MIT", "https://github.com/mono/SkiaSharp"),
-        new("OpenTK e GLWpfControl", "MIT", "https://github.com/opentk/opentk"),
+        new("SkiaSharp, HarfBuzzSharp", "MIT", "https://github.com/mono/SkiaSharp"),
+        new("OpenTK, GLWpfControl", "MIT", "https://github.com/opentk/opentk"),
         new("GLFW", "zlib", "https://www.glfw.org/license.html"),
     ];
 
@@ -52,9 +53,9 @@ public partial class AboutView : UserControl
         if (target.StartsWith("copy:", StringComparison.Ordinal))
         {
             try { Clipboard.SetText(target[5..]); } catch (System.Runtime.InteropServices.ExternalException) { return; }
-            PhoneTile.Label = "COPIADO";
+            PhoneTile.Label = Strings.About_PhoneCopied;
             var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) };
-            t.Tick += (_, _) => { t.Stop(); PhoneTile.Label = "TELEFONE"; };
+            t.Tick += (_, _) => { t.Stop(); PhoneTile.Label = Strings.About_PhoneLabel; };
             t.Start();
             return;
         }

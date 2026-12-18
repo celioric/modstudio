@@ -17,7 +17,7 @@ public sealed partial class DeviceEditorViewModel : DialogViewModel
     public DeviceEditorViewModel(DeviceConfig? existing = null)
     {
         _isNew = existing is null;
-        var c = existing ?? new DeviceConfig { Name = "Novo device" };
+        var c = existing ?? new DeviceConfig { Name = Strings.Dev_NewName };
         _name = c.Name;
         _isMaster = c.Role == DeviceRole.Master;
         _isRtu = c.Transport == TransportKind.Rtu;
@@ -43,8 +43,8 @@ public sealed partial class DeviceEditorViewModel : DialogViewModel
         RefreshPorts();
     }
 
-    public override string Title => _isNew ? "Adicionar device" : "Editar device";
-    public override string ConfirmText => _isNew ? "Adicionar e colocar online" : "Salvar";
+    public override string Title => _isNew ? Strings.Dev_AddTitle : Strings.Dev_EditTitle;
+    public override string ConfirmText => _isNew ? Strings.Dev_AddAndStart : Strings.Common_Save;
     public override double Width => 640;
     public bool IsNew => _isNew;
 
@@ -86,9 +86,9 @@ public sealed partial class DeviceEditorViewModel : DialogViewModel
 
     public IReadOnlyList<RtsChoice> RtsChoices { get; } =
     [
-        new(RtsMode.Off, "Desligado"),
-        new(RtsMode.On, "Ligado sempre"),
-        new(RtsMode.Transmit, "Ligado só ao transmitir"),
+        new(RtsMode.Off, Strings.Rts_Off),
+        new(RtsMode.On, Strings.Rts_On),
+        new(RtsMode.Transmit, Strings.Rts_Transmit),
     ];
 
     /// <summary>Silêncio automático para a velocidade e o formato escolhidos.</summary>
@@ -111,7 +111,7 @@ public sealed partial class DeviceEditorViewModel : DialogViewModel
             try { t = RtuTiming.From(SerialSettings.Parse(SerialFormat, string.IsNullOrWhiteSpace(PortName) ? "COM1" : PortName, BaudRate)); }
             catch (Exception e) when (e is FormatException or ArgumentException) { return ""; }
             var floor = IsMaster ? 5 : 3;
-            return $"Automático: {Ms(AutoSilence.TotalMilliseconds)} ms (t3.5 = {Ms(t.T35.TotalMilliseconds)} ms a {BaudRate} {SerialFormat}, mínimo {floor} ms)";
+            return UiLanguage.F(Strings.Dev_AutoSilence, Ms(AutoSilence.TotalMilliseconds), Ms(t.T35.TotalMilliseconds), BaudRate, SerialFormat, floor);
         }
     }
 
@@ -148,8 +148,8 @@ public sealed partial class DeviceEditorViewModel : DialogViewModel
     public bool IsSlave { get => !IsMaster; set => IsMaster = !value; }
     public bool IsTcp   { get => !IsRtu;    set => IsRtu = !value; }
 
-    public string HostLabel    => IsMaster ? "Endereço IP do Slave (Data Server)" : "Escutar em (IP local; 0.0.0.0 = todas as placas)";
-    public string UnitIdsLabel => IsMaster ? "Unit ID padrão" : "Unit IDs atendidos";
+    public string HostLabel    => IsMaster ? Strings.Dev_HostMaster : Strings.Dev_HostSlave;
+    public string UnitIdsLabel => IsMaster ? Strings.Dev_UnitIdMaster : Strings.Dev_UnitIdsSlave;
 
     public ObservableCollection<string> Ports { get; } = [];
     public IReadOnlyList<int> BaudRates { get; } = [1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200];
@@ -172,7 +172,7 @@ public sealed partial class DeviceEditorViewModel : DialogViewModel
     {
         var err = Validate();
         if (err is not null) { TestOk = false; TestResult = err; return; }
-        TestResult = "Testando…";
+        TestResult = Strings.Dev_Testing;
         try
         {
             if (IsRtu)
@@ -183,59 +183,59 @@ public sealed partial class DeviceEditorViewModel : DialogViewModel
                     using var sp = s.CreatePort();
                     sp.Open();
                 });
-                TestResult = $"{PortName} abriu normalmente.";
+                TestResult = UiLanguage.F(Strings.Dev_TestSerialOk, PortName);
             }
             else if (IsMaster)
             {
                 using var tcp = new TcpClient();
                 using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(3));
                 await tcp.ConnectAsync(Host.Trim(), int.Parse(Port, CultureInfo.InvariantCulture), cts.Token);
-                TestResult = $"Conectou em {Host}:{Port}.";
+                TestResult = UiLanguage.F(Strings.Dev_TestTcpOk, Host, Port);
             }
             else
             {
                 var l = new TcpListener(IPAddress.Parse(Host.Trim()), int.Parse(Port, CultureInfo.InvariantCulture));
                 l.Start();
                 l.Stop();
-                TestResult = $"Porta {Port} livre para escutar.";
+                TestResult = UiLanguage.F(Strings.Dev_TestListenOk, Port);
             }
             TestOk = true;
         }
-        catch (OperationCanceledException) { TestOk = false; TestResult = $"Sem resposta de {Host}:{Port} em 3 s."; }
+        catch (OperationCanceledException) { TestOk = false; TestResult = UiLanguage.F(Strings.Dev_TestNoAnswer, Host, Port); }
         catch (Exception e) when (e is SocketException or IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or FormatException)
         {
             TestOk = false;
-            TestResult = e is UnauthorizedAccessException ? $"{PortName} está em uso por outro programa." : e.Message;
+            TestResult = e is UnauthorizedAccessException ? UiLanguage.F(Strings.Dev_TestInUse, PortName) : e.Message;
         }
     }
 
     protected override string? Validate()
     {
-        if (string.IsNullOrWhiteSpace(Name)) return "Dê um nome ao device.";
-        if (!TryParseIds(UnitIds, out var ids) || ids.Count == 0) return "IDs de Slave (Data Server): números de 0 a 247 separados por vírgula.";
-        if (IsMaster && ids.Count > 1) return "No Master (Data Client), informe um ID só (o padrão das leituras).";
-        if (!int.TryParse(TimeoutMs, out int to) || to is < 10 or > 60000) return "Timeout entre 10 e 60000 ms.";
-        if (!int.TryParse(FaultAfter, out int fa) || fa is < 1 or > 100) return "\"Falha após\" entre 1 e 100 erros seguidos.";
-        if (!int.TryParse(ReconnectSeconds, out int rs) || rs is < 1 or > 3600) return "Intervalo de reconexão entre 1 e 3600 s.";
+        if (string.IsNullOrWhiteSpace(Name)) return Strings.Dev_ErrName;
+        if (!TryParseIds(UnitIds, out var ids) || ids.Count == 0) return Strings.Dev_ErrIds;
+        if (IsMaster && ids.Count > 1) return Strings.Dev_ErrOneId;
+        if (!int.TryParse(TimeoutMs, out int to) || to is < 10 or > 60000) return Strings.Dev_ErrTimeout;
+        if (!int.TryParse(FaultAfter, out int fa) || fa is < 1 or > 100) return Strings.Dev_ErrFaultAfter;
+        if (!int.TryParse(ReconnectSeconds, out int rs) || rs is < 1 or > 3600) return Strings.Dev_ErrReconnect;
         if (IsRtu)
         {
-            if (string.IsNullOrWhiteSpace(PortName)) return "Escolha a porta serial.";
+            if (string.IsNullOrWhiteSpace(PortName)) return Strings.Dev_ErrPort;
             try { SerialSettings.Parse(SerialFormat, PortName, BaudRate); }
-            catch (Exception e) when (e is FormatException or ArgumentException) { return $"Formato serial inválido: {e.Message}"; }
+            catch (Exception e) when (e is FormatException or ArgumentException) { return UiLanguage.F(Strings.Dev_ErrSerialFormat, e.Message); }
             if (!SilenceAuto && (!NumberCulture.TryParse(SilenceMs, out var sil) || sil is < 0.5 or > 1000))
-                return "Avançado: silêncio entre frames de 0.5 a 1000 ms (ou marque Automático).";
+                return Strings.Dev_ErrSilence;
             if (!NumberCulture.TryParse(UsbToleranceMs, out var usb) || usb is < 0 or > 500)
-                return "Avançado: tolerância do conversor USB de 0 a 500 ms.";
+                return Strings.Dev_ErrUsb;
             if (IsMaster && (!int.TryParse(InterRequestDelayMs, out int dl) || dl is < 0 or > 10000))
-                return "Avançado: atraso entre pedidos de 0 a 10000 ms.";
+                return Strings.Dev_ErrInterDelay;
             if (IsMaster && (!int.TryParse(Retries, out int rt) || rt is < 0 or > 10))
-                return "Avançado: tentativas de 0 a 10.";
+                return Strings.Dev_ErrRetries;
         }
         else
         {
-            if (!int.TryParse(Port, out int p) || p is < 1 or > 65535) return "Porta TCP entre 1 e 65535.";
-            if (IsMaster && string.IsNullOrWhiteSpace(Host)) return "Informe o IP ou nome do Slave (Data Server).";
-            if (!IsMaster && !IPAddress.TryParse(Host.Trim(), out _)) return "Escutar em: informe um IP local (0.0.0.0 para todas as placas).";
+            if (!int.TryParse(Port, out int p) || p is < 1 or > 65535) return Strings.Dev_ErrTcpPort;
+            if (IsMaster && string.IsNullOrWhiteSpace(Host)) return Strings.Dev_ErrHost;
+            if (!IsMaster && !IPAddress.TryParse(Host.Trim(), out _)) return Strings.Dev_ErrListen;
         }
         return null;
     }

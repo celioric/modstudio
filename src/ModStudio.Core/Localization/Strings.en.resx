@@ -1,0 +1,706 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Settings_Title" xml:space="preserve"><value>Settings</value></data>
+  <data name="Settings_ErrMaxTelegrams" xml:space="preserve"><value>Telegrams in the list between 1000 and 2000000.</value></data>
+  <data name="Settings_ErrRetention" xml:space="preserve"><value>Chart history: minutes, or 0 to keep everything.</value></data>
+  <data name="Settings_ErrTimeout" xml:space="preserve"><value>Analysis timeout between 10 and 60000 ms.</value></data>
+  <data name="Settings_ErrSlow" xml:space="preserve"><value>Slow response between 0 (off) and 60000 ms.</value></data>
+  <data name="Settings_ConfirmRestartAnalysis" xml:space="preserve"><value>Changing the timeout or slow response restarts the analysis (the current list is cleared). Continue?</value></data>
+  <data name="Settings_SavedAt" xml:space="preserve"><value>Saved at {0}</value></data>
+  <data name="Settings_AssocNone" xml:space="preserve"><value>The .modstudio files do not open with ModStudio yet.</value></data>
+  <data name="Settings_AssocHere" xml:space="preserve"><value>Double-clicking a .modstudio file opens the project in this ModStudio.</value></data>
+  <data name="Settings_AssocOther" xml:space="preserve"><value>The .modstudio files open with another copy of ModStudio: {0}</value></data>
+  <data name="Settings_AssocMissing" xml:space="preserve"><value>The association points to a ModStudio that no longer exists: {0}</value></data>
+  <data name="Settings_AssocDone" xml:space="preserve"><value>Done: double-clicking a .modstudio file opens the project in this ModStudio.</value></data>
+  <data name="Settings_AssocTitle" xml:space="preserve"><value>.modstudio files</value></data>
+  <data name="Settings_AssocWriteError" xml:space="preserve"><value>Could not save the association: {0}</value></data>
+  <data name="Settings_AssocRemoved" xml:space="preserve"><value>Association removed: .modstudio files no longer open with a double-click.</value></data>
+  <data name="Settings_AssocRemoveError" xml:space="preserve"><value>Could not remove the association: {0}</value></data>
+  <data name="Settings_LanguageRestart" xml:space="preserve"><value>The language changes when ModStudio is reopened. Reopen now?</value></data>
+  <data name="Settings_Subtitle" xml:space="preserve"><value>Apply to all projects</value></data>
+  <data name="Settings_Appearance" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Common_Automatic" xml:space="preserve"><value>Automatic</value></data>
+  <data name="Settings_ThemeLight" xml:space="preserve"><value>Light</value></data>
+  <data name="Settings_ThemeDark" xml:space="preserve"><value>Dark</value></data>
+  <data name="Settings_ThemeHint" xml:space="preserve"><value>Automatic follows the Windows app color mode (Settings › Personalization › Colors) and changes with it. Applies immediately.</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Settings_LanguageHint" xml:space="preserve"><value>Automatic follows the Windows language. The change applies when ModStudio is reopened.</value></data>
+  <data name="Settings_Addresses" xml:space="preserve"><value>Addresses</value></data>
+  <data name="Settings_AddrProtocol" xml:space="preserve"><value>Protocol (from 0)</value></data>
+  <data name="Settings_AddrHint" xml:space="preserve"><value>Modicon: holding register 0 is shown as 40001. Protocol: the number sent in the telegram, starting at 0.</value></data>
+  <data name="Settings_Analysis" xml:space="preserve"><value>Analysis</value></data>
+  <data name="Settings_TimeoutLabel" xml:space="preserve"><value>Timeout: request without response after (ms)</value></data>
+  <data name="Settings_SlowLabel" xml:space="preserve"><value>Mark slow response above (ms, 0 = off)</value></data>
+  <data name="Settings_MaxTelegramsLabel" xml:space="preserve"><value>Telegrams kept in the list</value></data>
+  <data name="Settings_PortsLabel" xml:space="preserve"><value>Modbus TCP ports in network capture</value></data>
+  <data name="Settings_ProjectFiles" xml:space="preserve"><value>Project files (.modstudio)</value></data>
+  <data name="Settings_Associate" xml:space="preserve"><value>Open .modstudio with this ModStudio</value></data>
+  <data name="Settings_RemoveAssociation" xml:space="preserve"><value>Remove association</value></data>
+  <data name="Settings_AssociationHint" xml:space="preserve"><value>Applies only to your Windows user and needs no administrator. If you move the .exe to another folder, the association is fixed the next time ModStudio opens.</value></data>
+  <data name="Settings_TempDb" xml:space="preserve"><value>Temporary database (charts)</value></data>
+  <data name="Settings_RetentionLabel" xml:space="preserve"><value>Keep the last (minutes, 0 = all)</value></data>
+  <data name="Settings_SessionFile" xml:space="preserve"><value>This session's file (deleted on close): </value></data>
+  <data name="Settings_PreferencesFile" xml:space="preserve"><value>Preferences: </value></data>
+  <data name="Splash_TempDb" xml:space="preserve"><value>Preparing the temporary database…</value></data>
+  <data name="Splash_Ui" xml:space="preserve"><value>Preparing the interface…</value></data>
+  <data name="Splash_Opening" xml:space="preserve"><value>Opening {0}…</value></data>
+  <data name="About_DataPortable" xml:space="preserve"><value>Portable version: settings and temporary database in {0}</value></data>
+  <data name="About_DataInstalled" xml:space="preserve"><value>Settings in {0}</value></data>
+  <data name="App_StartFailed" xml:space="preserve"><value>ModStudio could not start:
+
+{0}</value></data>
+  <data name="App_UnexpectedError" xml:space="preserve"><value>Unexpected error:
+
+{0}
+
+Details in {1}
+
+ModStudio will stay open; save the project if possible.</value></data>
+  <data name="About_PhoneCopied" xml:space="preserve"><value>COPIED</value></data>
+  <data name="About_PublicDomain" xml:space="preserve"><value>Public domain</value></data>
+  <data name="Main_NoRecent" xml:space="preserve"><value>No recently opened projects</value></data>
+  <data name="Splash_Version" xml:space="preserve"><value>Version {0}  ·  © {1} Softenge</value></data>
+  <data name="Main_AddDeviceTip" xml:space="preserve"><value>Add device: Master (Data Client) or Slave (Data Server), TCP or RTU</value></data>
+  <data name="Common_Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Common_EditEllipsis" xml:space="preserve"><value>Edit…</value></data>
+  <data name="Common_Duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="Common_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Main_RemoveDevice" xml:space="preserve"><value>Remove device</value></data>
+  <data name="Main_Tools" xml:space="preserve"><value>TOOLS</value></data>
+  <data name="Common_New" xml:space="preserve"><value>New</value></data>
+  <data name="Main_NewTip" xml:space="preserve"><value>New project (Ctrl+N)</value></data>
+  <data name="Common_OpenEllipsis" xml:space="preserve"><value>Open…</value></data>
+  <data name="Main_OpenTip" xml:space="preserve"><value>Open .modstudio project (Ctrl+O)</value></data>
+  <data name="Main_Recent" xml:space="preserve"><value>Recent ▾</value></data>
+  <data name="Main_RecentTip" xml:space="preserve"><value>Recently opened projects</value></data>
+  <data name="Common_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Main_SaveTip" xml:space="preserve"><value>Save project (Ctrl+S)</value></data>
+  <data name="Main_SaveTipDirty" xml:space="preserve"><value>Save project (Ctrl+S): there are unsaved changes</value></data>
+  <data name="Main_SaveAs" xml:space="preserve"><value>Save as…</value></data>
+  <data name="Main_SaveAsTip" xml:space="preserve"><value>Save with another name (Ctrl+Shift+S)</value></data>
+  <data name="Splash_Starting" xml:space="preserve"><value>Starting…</value></data>
+  <data name="About_VersionPrefix" xml:space="preserve"><value>Version </value></data>
+  <data name="About_Contact" xml:space="preserve"><value>Contact</value></data>
+  <data name="About_OpenSiteTip" xml:space="preserve"><value>Open the website in the browser</value></data>
+  <data name="About_WriteEmailTip" xml:space="preserve"><value>Write an e-mail</value></data>
+  <data name="About_PhoneName" xml:space="preserve"><value>Phone: +55 47 3054-0222</value></data>
+  <data name="About_PhoneLabel" xml:space="preserve"><value>PHONE</value></data>
+  <data name="About_CopyNumberTip" xml:space="preserve"><value>Copy the number</value></data>
+  <data name="About_NetworkCapture" xml:space="preserve"><value>Network capture</value></data>
+  <data name="About_DownloadNpcap" xml:space="preserve"><value>Download Npcap (npcap.com)</value></data>
+  <data name="About_LicenseTitle" xml:space="preserve"><value>License and credits</value></data>
+  <data name="About_LicenseRun1" xml:space="preserve"><value>ModStudio is free software under the </value></data>
+  <data name="About_LicenseRun2" xml:space="preserve"><value> license. The Softenge brand, names and logos are not part of the license.</value></data>
+  <data name="About_LicenseText" xml:space="preserve"><value>MIT license text</value></data>
+  <data name="About_Notices" xml:space="preserve"><value>Third-party notices</value></data>
+  <data name="About_ThirdParty" xml:space="preserve"><value>Third-party components</value></data>
+  <data name="Common_OpenInBrowser" xml:space="preserve"><value>Open in the browser</value></data>
+  <data name="About_NpcapNote" xml:space="preserve"><value>Npcap has its own license and does not come with ModStudio: install it separately from npcap.com.</value></data>
+  <data name="About_Footer" xml:space="preserve"><value>© 2026 Softenge. Code under the MIT license; Softenge brand reserved.</value></data>
+  <data name="Capture_Subtitle" xml:space="preserve"><value>Passive listening: sends nothing on the bus or the network</value></data>
+  <data name="Capture_Open" xml:space="preserve"><value>Open capture…</value></data>
+  <data name="Capture_OpenTip" xml:space="preserve"><value>Import a .pcap file (Wireshark or exported from here)</value></data>
+  <data name="Capture_Start" xml:space="preserve"><value>Start capture</value></data>
+  <data name="Capture_Stop" xml:space="preserve"><value>Stop capture</value></data>
+  <data name="Capture_PauseTip" xml:space="preserve"><value>Freezes the list for inspection; capture continues</value></data>
+  <data name="Common_PauseList" xml:space="preserve"><value>Pause list</value></data>
+  <data name="Common_ResumeList" xml:space="preserve"><value>Resume list</value></data>
+  <data name="Common_Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Common_ExportMenu" xml:space="preserve"><value>Export ▾</value></data>
+  <data name="Common_ExportTip" xml:space="preserve"><value>Exports what is in the list (with the filter)</value></data>
+  <data name="Capture_SettingsDown" xml:space="preserve"><value>Settings ▾</value></data>
+  <data name="Capture_SettingsUp" xml:space="preserve"><value>Settings ▴</value></data>
+  <data name="Capture_Source" xml:space="preserve"><value>Source</value></data>
+  <data name="Capture_SourceSerial" xml:space="preserve"><value>Serial (Modbus RTU)</value></data>
+  <data name="Capture_SourceNetwork" xml:space="preserve"><value>Network (Modbus TCP)</value></data>
+  <data name="Common_Port" xml:space="preserve"><value>Port</value></data>
+  <data name="Capture_RefreshPorts" xml:space="preserve"><value>Refresh ports</value></data>
+  <data name="Common_Format" xml:space="preserve"><value>Format</value></data>
+  <data name="Capture_SilenceLabel" xml:space="preserve"><value>Silence between frames (ms)</value></data>
+  <data name="Capture_SilenceHint" xml:space="preserve"><value>Empty = standard t3.5. USB converters usually need 5 to 20 ms.</value></data>
+  <data name="Capture_SerialHint" xml:space="preserve"><value>Connect the port in parallel on the RS-485 bus (RX only). The port cannot be open in another program, nor by a device in this list. If frames appear broken, increase the silence between frames: USB converters deliver bytes in blocks and hide the t3.5.</value></data>
+  <data name="Capture_Adapter" xml:space="preserve"><value>Network adapter</value></data>
+  <data name="Capture_RefreshAdapters" xml:space="preserve"><value>Refresh adapters</value></data>
+  <data name="Capture_ServerPorts" xml:space="preserve"><value>Modbus ports (server)</value></data>
+  <data name="Capture_ServerPortsTip" xml:space="preserve"><value>Separate with commas: 502, 1502</value></data>
+  <data name="Capture_Promiscuous" xml:space="preserve"><value>Promiscuous mode (see other devices' traffic on a mirror port)</value></data>
+  <data name="Capture_SwitchHint" xml:space="preserve"><value>On a regular switch the adapter only sees its own traffic. To see the conversation between a PLC and a device, use a mirror port (SPAN) on the switch or a TAP.</value></data>
+  <data name="List_QualityTip" xml:space="preserve"><value>Transactions since start or since Clear. Errors = exception, no response, CRC or invalid response.</value></data>
+  <data name="List_OkRun" xml:space="preserve"><value>OK </value></data>
+  <data name="List_ErrorsRun" xml:space="preserve"><value>  ·  Errors </value></data>
+  <data name="List_FilterTip" xml:space="preserve"><value>E.g.: slave=3 fc=3 addr=40001 channel=PLC — or a hex fragment (01 03 00)</value></data>
+  <data name="List_FilterHint" xml:space="preserve"><value>Filter: slave=3 fc=3 addr=40001 channel=PLC</value></data>
+  <data name="List_AutoScroll" xml:space="preserve"><value>Auto-scroll</value></data>
+  <data name="List_Time" xml:space="preserve"><value>Time</value></data>
+  <data name="List_Channel" xml:space="preserve"><value>Channel</value></data>
+  <data name="List_Dir" xml:space="preserve"><value>Dir.</value></data>
+  <data name="List_Function" xml:space="preserve"><value>Function</value></data>
+  <data name="List_Address" xml:space="preserve"><value>Address</value></data>
+  <data name="List_Response" xml:space="preserve"><value>Response</value></data>
+  <data name="List_State" xml:space="preserve"><value>Status</value></data>
+  <data name="List_SplitterTip" xml:space="preserve"><value>Drag to adjust the width of the details</value></data>
+  <data name="List_Data" xml:space="preserve"><value>Data</value></data>
+  <data name="List_StatsBySlave" xml:space="preserve"><value>Statistics by Slave (Data Server)</value></data>
+  <data name="List_TransShort" xml:space="preserve"><value>Trans.</value></data>
+  <data name="List_ExcShort" xml:space="preserve"><value>Exc.</value></data>
+  <data name="List_ExcTip" xml:space="preserve"><value>Exception responses</value></data>
+  <data name="List_Avg" xml:space="preserve"><value>Avg.</value></data>
+  <data name="List_AvgTip" xml:space="preserve"><value>Average response time</value></data>
+  <data name="Analysis_PauseTip" xml:space="preserve"><value>Freezes the list for inspection; recording continues</value></data>
+  <data name="Common_ExportCsv" xml:space="preserve"><value>Export CSV</value></data>
+  <data name="Common_ExportPcap" xml:space="preserve"><value>Export pcap</value></data>
+  <data name="Common_ForWireshark" xml:space="preserve"><value>To open in Wireshark</value></data>
+  <data name="Analysis_ErrorsRun" xml:space="preserve"><value> errors</value></data>
+  <data name="Stats_Reset" xml:space="preserve"><value>Reset</value></data>
+  <data name="Stats_ResetTip" xml:space="preserve"><value>Resets the statistics and the analysis list</value></data>
+  <data name="Stats_Transactions" xml:space="preserve"><value>Transactions</value></data>
+  <data name="Stats_Exceptions" xml:space="preserve"><value>Exceptions</value></data>
+  <data name="Stats_Invalid" xml:space="preserve"><value>Invalid</value></data>
+  <data name="Stats_Success" xml:space="preserve"><value>Success</value></data>
+  <data name="Stats_RespMin" xml:space="preserve"><value>Resp. min.</value></data>
+  <data name="Stats_RespAvg" xml:space="preserve"><value>Resp. avg.</value></data>
+  <data name="Stats_RespMax" xml:space="preserve"><value>Resp. max.</value></data>
+  <data name="Stats_TopFunctions" xml:space="preserve"><value>Most used functions</value></data>
+  <data name="Stats_TopExceptions" xml:space="preserve"><value>Most common exceptions</value></data>
+  <data name="Stats_TotalRun" xml:space="preserve"><value>Total: </value></data>
+  <data name="Stats_TransRun" xml:space="preserve"><value> transactions · </value></data>
+  <data name="Stats_SuccessRun" xml:space="preserve"><value> success · </value></data>
+  <data name="Stats_TimeoutsRun" xml:space="preserve"><value> timeouts · </value></data>
+  <data name="Stats_ExcAvgRun" xml:space="preserve"><value> exceptions · average response </value></data>
+  <data name="Query_BadSlave" xml:space="preserve"><value>Invalid Slave (Data Server): {0}</value></data>
+  <data name="Query_BadFunction" xml:space="preserve"><value>Invalid function: {0}</value></data>
+  <data name="Query_BadAddress" xml:space="preserve"><value>Invalid address: {0}</value></data>
+  <data name="Map_NewPoll" xml:space="preserve"><value>New read</value></data>
+  <data name="Map_EditPoll" xml:space="preserve"><value>Edit read…</value></data>
+  <data name="Map_RemovePoll" xml:space="preserve"><value>Remove read</value></data>
+  <data name="Map_WriteValue" xml:space="preserve"><value>Write value…</value></data>
+  <data name="Map_SendToChart" xml:space="preserve"><value>Send to chart</value></data>
+  <data name="Map_SendToChartTip" xml:space="preserve"><value>Sends the selected addresses (or all) to Charts</value></data>
+  <data name="Map_Errors" xml:space="preserve"><value>Errors</value></data>
+  <data name="Map_LastResponse" xml:space="preserve"><value>Last response</value></data>
+  <data name="Map_UnitIdTip" xml:space="preserve"><value>Unit ID of the Slave (Data Server) queried by this read</value></data>
+  <data name="Map_TagMenu" xml:space="preserve"><value>Name, format and unit…</value></data>
+  <data name="Map_ViewBits" xml:space="preserve"><value>View bits (word / dword)</value></data>
+  <data name="Common_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Common_Value" xml:space="preserve"><value>Value</value></data>
+  <data name="Common_Unit" xml:space="preserve"><value>Unit</value></data>
+  <data name="Map_Changed" xml:space="preserve"><value>Changed</value></data>
+  <data name="Map_Empty" xml:space="preserve"><value>To add reads for this device use the New read button</value></data>
+  <data name="Map_BitsOf" xml:space="preserve"><value>Bits of </value></data>
+  <data name="Map_WordTip" xml:space="preserve"><value>16 bits of the register</value></data>
+  <data name="Map_DWordTip" xml:space="preserve"><value>32 bits: this register and the next</value></data>
+  <data name="Map_SwapWords" xml:space="preserve"><value>Swapped words (CDAB)</value></data>
+  <data name="Map_SwapWordsTip" xml:space="preserve"><value>Checked: the low word (bits 15–0) is in the first register</value></data>
+  <data name="Common_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Map_HexRun" xml:space="preserve"><value>Hex </value></data>
+  <data name="Map_UnsignedRun" xml:space="preserve"><value>   Unsigned </value></data>
+  <data name="Map_SignedRun" xml:space="preserve"><value>   Signed </value></data>
+  <data name="Map_Hint" xml:space="preserve"><value>Double-click a value to write to the register. Right-click: name, format (16/32/64 bits, float, word order), scale and unit. The orange background marks what changed in the last read.</value></data>
+  <data name="Slave_ImportMap" xml:space="preserve"><value>Import map (CSV)…</value></data>
+  <data name="Slave_ImportMapTip" xml:space="preserve"><value>Columns: Tabela;Endereco;Valor;Nome (table HR, IR, CO or DI; address from 0)</value></data>
+  <data name="Slave_ExportMap" xml:space="preserve"><value>Export map</value></data>
+  <data name="Slave_RangesOf" xml:space="preserve"><value>Address ranges of </value></data>
+  <data name="Slave_ClearRanges" xml:space="preserve"><value>Delete ranges of this table</value></data>
+  <data name="Slave_Hint" xml:space="preserve"><value>Click a value to edit it; it applies immediately for the Masters (Data Clients). Right-click: name and format, simulation. Orange = just written by a Master (Data Client).</value></data>
+  <data name="Slave_SimulationMenu" xml:space="preserve"><value>Simulation…</value></data>
+  <data name="Slave_Simulation" xml:space="preserve"><value>Simulation</value></data>
+  <data name="Slave_Read" xml:space="preserve"><value>Read</value></data>
+  <data name="Slave_Written" xml:space="preserve"><value>Written</value></data>
+  <data name="Slave_Behavior" xml:space="preserve"><value>Behavior</value></data>
+  <data name="Slave_ResponseDelay" xml:space="preserve"><value>Response delay (ms)</value></data>
+  <data name="Slave_ForceException" xml:space="preserve"><value>Respond with exception</value></data>
+  <data name="Slave_IgnoreRequests" xml:space="preserve"><value>Ignore requests (%)</value></data>
+  <data name="Slave_IgnoreTip" xml:space="preserve"><value>Simulates timeout: the Slave (Data Server) stays silent for this fraction of requests</value></data>
+  <data name="Slave_CorruptCrc" xml:space="preserve"><value>Corrupt CRC (%)</value></data>
+  <data name="Slave_BehaviorHint" xml:space="preserve"><value>Outside the registered ranges the Slave (Data Server) responds with exception 02. Everything here applies immediately, with the Slave (Data Server) online.</value></data>
+  <data name="Slave_ConnectedMasters" xml:space="preserve"><value>Connected Masters (Data Clients)</value></data>
+  <data name="Slave_SinceRun" xml:space="preserve"><value>since </value></data>
+  <data name="Slave_NoMasters" xml:space="preserve"><value>No TCP Master (Data Client) connected now (RTU has no connections: see the requests below).</value></data>
+  <data name="Slave_LastRequests" xml:space="preserve"><value>Last requests</value></data>
+  <data name="Chart_AddSeries" xml:space="preserve"><value>Add series</value></data>
+  <data name="Chart_ExportCsvTip" xml:space="preserve"><value>Exports the visible range, with all samples</value></data>
+  <data name="Chart_Png" xml:space="preserve"><value>PNG image</value></data>
+  <data name="Chart_PngTip" xml:space="preserve"><value>Saves the chart with the readings table below</value></data>
+  <data name="Chart_BackTip" xml:space="preserve"><value>Go back one time window</value></data>
+  <data name="Chart_PauseTip" xml:space="preserve"><value>Pause or resume live scrolling (recording continues)</value></data>
+  <data name="Chart_ForwardTip" xml:space="preserve"><value>Go forward one time window (back to live when reaching the present)</value></data>
+  <data name="Chart_Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Chart_TimeTip" xml:space="preserve"><value>Width of the time window (Enter applies). Does not change the read rate.</value></data>
+  <data name="Chart_Period" xml:space="preserve"><value>Period…</value></data>
+  <data name="Chart_PeriodTip" xml:space="preserve"><value>Choose start and end (date and time) of the range shown</value></data>
+  <data name="Chart_All" xml:space="preserve"><value>All</value></data>
+  <data name="Chart_AllTip" xml:space="preserve"><value>Shows the whole recorded period of the chart series (pauses live)</value></data>
+  <data name="Chart_ZoomOutTip" xml:space="preserve"><value>Zoom out (also: mouse wheel)</value></data>
+  <data name="Chart_ZoomInTip" xml:space="preserve"><value>Zoom in (also: mouse wheel)</value></data>
+  <data name="Chart_ZoomArea" xml:space="preserve"><value>Area zoom</value></data>
+  <data name="Chart_ZoomAreaTip" xml:space="preserve"><value>Drag a rectangle with the left button to zoom into that range (pauses live)</value></data>
+  <data name="Chart_Fit" xml:space="preserve"><value>Fit</value></data>
+  <data name="Chart_FitTip" xml:space="preserve"><value>Returns to live, at the Time field width, and readjusts the axes</value></data>
+  <data name="Chart_Cursors" xml:space="preserve"><value>Cursors</value></data>
+  <data name="Chart_CursorsTip" xml:space="preserve"><value>Shows or hides the two reading cursors. Drag lines 1 and 2 to measure; the readings appear in the table.</value></data>
+  <data name="Chart_Grid" xml:space="preserve"><value>Grid</value></data>
+  <data name="Chart_GridTip" xml:space="preserve"><value>Show or hide the grid</value></data>
+  <data name="Chart_Empty" xml:space="preserve"><value>No series in the chart. Use "Add series", or "Send to chart" in the Memory Map. Every address read by a device or seen in the capture becomes a series.</value></data>
+  <data name="Chart_Series" xml:space="preserve"><value>Series</value></data>
+  <data name="Chart_RemoveAll" xml:space="preserve"><value>Remove all</value></data>
+  <data name="Chart_SeriesCol" xml:space="preserve"><value>Series</value></data>
+  <data name="Chart_Current" xml:space="preserve"><value>Current</value></data>
+  <data name="Chart_Min" xml:space="preserve"><value>Min</value></data>
+  <data name="Chart_VisibleRangeTip" xml:space="preserve"><value>Of the visible range</value></data>
+  <data name="Chart_Max" xml:space="preserve"><value>Max</value></data>
+  <data name="Chart_InvertTip" xml:space="preserve"><value>Inverts the sign of the series</value></data>
+  <data name="Chart_ShowSeriesTip" xml:space="preserve"><value>Show or hide the series</value></data>
+  <data name="Chart_ColorTip" xml:space="preserve"><value>Choose the color</value></data>
+  <data name="Chart_InvertMenu" xml:space="preserve"><value>Invert the sign of this series (×−1)</value></data>
+  <data name="Chart_RemoveFromChart" xml:space="preserve"><value>Remove from chart</value></data>
+  <data name="Device_Mode" xml:space="preserve"><value>Mode</value></data>
+  <data name="Device_MasterTip" xml:space="preserve"><value>The tool queries the device (client)</value></data>
+  <data name="Device_SlaveTip" xml:space="preserve"><value>The tool simulates a device (server)</value></data>
+  <data name="Device_Transport" xml:space="preserve"><value>Transport</value></data>
+  <data name="Device_IgnoreEcho" xml:space="preserve"><value>Ignore echo</value></data>
+  <data name="Device_IgnoreEchoTip" xml:space="preserve"><value>2-wire RS-485 without echo suppression: discards the own request that comes back</value></data>
+  <data name="Device_UnitIdsTip" xml:space="preserve"><value>E.g.: 1 or 1, 2, 5-8</value></data>
+  <data name="Device_FaultAfter" xml:space="preserve"><value>Fault after (consecutive errors)</value></data>
+  <data name="Device_Reconnect" xml:space="preserve"><value>Reconnect automatically every</value></data>
+  <data name="Device_ReconnectSuffix" xml:space="preserve"><value>s when it drops</value></data>
+  <data name="Device_AdvancedTip" xml:space="preserve"><value>Serial timings and signals. Change only if the device or converter requires it.</value></data>
+  <data name="Device_AdvancedDown" xml:space="preserve"><value>Advanced ▾</value></data>
+  <data name="Device_AdvancedUp" xml:space="preserve"><value>Advanced ▴</value></data>
+  <data name="Device_Silence" xml:space="preserve"><value>Silence between frames (ms)</value></data>
+  <data name="Device_SilenceAutoTip" xml:space="preserve"><value>3.5 characters (t3.5) with a minimum for the Windows serial port</value></data>
+  <data name="Device_SilenceTip" xml:space="preserve"><value>Line pause that marks the end of a frame</value></data>
+  <data name="Device_UsbTolerance" xml:space="preserve"><value>USB converter tolerance (ms)</value></data>
+  <data name="Device_UsbToleranceTip" xml:space="preserve"><value>Extra wait when a frame arrives split (USB converters deliver in blocks)</value></data>
+  <data name="Device_InterRequest" xml:space="preserve"><value>Delay between requests (ms)</value></data>
+  <data name="Device_InterRequestTip" xml:space="preserve"><value>Minimum pause before each request. 0 = t3.5 only</value></data>
+  <data name="Device_Retries" xml:space="preserve"><value>Retries before counting an error</value></data>
+  <data name="Device_RetriesTip" xml:space="preserve"><value>Repeats the read after a timeout or bad CRC. 0 = no retry</value></data>
+  <data name="Device_RtsTip" xml:space="preserve"><value>RS-485 converters that switch transmission with RTS: On only while transmitting</value></data>
+  <data name="Device_DtrOn" xml:space="preserve"><value>DTR on</value></data>
+  <data name="Device_DtrTip" xml:space="preserve"><value>Some converters are powered from DTR</value></data>
+  <data name="Device_RestoreDefaults" xml:space="preserve"><value>Restore defaults</value></data>
+  <data name="Device_TestConnection" xml:space="preserve"><value>Test connection</value></data>
+  <data name="Poll_NameOptional" xml:space="preserve"><value>Name (optional)</value></data>
+  <data name="Poll_SlaveId" xml:space="preserve"><value>Slave (Data Server) ID</value></data>
+  <data name="Poll_StartAddress" xml:space="preserve"><value>Start address</value></data>
+  <data name="Poll_Quantity" xml:space="preserve"><value>Quantity</value></data>
+  <data name="Poll_Cycle" xml:space="preserve"><value>Cycle (ms)</value></data>
+  <data name="Poll_FormatTip" xml:space="preserve"><value>Applies to all registers of the read; each address can still be adjusted in the table</value></data>
+  <data name="Poll_ByteOrder" xml:space="preserve"><value>Byte order</value></data>
+  <data name="Poll_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Tag_Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Tag_Scale" xml:space="preserve"><value>Scale (×)</value></data>
+  <data name="Tag_ScaleTip" xml:space="preserve"><value>E.g.: 0.1 for a value stored in tenths</value></data>
+  <data name="Tag_Decimals" xml:space="preserve"><value>Decimal places</value></data>
+  <data name="Tag_DecimalsTip" xml:space="preserve"><value>Empty = automatic</value></data>
+  <data name="Tag_Hint" xml:space="preserve"><value>Displayed value = raw × scale + offset. 32- and 64-bit types use the following addresses.</value></data>
+  <data name="Sim_Variation" xml:space="preserve"><value>Variation</value></data>
+  <data name="Sim_Minimum" xml:space="preserve"><value>Minimum</value></data>
+  <data name="Sim_Maximum" xml:space="preserve"><value>Maximum</value></data>
+  <data name="Sim_Period" xml:space="preserve"><value>Period (s)</value></data>
+  <data name="Range_Table" xml:space="preserve"><value>Table</value></data>
+  <data name="Range_FormatTip" xml:space="preserve"><value>Applies to all registers of the range; each address can still be adjusted in the table</value></data>
+  <data name="Period_From" xml:space="preserve"><value>From</value></data>
+  <data name="Period_To" xml:space="preserve"><value>To</value></data>
+  <data name="Series_SearchTip" xml:space="preserve"><value>Search by name, device or address</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="About_NpcapInstalled" xml:space="preserve"><value>Npcap installed ({0} network adapters).</value></data>
+  <data name="About_NpcapMissing" xml:space="preserve"><value>Npcap not installed: Modbus TCP capture is disabled. Everything else works normally.</value></data>
+  <data name="Analysis_CapturedTitle" xml:space="preserve"><value>Captured telegrams</value></data>
+  <data name="Analysis_Title" xml:space="preserve"><value>Modbus Telegrams</value></data>
+  <data name="Filter_All" xml:space="preserve"><value>All</value></data>
+  <data name="Filter_Errors" xml:space="preserve"><value>Errors only</value></data>
+  <data name="Analysis_Count" xml:space="preserve"><value>{0} of {1} telegrams</value></data>
+  <data name="Analysis_Rate" xml:space="preserve"><value>{0} telegrams/s</value></data>
+  <data name="Analysis_Storage" xml:space="preserve"><value>Temporary database: {0} MB</value></data>
+  <data name="Analysis_ClearCaptureTitle" xml:space="preserve"><value>Clear capture</value></data>
+  <data name="Analysis_ClearCaptureAsk" xml:space="preserve"><value>Delete the list of captured telegrams? The chart history is kept.</value></data>
+  <data name="Analysis_ClearTitle" xml:space="preserve"><value>Clear analysis</value></data>
+  <data name="Analysis_ClearAsk" xml:space="preserve"><value>Delete the telegram list and the statistics? The Capture list is also deleted; the chart history is kept.</value></data>
+  <data name="Capture_OpenFilter" xml:space="preserve"><value>pcap captures (*.pcap;*.cap)|*.pcap;*.cap|All files (*.*)|*.*</value></data>
+  <data name="Capture_OpenTitle" xml:space="preserve"><value>Open capture</value></data>
+  <data name="Capture_NoTelegrams" xml:space="preserve"><value>No Modbus telegram found in the file.</value></data>
+  <data name="Common_ListEmpty" xml:space="preserve"><value>The list is empty.</value></data>
+  <data name="Analysis_ExportPcapTitle" xml:space="preserve"><value>Export pcap (Wireshark)</value></data>
+  <data name="Analysis_ExportPcapTwo" xml:space="preserve"><value>The list has RTU and TCP. Two files were saved:
+{0}-rtu.pcap
+{0}-tcp.pcap</value></data>
+  <data name="Bits_NoSecond" xml:space="preserve"><value>The next address is not part of this read: word only.</value></data>
+  <data name="Capture_Title" xml:space="preserve"><value>Capture (sniffer)</value></data>
+  <data name="Capture_NoAdapters" xml:space="preserve"><value>Npcap found no network adapters.</value></data>
+  <data name="Capture_NpcapMissing" xml:space="preserve"><value>Npcap not installed. Network capture (Modbus TCP) needs it; the rest of the program works without it. During installation, check "WinPcap API-compatible mode".</value></data>
+  <data name="Capture_Tab" xml:space="preserve"><value>Capture</value></data>
+  <data name="Capture_ChoosePort" xml:space="preserve"><value>Choose the serial port.</value></data>
+  <data name="Capture_BadSilence" xml:space="preserve"><value>Silence between frames: 0.5 to 1000 ms, or empty.</value></data>
+  <data name="Capture_Active" xml:space="preserve"><value>Capture running · {0}</value></data>
+  <data name="Capture_ChooseAdapter" xml:space="preserve"><value>Choose the network adapter.</value></data>
+  <data name="Capture_ActiveNet" xml:space="preserve"><value>Capture running · {0} · ports {1}</value></data>
+  <data name="Capture_PortBusy" xml:space="preserve"><value>{0} is in use by another program (a device in this list counts too).</value></data>
+  <data name="Capture_Stopped" xml:space="preserve"><value>Capture stopped</value></data>
+  <data name="Capture_Bytes" xml:space="preserve"><value>{0} bytes</value></data>
+  <data name="Capture_Packets" xml:space="preserve"><value>{0} packets, {1} dropped</value></data>
+  <data name="Capture_Counters" xml:space="preserve"><value>{0} telegrams · {1} · {2}</value></data>
+  <data name="Chart_Title" xml:space="preserve"><value>Trend charts</value></data>
+  <data name="Chart_Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="Chart_Live" xml:space="preserve"><value>Live</value></data>
+  <data name="Chart_StatusLive" xml:space="preserve"><value>● LIVE</value></data>
+  <data name="Chart_StatusPaused" xml:space="preserve"><value>❚❚ PAUSED</value></data>
+  <data name="Chart_Info" xml:space="preserve"><value>{0} of {1} series · window {2} · {3} points loaded</value></data>
+  <data name="Chart_NoVisible" xml:space="preserve"><value>No visible series.</value></data>
+  <data name="Chart_SaveImage" xml:space="preserve"><value>Save image</value></data>
+  <data name="Table_Title" xml:space="preserve"><value>Memory map</value></data>
+  <data name="Table_SelectMaster" xml:space="preserve"><value>Select a Master (Data Client) device in the sidebar, or add one.</value></data>
+  <data name="Table_IsSlave" xml:space="preserve"><value>"{0}" is a simulated Slave (Data Server). Its values are on the Slave (Data Server) simulator screen.</value></data>
+  <data name="Table_Subtitle" xml:space="preserve"><value>Cyclic reads of the Master (Data Client) device</value></data>
+  <data name="Table_PartOf" xml:space="preserve"><value>↳ part of {0}</value></data>
+  <data name="Fmt_Signed" xml:space="preserve"><value>Signed integer</value></data>
+  <data name="Fmt_Unsigned" xml:space="preserve"><value>Unsigned</value></data>
+  <data name="Fmt_Hex" xml:space="preserve"><value>Hexadecimal</value></data>
+  <data name="Fmt_Binary" xml:space="preserve"><value>Binary</value></data>
+  <data name="Table_NotSent" xml:space="preserve"><value>Read not sent: {0}</value></data>
+  <data name="Table_ExceptionOf" xml:space="preserve"><value>Exception {0}</value></data>
+  <data name="Table_Exception" xml:space="preserve"><value>Exception</value></data>
+  <data name="Table_Timeout" xml:space="preserve"><value>No response (timeout)</value></data>
+  <data name="Table_BadCrc" xml:space="preserve"><value>Response with bad CRC</value></data>
+  <data name="Table_RemoveRead" xml:space="preserve"><value>Remove read</value></data>
+  <data name="Table_RemoveReadAsk" xml:space="preserve"><value>Remove the read "{0}"?</value></data>
+  <data name="Table_WriteValue" xml:space="preserve"><value>Write value</value></data>
+  <data name="Table_MustBeOnline" xml:space="preserve"><value>"{0}" must be online to write.</value></data>
+  <data name="Table_WriteOk" xml:space="preserve"><value>Write confirmed in {0:0} ms.</value></data>
+  <data name="Table_WriteBroadcast" xml:space="preserve"><value>Broadcast sent (no response, as the standard requires).</value></data>
+  <data name="Table_WriteRefused" xml:space="preserve"><value>The Slave (Data Server) refused: exception {0}.</value></data>
+  <data name="Table_WriteTimeout" xml:space="preserve"><value>No response from the Slave (Data Server): timeout.</value></data>
+  <data name="Common_FailedWith" xml:space="preserve"><value>Failed: {0}</value></data>
+  <data name="Dev_TurnOff" xml:space="preserve"><value>Turn off {0}</value></data>
+  <data name="Dev_TurnOn" xml:space="preserve"><value>Put {0} online</value></data>
+  <data name="Dev_OnlineSince" xml:space="preserve"><value>Online since {0:HH:mm:ss}</value></data>
+  <data name="Dev_Online" xml:space="preserve"><value>Online</value></data>
+  <data name="Dev_Connecting" xml:space="preserve"><value>Connecting…</value></data>
+  <data name="Dev_FaultRetry" xml:space="preserve"><value>Fault · retrying every {0:0} s</value></data>
+  <data name="Dev_Fault" xml:space="preserve"><value>Fault</value></data>
+  <data name="Dev_Offline" xml:space="preserve"><value>Offline</value></data>
+  <data name="Dev_TcpPort" xml:space="preserve"><value>TCP · port {0}</value></data>
+  <data name="Main_ProjectFilter" xml:space="preserve"><value>ModStudio project (*.modstudio)|*.modstudio|All files (*.*)|*.*</value></data>
+  <data name="Nav_Telegrams" xml:space="preserve"><value>Modbus telegrams</value></data>
+  <data name="Nav_Charts" xml:space="preserve"><value>Charts</value></data>
+  <data name="Nav_Capture" xml:space="preserve"><value>Capture (sniffer)</value></data>
+  <data name="Nav_Statistics" xml:space="preserve"><value>Statistics</value></data>
+  <data name="Nav_Slave" xml:space="preserve"><value>Slave (Data Server) simulator</value></data>
+  <data name="Nav_Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Main_StorageFailed" xml:space="preserve"><value>Failed to write the temporary database: {0}</value></data>
+  <data name="Main_CopySuffix" xml:space="preserve"><value> (copy)</value></data>
+  <data name="Main_RemoveDeviceAsk" xml:space="preserve"><value>Remove "{0}" from the project? Its reads, tags and map go with it.</value></data>
+  <data name="Main_ProjectChanged" xml:space="preserve"><value>Project changed</value></data>
+  <data name="Main_SaveChangesAsk" xml:space="preserve"><value>Save the changes to "{0}" before continuing?</value></data>
+  <data name="Main_OpenProject" xml:space="preserve"><value>Open project</value></data>
+  <data name="Main_OpenFailed" xml:space="preserve"><value>Could not open {0}:
+{1}</value></data>
+  <data name="Main_SaveProject" xml:space="preserve"><value>Save project</value></data>
+  <data name="Main_DefaultProjectName" xml:space="preserve"><value>Project</value></data>
+  <data name="Slave_Never" xml:space="preserve"><value>Never</value></data>
+  <data name="Exc_01" xml:space="preserve"><value>01 Illegal function</value></data>
+  <data name="Exc_02" xml:space="preserve"><value>02 Illegal address</value></data>
+  <data name="Exc_03" xml:space="preserve"><value>03 Illegal value</value></data>
+  <data name="Exc_04" xml:space="preserve"><value>04 Slave (Data Server) failure</value></data>
+  <data name="Exc_06" xml:space="preserve"><value>06 Slave (Data Server) busy</value></data>
+  <data name="Slave_SelectSlave" xml:space="preserve"><value>Select a Slave (Data Server) device in the sidebar, or add one in "Slave (Data Server)" mode.</value></data>
+  <data name="Slave_IsMaster" xml:space="preserve"><value>"{0}" is a Master (Data Client). Its reads are on the Memory map.</value></data>
+  <data name="Slave_Ranges" xml:space="preserve"><value>Ranges: {0}</value></data>
+  <data name="Slave_NoRanges" xml:space="preserve"><value>No ranges defined: the whole table answers. Showing the first {0} addresses.</value></data>
+  <data name="Slave_BadCrcFrame" xml:space="preserve"><value>frame with bad CRC</value></data>
+  <data name="Slave_BadFrame" xml:space="preserve"><value>invalid frame</value></data>
+  <data name="Slave_RangesTitle" xml:space="preserve"><value>Ranges</value></data>
+  <data name="Slave_ClearRangesAsk" xml:space="preserve"><value>Delete the ranges of {0}? The whole table answers again.</value></data>
+  <data name="Slave_ErrDelay" xml:space="preserve"><value>Delay between 0 and 60000 ms.</value></data>
+  <data name="Slave_ErrIgnore" xml:space="preserve"><value>Ignore requests: 0 to 100 %.</value></data>
+  <data name="Slave_ErrCorrupt" xml:space="preserve"><value>Corrupt CRC: 0 to 100 %.</value></data>
+  <data name="Slave_MapFileSuffix" xml:space="preserve"><value>-map.csv</value></data>
+  <data name="Slave_ImportMapTitle" xml:space="preserve"><value>Import map</value></data>
+  <data name="Slave_MapFilter" xml:space="preserve"><value>CSV (*.csv;*.txt)|*.csv;*.txt|All files (*.*)|*.*</value></data>
+  <data name="Slave_Line" xml:space="preserve"><value>line {0}</value></data>
+  <data name="Slave_Imported" xml:space="preserve"><value>{0} addresses imported.</value></data>
+  <data name="Slave_Ignored" xml:space="preserve"><value> Lines skipped: {0}.</value></data>
+  <data name="Stats_Title" xml:space="preserve"><value>Statistics</value></data>
+  <data name="Stats_In" xml:space="preserve"><value> in {0}</value></data>
+  <data name="Stats_Summary" xml:space="preserve"><value>{0} telegrams, {1} bytes{2}. Frame errors: {3}.</value></data>
+  <data name="Det_Title" xml:space="preserve"><value>Telegram #{0}</value></data>
+  <data name="Det_Request" xml:space="preserve"><value>Request</value></data>
+  <data name="Det_Response" xml:space="preserve"><value>Response</value></data>
+  <data name="Det_UnknownDir" xml:space="preserve"><value>Unknown direction</value></data>
+  <data name="Det_SlaveAddress" xml:space="preserve"><value>Slave (Data Server) address</value></data>
+  <data name="Det_FunctionCode" xml:space="preserve"><value>Function code</value></data>
+  <data name="Det_CrcLowFirst" xml:space="preserve"><value>CRC-16 (low byte first)</value></data>
+  <data name="Det_ExceptionCode" xml:space="preserve"><value>Exception code</value></data>
+  <data name="Det_Byte" xml:space="preserve"><value>Byte {0}: {1}</value></data>
+  <data name="Src_Captured" xml:space="preserve"><value>Passive capture</value></data>
+  <data name="Src_MasterTx" xml:space="preserve"><value>Sent by the Master (Data Client)</value></data>
+  <data name="Src_MasterRx" xml:space="preserve"><value>Received by the Master (Data Client)</value></data>
+  <data name="Src_SlaveRx" xml:space="preserve"><value>Received by the Slave (Data Server)</value></data>
+  <data name="Src_SlaveTx" xml:space="preserve"><value>Sent by the Slave (Data Server)</value></data>
+  <data name="Det_Function" xml:space="preserve"><value>Function</value></data>
+  <data name="Det_StartAddress" xml:space="preserve"><value>Start address</value></data>
+  <data name="Det_WriteAddress" xml:space="preserve"><value>Write address</value></data>
+  <data name="Det_WriteQuantity" xml:space="preserve"><value>Quantity written</value></data>
+  <data name="Det_SubFunction" xml:space="preserve"><value>Sub-function</value></data>
+  <data name="Det_Values" xml:space="preserve"><value>Values ({0})</value></data>
+  <data name="Det_CrcValid" xml:space="preserve"><value>0x{0:X4} · valid</value></data>
+  <data name="Det_CrcBad" xml:space="preserve"><value>received 0x{0:X4}, computed 0x{1:X4}</value></data>
+  <data name="Det_Transaction" xml:space="preserve"><value>Transaction</value></data>
+  <data name="Det_ResponseTime" xml:space="preserve"><value>Response time</value></data>
+  <data name="Det_BusDuration" xml:space="preserve"><value>Time on the bus</value></data>
+  <data name="Det_SilenceBefore" xml:space="preserve"><value>Silence before</value></data>
+  <data name="Det_Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Det_Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Row_FrameError" xml:space="preserve"><value>Frame error</value></data>
+  <data name="Row_Exception" xml:space="preserve"><value>Exception</value></data>
+  <data name="Row_NoResponse" xml:space="preserve"><value>No response</value></data>
+  <data name="Row_Late" xml:space="preserve"><value>Late</value></data>
+  <data name="Row_BadCrc" xml:space="preserve"><value>Bad CRC</value></data>
+  <data name="Row_Invalid" xml:space="preserve"><value>Invalid</value></data>
+  <data name="Row_NoRequest" xml:space="preserve"><value>No request</value></data>
+  <data name="Row_ExceptionFn" xml:space="preserve"><value>{0:X2} Exception ({1})</value></data>
+  <data name="An_Slow" xml:space="preserve"><value>Slow response: {0:0.0} ms.</value></data>
+  <data name="An_Unsolicited" xml:space="preserve"><value>Response without a matching request.</value></data>
+  <data name="Dev_NewName" xml:space="preserve"><value>New device</value></data>
+  <data name="Dev_AddTitle" xml:space="preserve"><value>Add device</value></data>
+  <data name="Dev_EditTitle" xml:space="preserve"><value>Edit device</value></data>
+  <data name="Dev_AddAndStart" xml:space="preserve"><value>Add and put online</value></data>
+  <data name="Rts_Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Rts_On" xml:space="preserve"><value>Always on</value></data>
+  <data name="Rts_Transmit" xml:space="preserve"><value>On only while transmitting</value></data>
+  <data name="Dev_AutoSilence" xml:space="preserve"><value>Automatic: {0} ms (t3.5 = {1} ms at {2} {3}, minimum {4} ms)</value></data>
+  <data name="Dev_HostMaster" xml:space="preserve"><value>Slave (Data Server) IP address</value></data>
+  <data name="Dev_HostSlave" xml:space="preserve"><value>Listen on (local IP; 0.0.0.0 = all adapters)</value></data>
+  <data name="Dev_UnitIdMaster" xml:space="preserve"><value>Default Unit ID</value></data>
+  <data name="Dev_UnitIdsSlave" xml:space="preserve"><value>Unit IDs served</value></data>
+  <data name="Dev_TestSerialOk" xml:space="preserve"><value>{0} opened normally.</value></data>
+  <data name="Dev_TestTcpOk" xml:space="preserve"><value>Connected to {0}:{1}.</value></data>
+  <data name="Dev_TestListenOk" xml:space="preserve"><value>Port {0} is free to listen on.</value></data>
+  <data name="Dev_TestNoAnswer" xml:space="preserve"><value>No answer from {0}:{1} in 3 s.</value></data>
+  <data name="Dev_TestInUse" xml:space="preserve"><value>{0} is in use by another program.</value></data>
+  <data name="Dev_ErrName" xml:space="preserve"><value>Give the device a name.</value></data>
+  <data name="Dev_ErrIds" xml:space="preserve"><value>Slave (Data Server) IDs: numbers from 0 to 247 separated by commas.</value></data>
+  <data name="Dev_ErrOneId" xml:space="preserve"><value>On a Master (Data Client), enter a single ID (the default for reads).</value></data>
+  <data name="Dev_ErrTimeout" xml:space="preserve"><value>Timeout between 10 and 60000 ms.</value></data>
+  <data name="Dev_ErrFaultAfter" xml:space="preserve"><value>"Fault after" between 1 and 100 consecutive errors.</value></data>
+  <data name="Dev_ErrReconnect" xml:space="preserve"><value>Reconnect interval between 1 and 3600 s.</value></data>
+  <data name="Dev_ErrPort" xml:space="preserve"><value>Choose the serial port.</value></data>
+  <data name="Dev_ErrSerialFormat" xml:space="preserve"><value>Invalid serial format: {0}</value></data>
+  <data name="Dev_ErrSilence" xml:space="preserve"><value>Advanced: silence between frames from 0.5 to 1000 ms (or check Automatic).</value></data>
+  <data name="Dev_ErrUsb" xml:space="preserve"><value>Advanced: USB converter tolerance from 0 to 500 ms.</value></data>
+  <data name="Dev_ErrInterDelay" xml:space="preserve"><value>Advanced: delay between requests from 0 to 10000 ms.</value></data>
+  <data name="Dev_ErrRetries" xml:space="preserve"><value>Advanced: retries from 0 to 10.</value></data>
+  <data name="Dev_ErrTcpPort" xml:space="preserve"><value>TCP port between 1 and 65535.</value></data>
+  <data name="Dev_ErrHost" xml:space="preserve"><value>Enter the IP or name of the Slave (Data Server).</value></data>
+  <data name="Dev_ErrListen" xml:space="preserve"><value>Listen on: enter a local IP (0.0.0.0 for all adapters).</value></data>
+  <data name="Per_Available" xml:space="preserve"><value>Data recorded from {0:dd/MM/yyyy HH:mm:ss} to {1:dd/MM/yyyy HH:mm:ss}.</value></data>
+  <data name="Per_NoData" xml:space="preserve"><value>No data recorded yet for the chart series.</value></data>
+  <data name="Per_Title" xml:space="preserve"><value>Select period</value></data>
+  <data name="Per_Show" xml:space="preserve"><value>Show</value></data>
+  <data name="Per_ErrStart" xml:space="preserve"><value>Invalid start. Use dd/mm/yyyy hh:mm:ss.</value></data>
+  <data name="Per_ErrEnd" xml:space="preserve"><value>Invalid end. Use dd/mm/yyyy hh:mm:ss.</value></data>
+  <data name="Per_ErrOrder" xml:space="preserve"><value>The end must be after the start.</value></data>
+  <data name="Per_ErrMax" xml:space="preserve"><value>Maximum period of 31 days.</value></data>
+  <data name="Poll_Mixed" xml:space="preserve"><value>Several formats (keep as they are)</value></data>
+  <data name="Poll_NewTitle" xml:space="preserve"><value>New read</value></data>
+  <data name="Poll_EditTitle" xml:space="preserve"><value>Edit read</value></data>
+  <data name="Fn_03" xml:space="preserve"><value>03 Holding registers (4x)</value></data>
+  <data name="Fn_04" xml:space="preserve"><value>04 Input registers (3x)</value></data>
+  <data name="Fn_01" xml:space="preserve"><value>01 Coils (0x)</value></data>
+  <data name="Fn_02" xml:space="preserve"><value>02 Discrete inputs (1x)</value></data>
+  <data name="Poll_HintModicon" xml:space="preserve"><value>E.g. {0} for the first address</value></data>
+  <data name="Poll_HintProtocol" xml:space="preserve"><value>Protocol address, starting at 0</value></data>
+  <data name="Poll_ErrUnitId" xml:space="preserve"><value>Slave (Data Server) ID between 0 and 247.</value></data>
+  <data name="Common_BadAddress" xml:space="preserve"><value>Invalid address.</value></data>
+  <data name="Poll_ErrQty" xml:space="preserve"><value>Quantity between 1 and {0} for this function.</value></data>
+  <data name="Poll_ErrEnd" xml:space="preserve"><value>The read goes past the end of the table (65535).</value></data>
+  <data name="Poll_ErrCycle" xml:space="preserve"><value>Cycle between 10 ms and 1 hour.</value></data>
+  <data name="Common_ErrMultiple" xml:space="preserve"><value>With {0} each value takes {1} registers: use a quantity that is a multiple of {1}.</value></data>
+  <data name="Range_Title" xml:space="preserve"><value>New address range</value></data>
+  <data name="Range_Hint" xml:space="preserve"><value>Outside the defined ranges the Slave (Data Server) answers exception 02 (illegal address), like a real device. With no ranges, the whole table is valid.</value></data>
+  <data name="Range_ErrStart" xml:space="preserve"><value>Invalid start address.</value></data>
+  <data name="Range_ErrCount" xml:space="preserve"><value>Quantity between 1 and 10000.</value></data>
+  <data name="Range_ErrEnd" xml:space="preserve"><value>The range goes past the end of the table.</value></data>
+  <data name="Series_Title" xml:space="preserve"><value>Add series</value></data>
+  <data name="Series_Empty" xml:space="preserve"><value>No values recorded yet. Series appear when a device or capture reads registers.</value></data>
+  <data name="Series_ErrNone" xml:space="preserve"><value>Check at least one series.</value></data>
+  <data name="Sim_Title" xml:space="preserve"><value>Simulation of {0}</value></data>
+  <data name="Sim_Fixed" xml:space="preserve"><value>Fixed (no simulation)</value></data>
+  <data name="Sim_Sine" xml:space="preserve"><value>Sine wave</value></data>
+  <data name="Sim_Ramp" xml:space="preserve"><value>Ramp (sawtooth)</value></data>
+  <data name="Sim_Square" xml:space="preserve"><value>Square wave</value></data>
+  <data name="Sim_Random" xml:space="preserve"><value>Random</value></data>
+  <data name="Sim_Counter" xml:space="preserve"><value>Counter</value></data>
+  <data name="Sim_Hint" xml:space="preserve"><value>Raw register values, from 0 to 65535 (signed: -1 = 65535). The period is in seconds.</value></data>
+  <data name="Sim_ErrNumbers" xml:space="preserve"><value>Minimum and maximum must be numbers.</value></data>
+  <data name="Sim_ErrRange" xml:space="preserve"><value>Use 0 ≤ minimum ≤ maximum ≤ 65535.</value></data>
+  <data name="Sim_ErrPeriod" xml:space="preserve"><value>Period between 0.1 s and 1 day.</value></data>
+  <data name="Tag_Title" xml:space="preserve"><value>Format of {0}</value></data>
+  <data name="Type_Int16" xml:space="preserve"><value>16-bit signed integer</value></data>
+  <data name="Type_UInt16" xml:space="preserve"><value>16-bit unsigned integer</value></data>
+  <data name="Type_Int32" xml:space="preserve"><value>32-bit signed integer</value></data>
+  <data name="Type_UInt32" xml:space="preserve"><value>32-bit unsigned integer</value></data>
+  <data name="Type_Float32" xml:space="preserve"><value>32-bit float</value></data>
+  <data name="Type_Int64" xml:space="preserve"><value>64-bit signed integer</value></data>
+  <data name="Type_UInt64" xml:space="preserve"><value>64-bit unsigned integer</value></data>
+  <data name="Type_Float64" xml:space="preserve"><value>64-bit float (double)</value></data>
+  <data name="Order_ABCD" xml:space="preserve"><value>ABCD (big-endian, Modbus default)</value></data>
+  <data name="Order_CDAB" xml:space="preserve"><value>CDAB (words swapped)</value></data>
+  <data name="Order_BADC" xml:space="preserve"><value>BADC (bytes swapped)</value></data>
+  <data name="Order_DCBA" xml:space="preserve"><value>DCBA (little-endian)</value></data>
+  <data name="Tag_ErrScale" xml:space="preserve"><value>Scale: a non-zero number (1 = no scaling).</value></data>
+  <data name="Tag_ErrOffset" xml:space="preserve"><value>Offset: a number (0 = no offset).</value></data>
+  <data name="Tag_ErrDecimals" xml:space="preserve"><value>Decimal places between 0 and 9, or empty for automatic.</value></data>
+  <data name="Tag_ErrEnd" xml:space="preserve"><value>The value goes past the end of the table.</value></data>
+  <data name="Write_Confirm" xml:space="preserve"><value>Write</value></data>
+  <data name="Fn_06" xml:space="preserve"><value>06 Write single register</value></data>
+  <data name="Fn_16" xml:space="preserve"><value>16 (0x10) Write multiple registers</value></data>
+  <data name="Fn_05" xml:space="preserve"><value>05 Write single coil</value></data>
+  <data name="Fn_15" xml:space="preserve"><value>15 (0x0F) Write multiple coils</value></data>
+  <data name="Write_HintCoil" xml:space="preserve"><value>1 / 0, on / off</value></data>
+  <data name="Write_HintCoils" xml:space="preserve"><value>Several: 1;0;1;1</value></data>
+  <data name="Write_HintRegs" xml:space="preserve"><value>Several values separated by semicolons</value></data>
+  <data name="Write_HintEng" xml:space="preserve"><value>Engineering value (the address scaling is undone)</value></data>
+  <data name="Write_ErrUnitId" xml:space="preserve"><value>Slave (Data Server) ID between 0 (broadcast) and 247.</value></data>
+  <data name="Write_ErrEmpty" xml:space="preserve"><value>Enter the value.</value></data>
+  <data name="Write_ErrCoil" xml:space="preserve"><value>Coil: 1 or 0.</value></data>
+  <data name="Write_ErrBit" xml:space="preserve"><value>Value {0}: 1 or 0.</value></data>
+  <data name="Write_ErrBadValue" xml:space="preserve"><value>Invalid value for {0}: {1}</value></data>
+  <data name="Write_Err06" xml:space="preserve"><value>Function 06 writes a single register. Use 16 for 32-bit values or several values.</value></data>
+  <data name="Fn_Unknown" xml:space="preserve"><value>Unknown function</value></data>
+  <data name="Fn_ExceptionTag" xml:space="preserve"><value> [exception]</value></data>
+  <data name="ExcD_01" xml:space="preserve"><value>01 Illegal function</value></data>
+  <data name="ExcD_02" xml:space="preserve"><value>02 Illegal data address</value></data>
+  <data name="ExcD_03" xml:space="preserve"><value>03 Illegal data value</value></data>
+  <data name="ExcD_04" xml:space="preserve"><value>04 Slave (Data Server) failure</value></data>
+  <data name="ExcD_05" xml:space="preserve"><value>05 Acknowledge (long processing)</value></data>
+  <data name="ExcD_06" xml:space="preserve"><value>06 Slave (Data Server) busy</value></data>
+  <data name="ExcD_07" xml:space="preserve"><value>07 Negative acknowledge</value></data>
+  <data name="ExcD_08" xml:space="preserve"><value>08 Memory parity error</value></data>
+  <data name="ExcD_0A" xml:space="preserve"><value>0A Gateway path unavailable</value></data>
+  <data name="ExcD_0B" xml:space="preserve"><value>0B Gateway target device failed to respond</value></data>
+  <data name="ExcD_Unknown" xml:space="preserve"><value>{0:X2} Unknown exception</value></data>
+  <data name="Val_FnMismatch" xml:space="preserve"><value>Response function 0x{0:X2} differs from the request's 0x{1:X2}.</value></data>
+  <data name="Val_BcBits" xml:space="preserve"><value>Response byte count {0}; for {1} bits {2} is expected.</value></data>
+  <data name="Val_BcRegs" xml:space="preserve"><value>Response byte count {0}; for {1} registers {2} is expected.</value></data>
+  <data name="Val_NoEcho" xml:space="preserve"><value>Write response is not an echo of the request.</value></data>
+  <data name="Val_AddrQty" xml:space="preserve"><value>Address/quantity confirmed in the response differ from the request.</value></data>
+  <data name="Val_SubFn" xml:space="preserve"><value>Response sub-function differs from the request's.</value></data>
+  <data name="Pdu_ReqExcBit" xml:space="preserve"><value>Request with the exception bit (0x80) set.</value></data>
+  <data name="Pdu_BadCoil" xml:space="preserve"><value>Invalid coil value 0x{0:X4} (must be FF00 or 0000).</value></data>
+  <data name="Pdu_BcCoils" xml:space="preserve"><value>Byte count {0} does not match {1} coils (expected {2}).</value></data>
+  <data name="Pdu_BcRegs" xml:space="preserve"><value>Byte count {0} does not match {1} registers (expected {2}).</value></data>
+  <data name="Pdu_UnknownFn" xml:space="preserve"><value>Unknown function code 0x{0:X2}.</value></data>
+  <data name="Pdu_TooShort" xml:space="preserve"><value>Telegram too short for the function.</value></data>
+  <data name="Pdu_ExcLen" xml:space="preserve"><value>Exception response with {0} bytes (expected 2).</value></data>
+  <data name="Pdu_ExcUndefined" xml:space="preserve"><value>Exception code 0x{0:X2} is not defined in the specification.</value></data>
+  <data name="Pdu_BcOdd" xml:space="preserve"><value>Odd byte count {0} in a register read.</value></data>
+  <data name="Pdu_BcFifo" xml:space="preserve"><value>Byte count {0} does not match a FIFO of {1} (expected {2}).</value></data>
+  <data name="Pdu_Size" xml:space="preserve"><value>Size {0} bytes, {1} expected by the function format.</value></data>
+  <data name="Pdu_Incomplete" xml:space="preserve"><value>Incomplete telegram: {0} bytes, minimum {1}.</value></data>
+  <data name="Pdu_TooLong" xml:space="preserve"><value>PDU of {0} bytes exceeds the maximum of {1}.</value></data>
+  <data name="Pdu_QtyLimit" xml:space="preserve"><value>Quantity {0} out of range (1 to {1}).</value></data>
+  <data name="Pdu_RangeEnd" xml:space="preserve"><value>Range {0}+{1} goes past address 65535.</value></data>
+  <data name="Pdu_Addr" xml:space="preserve"><value>addr</value></data>
+  <data name="Pdu_Qty" xml:space="preserve"><value>qty</value></data>
+  <data name="Pdu_Value" xml:space="preserve"><value>value</value></data>
+  <data name="Pdu_Read" xml:space="preserve"><value>read</value></data>
+  <data name="Pdu_Write" xml:space="preserve"><value>write</value></data>
+  <data name="Pdu_SubFn" xml:space="preserve"><value>sub-function</value></data>
+  <data name="Pdu_Code" xml:space="preserve"><value>code</value></data>
+  <data name="Pdu_Object" xml:space="preserve"><value>object</value></data>
+  <data name="Pdu_Events" xml:space="preserve"><value>events</value></data>
+  <data name="Pdu_Registers" xml:space="preserve"><value>registers</value></data>
+  <data name="Hex_Odd" xml:space="preserve"><value>Odd number of hexadecimal digits.</value></data>
+  <data name="Build_TooBig" xml:space="preserve"><value>Response larger than the PDU.</value></data>
+  <data name="Build_Qty" xml:space="preserve"><value>Quantity must be between 1 and {0}.</value></data>
+  <data name="Build_RangeEnd" xml:space="preserve"><value>Range goes past address 65535.</value></data>
+  <data name="Tg_RtuShort" xml:space="preserve"><value>RTU frame with {0} byte(s) (minimum {1}).</value></data>
+  <data name="Common_BadCrcDetail" xml:space="preserve"><value>Bad CRC: received 0x{0:X4}, computed 0x{1:X4}.</value></data>
+  <data name="Dev_NotMaster" xml:space="preserve"><value>Device is not online as a Master (Data Client).</value></data>
+  <data name="Dev_ConnectionLost" xml:space="preserve"><value>Connection lost.</value></data>
+  <data name="Dev_ConnectTimeout" xml:space="preserve"><value>No answer from {0}:{1} when connecting.</value></data>
+  <data name="Dev_FaultReads" xml:space="preserve"><value>{0} consecutive failures on "{1}": {2}</value></data>
+  <data name="Dev_NetFail" xml:space="preserve"><value>Network failure: {0} ({1})</value></data>
+  <data name="Dev_PortInUse" xml:space="preserve"><value>Serial port in use by another program.</value></data>
+  <data name="Dev_PortUnavailable" xml:space="preserve"><value>Serial port unavailable: {0}</value></data>
+  <data name="Proj_Empty" xml:space="preserve"><value>Empty project file.</value></data>
+  <data name="Rtu_GapInside" xml:space="preserve"><value>Silence of {0:0.###} ms inside the frame (t1.5 = {1:0.###} ms).</value></data>
+  <data name="Rtu_TooLong" xml:space="preserve"><value>More than 256 bytes without silence: frame cut.</value></data>
+  <data name="Rtu_Fragment" xml:space="preserve"><value>Fragment of {0} byte(s): smaller than the minimum frame (4).</value></data>
+  <data name="Rtu_GapBetween" xml:space="preserve"><value>Silence between frames of {0:0.###} ms (t3.5 = {1:0.###} ms).</value></data>
+  <data name="Ser_BadFormat" xml:space="preserve"><value>Invalid serial format: '{0}'. Use for example 8N1.</value></data>
+  <data name="Ser_BadBits" xml:space="preserve"><value>Invalid data bits in '{0}'.</value></data>
+  <data name="Ser_BadParity" xml:space="preserve"><value>Invalid parity in '{0}'.</value></data>
+  <data name="Ser_BadStop" xml:space="preserve"><value>Invalid stop bits in '{0}'.</value></data>
+  <data name="Rtu_BadFrame" xml:space="preserve"><value>RTU frame with {0} bytes (minimum {1}, maximum {2}).</value></data>
+  <data name="An_NoResponseIn" xml:space="preserve"><value>No response in {0:0} ms.</value></data>
+  <data name="An_CaptureEnded" xml:space="preserve"><value>Capture ended without the response.</value></data>
+  <data name="An_NewRequest" xml:space="preserve"><value>New request on the bus before the response.</value></data>
+  <data name="An_TidReused" xml:space="preserve"><value>Transaction ID {0} reused before the response.</value></data>
+  <data name="An_ReqBadCrc" xml:space="preserve"><value>Request with bad CRC.</value></data>
+  <data name="Codec_NeedRegs" xml:space="preserve"><value>{0} needs {1} registers.</value></data>
+  <data name="Tcp_NotConnected" xml:space="preserve"><value>Master (Data Client) TCP not connected.</value></data>
+  <data name="Tcp_ClosedBySlave" xml:space="preserve"><value>Connection closed by the Slave (Data Server).</value></data>
+  <data name="Tcp_UnexpectedTid" xml:space="preserve"><value>Unexpected Transaction ID {0} (waiting for {1}).</value></data>
+  <data name="Tcp_ClosedBySlaveWhy" xml:space="preserve"><value>Connection closed by the Slave (Data Server): {0}.</value></data>
+  <data name="Mr_WrongUnit" xml:space="preserve"><value>Response from Slave (Data Server) {0}, request was to {1}.</value></data>
+  <data name="Rtu_Stale" xml:space="preserve"><value>Frame received outside a transaction.</value></data>
+  <data name="Rtu_PartialAtTimeout" xml:space="preserve"><value>Incomplete response at timeout.</value></data>
+  <data name="Poll_OnlyReads" xml:space="preserve"><value>Polling only with read functions 01–04, not {0}.</value></data>
+  <data name="Poll_DefaultName" xml:space="preserve"><value>Slave (Data Server) {0} · {1} · {2}+{3}</value></data>
+  <data name="Poll_ErrFn" xml:space="preserve"><value>Function {0:X2} cannot be used for cyclic reads (only 01 to 04).</value></data>
+  <data name="Poll_ErrQtyLimit" xml:space="preserve"><value>Quantity {0} out of the protocol limit (1 to {1}).</value></data>
+  <data name="Poll_ErrRange" xml:space="preserve"><value>Range {0}+{1} goes past address 65535.</value></data>
+  <data name="Tcp_AduIncomplete" xml:space="preserve"><value>Incomplete ADU at the end of the stream.</value></data>
+  <data name="Tcp_Garbage" xml:space="preserve"><value>{0} byte(s) discarded: invalid MBAP header.</value></data>
+  <data name="Mbap_ProtocolId" xml:space="preserve"><value>Protocol ID {0} (must be 0).</value></data>
+  <data name="Mbap_Length" xml:space="preserve"><value>Length {0} out of range {1}–{2}.</value></data>
+  <data name="Tcp_AduShort" xml:space="preserve"><value>TCP ADU with {0} bytes (minimum 8).</value></data>
+  <data name="Tcp_LengthMismatch" xml:space="preserve"><value>MBAP Length says {0} bytes, {1} received.</value></data>
+  <data name="Pcap_FileHeader" xml:space="preserve"><value>file header</value></data>
+  <data name="Pcap_Ng" xml:space="preserve"><value>pcapng file: save it as pcap (Wireshark: File › Save As › pcap).</value></data>
+  <data name="Pcap_NotPcap" xml:space="preserve"><value>Not a pcap file.</value></data>
+  <data name="Pcap_TruncPacket" xml:space="preserve"><value>pcap file truncated in a packet header.</value></data>
+  <data name="Pcap_BigPacket" xml:space="preserve"><value>Packet of {0} bytes: corrupted file?</value></data>
+  <data name="Pcap_Truncated" xml:space="preserve"><value>pcap file truncated ({0}).</value></data>
+  <data name="SimD_Fixed" xml:space="preserve"><value>Fixed</value></data>
+  <data name="SimD_Sine" xml:space="preserve"><value>Sine {0:0.##}–{1:0.##} in {2:0.##} s</value></data>
+  <data name="SimD_Ramp" xml:space="preserve"><value>Ramp {0:0.##}–{1:0.##} in {2:0.##} s</value></data>
+  <data name="SimD_Random" xml:space="preserve"><value>Random {0:0.##}–{1:0.##} every {2:0.##} s</value></data>
+  <data name="SimD_Square" xml:space="preserve"><value>Square {0:0.##}/{1:0.##} in {2:0.##} s</value></data>
+  <data name="SimD_Counter" xml:space="preserve"><value>Counter +1 every {0:0.##} s</value></data>
+  <data name="Cap_NicNotFound" xml:space="preserve"><value>Network adapter '{0}' not found.</value></data>
+  <data name="Cap_NoNpcap" xml:space="preserve"><value>Npcap not found. Install Npcap (https://npcap.com) with "WinPcap API-compatible mode" checked.</value></data>
+  <data name="Nav_About" xml:space="preserve"><value>About</value></data>
+  <data name="Det_Channel" xml:space="preserve"><value>Channel</value></data>
+  <data name="Det_Source" xml:space="preserve"><value>Source</value></data>
+  <data name="Det_Quantity" xml:space="preserve"><value>Quantity</value></data>
+  <data name="Det_Problem" xml:space="preserve"><value>Problem</value></data>
+  <data name="Det_Data" xml:space="preserve"><value>Data</value></data>
+  <data name="Stats_Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Row_Waiting" xml:space="preserve"><value>Waiting</value></data>
+  <data name="Row_Slow" xml:space="preserve"><value>Slow</value></data>
+  <data name="Row_Error" xml:space="preserve"><value>Error</value></data>
+  <data name="Ws_Untitled" xml:space="preserve"><value>Untitled project</value></data>
+  <data name="Chart_FitMenu" xml:space="preserve"><value>Fit (back to live)</value></data>
+  <data name="Chart_ShowAll" xml:space="preserve"><value>Show all</value></data>
+  <data name="Chart_SaveImageMenu" xml:space="preserve"><value>Save image…</value></data>
+  <data name="Chart_ExportRange" xml:space="preserve"><value>Export CSV of this range…</value></data>
+  <data name="Chart_HSeries" xml:space="preserve"><value>Series</value></data>
+  <data name="Chart_HCurrent" xml:space="preserve"><value>Current</value></data>
+  <data name="Chart_HMin" xml:space="preserve"><value>Min</value></data>
+  <data name="Chart_HMax" xml:space="preserve"><value>Max</value></data>
+  <data name="Chart_HAvg" xml:space="preserve"><value>Average</value></data>
+  <data name="Common_Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="Common_No" xml:space="preserve"><value>No</value></data>
+  <data name="Slave_BadValue" xml:space="preserve"><value>Invalid value for {0}: "{1}".</value></data>
+  <data name="Dlg_OpenAddress" xml:space="preserve"><value>Open address</value></data>
+  <data name="Dlg_OpenAddressFailed" xml:space="preserve"><value>Could not open {0}:
+{1}</value></data>
+  <data name="Dev_Testing" xml:space="preserve"><value>Testing…</value></data>
+</root>

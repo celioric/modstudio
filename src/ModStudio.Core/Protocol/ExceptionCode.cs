@@ -19,16 +19,16 @@ public static class ExceptionCodeInfo
 {
     public static string Describe(byte code) => code switch
     {
-        0x01 => "01 Função ilegal",
-        0x02 => "02 Endereço de dado ilegal",
-        0x03 => "03 Valor de dado ilegal",
-        0x04 => "04 Falha no Slave (Data Server)",
-        0x05 => "05 Reconhecido (processamento longo)",
-        0x06 => "06 Slave (Data Server) ocupado",
-        0x07 => "07 Reconhecimento negativo",
-        0x08 => "08 Erro de paridade de memória",
-        0x0A => "0A Caminho do gateway indisponível",
-        0x0B => "0B Dispositivo alvo do gateway não respondeu",
-        _    => $"{code:X2} Exceção desconhecida",
+        0x01 => Strings.ExcD_01,
+        0x02 => Strings.ExcD_02,
+        0x03 => Strings.ExcD_03,
+        0x04 => Strings.ExcD_04,
+        0x05 => Strings.ExcD_05,
+        0x06 => Strings.ExcD_06,
+        0x07 => Strings.ExcD_07,
+        0x08 => Strings.ExcD_08,
+        0x0A => Strings.ExcD_0A,
+        0x0B => Strings.ExcD_0B,
+        _    => UiLanguage.F(Strings.ExcD_Unknown, code),
     };
 }

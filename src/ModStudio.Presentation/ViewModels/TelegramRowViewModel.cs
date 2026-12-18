@@ -56,22 +56,22 @@ public sealed class TelegramRowViewModel : ObservableObject
     public void Refresh()
     {
         var tr = Transaction;
-        bool slow = tr?.Errors.Any(e => e.StartsWith("Resposta lenta", StringComparison.Ordinal)) == true;
+        bool slow = tr?.IsSlow == true;
         ResponseTime = !IsRequest && tr?.ResponseTime is TimeSpan rt ? $"{rt.TotalMilliseconds.ToString("0.#", PtBr)} ms" : "";
 
         (Status, Kind) = tr?.Status switch
         {
-            _ when Telegram.HasFrameErrors && tr is null => ("Erro de quadro", StatusKind.Error),
-            TransactionStatus.Pending   => ("Aguardando", StatusKind.Neutral),
-            TransactionStatus.Ok        => slow ? ("Lenta", StatusKind.Warning) : ("OK", StatusKind.Ok),
-            TransactionStatus.Exception => ("Exceção", StatusKind.Error),
-            TransactionStatus.Timeout   => IsRequest ? ("Sem resposta", StatusKind.Error) : ("Atrasada", StatusKind.Warning),
-            TransactionStatus.CrcError  => ("CRC inválido", StatusKind.Error),
-            TransactionStatus.Invalid   => ("Inválida", StatusKind.Error),
+            _ when Telegram.HasFrameErrors && tr is null => (Strings.Row_FrameError, StatusKind.Error),
+            TransactionStatus.Pending   => (Strings.Row_Waiting, StatusKind.Neutral),
+            TransactionStatus.Ok        => slow ? (Strings.Row_Slow, StatusKind.Warning) : ("OK", StatusKind.Ok),
+            TransactionStatus.Exception => (Strings.Row_Exception, StatusKind.Error),
+            TransactionStatus.Timeout   => IsRequest ? (Strings.Row_NoResponse, StatusKind.Error) : (Strings.Row_Late, StatusKind.Warning),
+            TransactionStatus.CrcError  => (Strings.Row_BadCrc, StatusKind.Error),
+            TransactionStatus.Invalid   => (Strings.Row_Invalid, StatusKind.Error),
             TransactionStatus.Broadcast => ("Broadcast", StatusKind.Neutral),
-            null when Telegram.CrcValid == false => ("CRC inválido", StatusKind.Error),
-            null                        => (Analyzed.HasErrors ? "Erro" : "—", Analyzed.HasErrors ? StatusKind.Error : StatusKind.Neutral),
-            _                           => ("Sem pedido", StatusKind.Warning),
+            null when Telegram.CrcValid == false => (Strings.Row_BadCrc, StatusKind.Error),
+            null                        => (Analyzed.HasErrors ? Strings.Row_Error : "—", Analyzed.HasErrors ? StatusKind.Error : StatusKind.Neutral),
+            _                           => (Strings.Row_NoRequest, StatusKind.Warning),
         };
         OnPropertyChanged(nameof(ResponseTime));
         OnPropertyChanged(nameof(Status));
@@ -79,7 +79,7 @@ public sealed class TelegramRowViewModel : ObservableObject
     }
 
     internal static string FunctionText(PduInfo i) =>
-        i.IsException ? $"{i.RawFunction:X2} Exceção ({FunctionCodeInfo.Describe((byte)(i.RawFunction & 0x7F))})" : FunctionCodeInfo.Describe(i.RawFunction);
+        i.IsException ? UiLanguage.F(Strings.Row_ExceptionFn, i.RawFunction, FunctionCodeInfo.Describe((byte)(i.RawFunction & 0x7F))) : FunctionCodeInfo.Describe(i.RawFunction);
 
     internal static DataTable? TableOf(FunctionCode f) => f switch
     {

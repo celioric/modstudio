@@ -78,7 +78,7 @@ public sealed class RtuMaster : IModbusMaster
         try
         {
             // Sobras de antes (ruído, resposta atrasada) não podem ser confundidas com a resposta.
-            while (_frames.Reader.TryRead(out var stale)) Publish(stale, TelegramSource.MasterRx, null, "Frame recebido fora de uma transação.");
+            while (_frames.Reader.TryRead(out var stale)) Publish(stale, TelegramSource.MasterRx, null, Strings.Rtu_Stale);
 
             // Respeita o silêncio de 3,5 caracteres (ou o atraso entre pedidos configurado) antes de transmitir.
             var gap = _options.InterRequestDelay > Timing.T35 ? _options.InterRequestDelay : Timing.T35;
@@ -122,8 +122,8 @@ public sealed class RtuMaster : IModbusMaster
             {
                 // Bytes parciais que não fecharam frame: entrega o que houver para o analisador.
                 lock (_splitLock)
-                    foreach (var f in _splitter.Flush()) Publish(f, TelegramSource.MasterRx, PduDirection.Response, "Resposta incompleta no timeout.");
-                return new MasterResult { Status = MasterStatus.Timeout, Request = reqTg, Errors = [$"Sem resposta em {ResponseTimeout.TotalMilliseconds:0} ms."] };
+                    foreach (var f in _splitter.Flush()) Publish(f, TelegramSource.MasterRx, PduDirection.Response, Strings.Rtu_PartialAtTimeout);
+                return new MasterResult { Status = MasterStatus.Timeout, Request = reqTg, Errors = [UiLanguage.F(Strings.An_NoResponseIn, ResponseTimeout.TotalMilliseconds)] };
             }
         }
         finally

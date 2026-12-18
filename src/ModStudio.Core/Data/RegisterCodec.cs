@@ -56,7 +56,7 @@ public static class RegisterCodec
     public static double Decode(ReadOnlySpan<ushort> regs, RegisterDataType type, WordOrder order = WordOrder.ABCD)
     {
         int count = RegisterCount(type);
-        if (regs.Length < count) throw new ArgumentException($"{type} precisa de {count} registradores.", nameof(regs));
+        if (regs.Length < count) throw new ArgumentException(UiLanguage.F(Strings.Codec_NeedRegs, type, count), nameof(regs));
         var b = Arrange(regs[..count], order);
         return type switch
         {

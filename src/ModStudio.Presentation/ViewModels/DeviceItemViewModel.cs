@@ -32,7 +32,7 @@ public sealed partial class DeviceItemViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _isSelected;
     [ObservableProperty] private bool _isBusy;
 
-    public string ToggleTip => IsOn ? $"Desligar {Name}" : $"Colocar {Name} online";
+    public string ToggleTip => IsOn ? UiLanguage.F(Strings.Dev_TurnOff, Name) : UiLanguage.F(Strings.Dev_TurnOn, Name);
 
     private void OnStateChanged(Device _) => _ui.Post(Refresh);
 
@@ -52,17 +52,17 @@ public sealed partial class DeviceItemViewModel : ObservableObject, IDisposable
     /// <summary>Estado em texto curto (barra lateral e faixa do device na Tabela de dados).</summary>
     public static string StateTextOf(Device d) => d.State switch
     {
-        ConnectionState.Online     => d.OnlineSince is { } since ? $"Online desde {since:HH:mm:ss}" : "Online",
-        ConnectionState.Connecting => "Conectando…",
-        ConnectionState.Fault      => d.Config.AutoReconnect && d.IsStarted ? $"Falha · tentando de novo a cada {d.Config.ReconnectInterval.TotalSeconds:0} s" : "Falha",
-        _                          => "Offline",
+        ConnectionState.Online     => d.OnlineSince is { } since ? UiLanguage.F(Strings.Dev_OnlineSince, since) : Strings.Dev_Online,
+        ConnectionState.Connecting => Strings.Dev_Connecting,
+        ConnectionState.Fault      => d.Config.AutoReconnect && d.IsStarted ? UiLanguage.F(Strings.Dev_FaultRetry, d.Config.ReconnectInterval.TotalSeconds) : Strings.Dev_Fault,
+        _                          => Strings.Dev_Offline,
     };
 
     public static string Describe(DeviceConfig c)
     {
         string role = c.Role == DeviceRole.Master ? "Master (Data Client)" : "Slave (Data Server)";
         return c.Transport == Core.Capture.TransportKind.Tcp
-            ? c.Role == DeviceRole.Master ? $"{role} TCP · {c.Host}:{c.Port}" : $"{role} TCP · porta {c.Port}"
+            ? c.Role == DeviceRole.Master ? $"{role} TCP · {c.Host}:{c.Port}" : role + " " + UiLanguage.F(Strings.Dev_TcpPort, c.Port)
             : $"{role} RTU · {c.PortName} · {c.BaudRate} {c.SerialFormat}";
     }
 
@@ -71,7 +71,7 @@ public sealed partial class DeviceItemViewModel : ObservableObject, IDisposable
     {
         string role = c.Role == DeviceRole.Master ? "Master (Data Client)" : "Slave (Data Server)";
         string link = c.Transport == Core.Capture.TransportKind.Tcp
-            ? c.Role == DeviceRole.Master ? $"TCP · {c.Host}:{c.Port}" : $"TCP · porta {c.Port}"
+            ? c.Role == DeviceRole.Master ? $"TCP · {c.Host}:{c.Port}" : UiLanguage.F(Strings.Dev_TcpPort, c.Port)
             : $"RTU · {c.PortName} · {c.BaudRate} {c.SerialFormat}";
         return role + "\n" + link;
     }

@@ -69,7 +69,7 @@ public sealed class TcpStreamReassembler
             _garbage.AddRange(_buf);
             _buf.Clear(); _segTimes.Clear();
         }
-        FlushGarbage(output, _garbageTime, "ADU incompleto no fim do fluxo.");
+        FlushGarbage(output, _garbageTime, Strings.Tcp_AduIncomplete);
         return output;
     }
 
@@ -79,7 +79,7 @@ public sealed class TcpStreamReassembler
         output.Add(new TcpStreamItem
         {
             Bytes = _garbage.ToArray(), Timestamp = _garbageTime, CompletedAt = completedAt,
-            Error = reason ?? $"{_garbage.Count} byte(s) descartados: cabeçalho MBAP inválido.",
+            Error = reason ?? UiLanguage.F(Strings.Tcp_Garbage, _garbage.Count),
         });
         _garbage.Clear();
     }

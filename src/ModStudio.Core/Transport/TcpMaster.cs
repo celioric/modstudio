@@ -60,7 +60,7 @@ public sealed class TcpMaster : IModbusMaster
         await _lock.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            var stream = _stream ?? throw new InvalidOperationException("Master (Data Client) TCP não conectado.");
+            var stream = _stream ?? throw new InvalidOperationException(Strings.Tcp_NotConnected);
             ushort tid = ++_nextTid;
             byte[] frame = TcpFrame.Encode(tid, unitId, request);
 
@@ -90,14 +90,14 @@ public sealed class TcpMaster : IModbusMaster
                     if (item is null)
                     {
                         await DisconnectAsync().ConfigureAwait(false);
-                        return new MasterResult { Status = MasterStatus.InvalidResponse, Request = reqTg, Errors = ["Conexão fechada pelo Slave (Data Server)."] };
+                        return new MasterResult { Status = MasterStatus.InvalidResponse, Request = reqTg, Errors = [Strings.Tcp_ClosedBySlave] };
                     }
 
                     var tg = Telegram.FromTcp(item, TelegramSource.MasterRx, PduDirection.Response, _endpoint, ++_seq);
                     if (item.Frame is not null && item.Frame.TransactionId != tid)
                     {
                         // Resposta atrasada de um pedido que já deu timeout: mostra e continua esperando.
-                        tg = WithError(tg, $"Transaction ID {item.Frame.TransactionId} inesperado (aguardando {tid}).");
+                        tg = WithError(tg, UiLanguage.F(Strings.Tcp_UnexpectedTid, item.Frame.TransactionId, tid));
                         TelegramObserved?.Invoke(tg);
                         continue;
                     }
@@ -108,7 +108,7 @@ public sealed class TcpMaster : IModbusMaster
             }
             catch (OperationCanceledException) when (!ct.IsCancellationRequested)
             {
-                return new MasterResult { Status = MasterStatus.Timeout, Request = reqTg, Errors = [$"Sem resposta em {ResponseTimeout.TotalMilliseconds:0} ms."] };
+                return new MasterResult { Status = MasterStatus.Timeout, Request = reqTg, Errors = [UiLanguage.F(Strings.An_NoResponseIn, ResponseTimeout.TotalMilliseconds)] };
             }
             catch (Exception e) when (e is IOException or ObjectDisposedException)
             {
@@ -127,7 +127,7 @@ public sealed class TcpMaster : IModbusMaster
     {
         await DisconnectAsync().ConfigureAwait(false);
         string why = e is IOException { InnerException: SocketException se } ? $"{se.SocketErrorCode}" : e.Message;
-        return new MasterResult { Status = MasterStatus.InvalidResponse, Request = request, Errors = [$"Conexão fechada pelo Slave (Data Server): {why}."] };
+        return new MasterResult { Status = MasterStatus.InvalidResponse, Request = request, Errors = [UiLanguage.F(Strings.Tcp_ClosedBySlaveWhy, why)] };
     }
 
     private async Task<TcpStreamItem?> NextItemAsync(NetworkStream stream, CancellationToken ct)

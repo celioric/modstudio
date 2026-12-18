@@ -1,5 +1,6 @@
 <UserControl x:Class="ModStudio.App.Views.CaptureView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:l="clr-namespace:ModStudio.Core.Localization;assembly=ModStudio.Core"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:ModStudio.App.Views">
     <Grid>
@@ -12,7 +13,7 @@
         <Border Style="{StaticResource PageHeader}">
             <DockPanel>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="Escuta passiva: não envia nada no barramento nem na rede" Style="{StaticResource PageSubtitle}" />
+                    <TextBlock Text="{x:Static l:Strings.Capture_Subtitle}" Style="{StaticResource PageSubtitle}" />
                     <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" />
                 </StackPanel>
             </DockPanel>
@@ -33,16 +34,16 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
-                <Button Style="{StaticResource IconToolButton}" Margin="0,0,8,0" Content="Abrir captura…" Tag="M3 18V6a1 1 0 0 1 1-1h5l2 2h8a1 1 0 0 1 1 1v2M3 18l2.6-7.2a1 1 0 0 1 .9-.8H21a1 1 0 0 1 .9 1.3L19.5 18.3a1 1 0 0 1-.9.7H4a1 1 0 0 1-1-1z" Command="{Binding Telegrams.ImportCommand}" ToolTip="Importar um arquivo .pcap (Wireshark ou exportado daqui)" />
+                <Button Style="{StaticResource IconToolButton}" Margin="0,0,8,0" Content="{x:Static l:Strings.Capture_Open}" Tag="M3 18V6a1 1 0 0 1 1-1h5l2 2h8a1 1 0 0 1 1 1v2M3 18l2.6-7.2a1 1 0 0 1 .9-.8H21a1 1 0 0 1 .9 1.3L19.5 18.3a1 1 0 0 1-.9.7H4a1 1 0 0 1-1-1z" Command="{Binding Telegrams.ImportCommand}" ToolTip="{x:Static l:Strings.Capture_OpenTip}" />
                 <Button Command="{Binding ToggleCommand}" VerticalAlignment="Center" MinWidth="150">
                     <Button.Style>
                         <!-- Parado: botão neutro. Rodando: verde (verde = ligado/ativo no app todo). -->
                         <Style TargetType="Button" BasedOn="{StaticResource IconToolButton}">
-                            <Setter Property="Content" Value="Iniciar captura" />
+                            <Setter Property="Content" Value="{x:Static l:Strings.Capture_Start}" />
                             <Setter Property="Tag" Value="M7 4l13 8-13 8z" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsRunning}" Value="True">
-                                    <Setter Property="Content" Value="Parar captura" />
+                                    <Setter Property="Content" Value="{x:Static l:Strings.Capture_Stop}" />
                                     <Setter Property="Tag" Value="M6 6h12v12H6z" />
                                     <Setter Property="Background" Value="{DynamicResource RunFillBrush}" />
                                     <Setter Property="BorderBrush" Value="{DynamicResource RunFillBrush}" />
@@ -56,22 +57,22 @@
                 </StackPanel>
                 <!-- Ações da lista de capturados -->
                 <StackPanel x:Name="ListActions" Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" DataContext="{Binding Telegrams}">
-                    <Button Command="{Binding TogglePauseCommand}" ToolTip="Congela a lista para examinar; a captura continua">
+                    <Button Command="{Binding TogglePauseCommand}" ToolTip="{x:Static l:Strings.Capture_PauseTip}">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource IconToolButton}">
-                                <Setter Property="Content" Value="Pausar lista" />
+                                <Setter Property="Content" Value="{x:Static l:Strings.Common_PauseList}" />
                                 <Setter Property="Tag" Value="M8 5v14M16 5v14" />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsPaused}" Value="True">
-                                        <Setter Property="Content" Value="Retomar lista" />
+                                        <Setter Property="Content" Value="{x:Static l:Strings.Common_ResumeList}" />
                                         <Setter Property="Tag" Value="M7 4l13 8-13 8z" />
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
                         </Button.Style>
                     </Button>
-                    <Button Style="{StaticResource IconToolButton}" Margin="8,0,0,0" Content="Limpar" Tag="M7 21h13M5.6 15.6l9.2-9.2a2 2 0 0 1 2.8 0l1 1a2 2 0 0 1 0 2.8L9.4 19.4a2 2 0 0 1-2.8 0l-1-1a2 2 0 0 1 0-2.8zM10 11l4 4" Command="{Binding ClearCommand}" />
-                    <Button Style="{StaticResource IconToolButton}" Margin="8,0,0,0" Content="Exportar ▾" Tag="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3" Click="OnExportClick" ToolTip="Exporta o que está na lista (com o filtro)">
+                    <Button Style="{StaticResource IconToolButton}" Margin="8,0,0,0" Content="{x:Static l:Strings.Common_Clear}" Tag="M7 21h13M5.6 15.6l9.2-9.2a2 2 0 0 1 2.8 0l1 1a2 2 0 0 1 0 2.8L9.4 19.4a2 2 0 0 1-2.8 0l-1-1a2 2 0 0 1 0-2.8zM10 11l4 4" Command="{Binding ClearCommand}" />
+                    <Button Style="{StaticResource IconToolButton}" Margin="8,0,0,0" Content="{x:Static l:Strings.Common_ExportMenu}" Tag="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3" Click="OnExportClick" ToolTip="{x:Static l:Strings.Common_ExportTip}">
                         <Button.ContextMenu>
                             <ContextMenu>
                                 <MenuItem Header="CSV" Command="{Binding ExportCsvCommand}" />
@@ -83,10 +84,10 @@
                 <ToggleButton x:Name="SettingsToggle" Grid.Column="3" IsChecked="{Binding ShowSettings}" VerticalAlignment="Center" Margin="12,0,8,0" Tag="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4">
                     <ToggleButton.Style>
                         <Style TargetType="ToggleButton" BasedOn="{StaticResource IconToolToggle}">
-                            <Setter Property="Content" Value="Configuração ▾" />
+                            <Setter Property="Content" Value="{x:Static l:Strings.Capture_SettingsDown}" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding ShowSettings}" Value="True">
-                                    <Setter Property="Content" Value="Configuração ▴" />
+                                    <Setter Property="Content" Value="{x:Static l:Strings.Capture_SettingsUp}" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
@@ -122,11 +123,11 @@
             <StackPanel Margin="24,12,24,4" MaxWidth="900" HorizontalAlignment="Left">
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Text="Origem" Style="{StaticResource CardTitle}" />
+                        <TextBlock Text="{x:Static l:Strings.Capture_Source}" Style="{StaticResource CardTitle}" />
                         <Border BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1" CornerRadius="6" Width="420" HorizontalAlignment="Left" IsEnabled="{Binding CanEdit}">
                             <UniformGrid Columns="2">
-                                <RadioButton Style="{StaticResource Segment}" GroupName="src" Content="Serial (Modbus RTU)" IsChecked="{Binding IsSerial}" />
-                                <RadioButton Style="{StaticResource Segment}" GroupName="src" Content="Rede (Modbus TCP)" IsChecked="{Binding IsNetwork}" />
+                                <RadioButton Style="{StaticResource Segment}" GroupName="src" Content="{x:Static l:Strings.Capture_SourceSerial}" IsChecked="{Binding IsSerial}" />
+                                <RadioButton Style="{StaticResource Segment}" GroupName="src" Content="{x:Static l:Strings.Capture_SourceNetwork}" IsChecked="{Binding IsNetwork}" />
                             </UniformGrid>
                         </Border>
 
@@ -134,9 +135,9 @@
                         <StackPanel Margin="0,16,0,0" Visibility="{Binding IsSerial, Converter={StaticResource BoolToVis}}" IsEnabled="{Binding CanEdit}">
                             <UniformGrid Columns="4">
                                 <StackPanel Margin="0,0,12,0">
-                                    <TextBlock Text="Porta" Style="{StaticResource FieldLabel}" />
+                                    <TextBlock Text="{x:Static l:Strings.Common_Port}" Style="{StaticResource FieldLabel}" />
                                     <DockPanel>
-                                        <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Padding="8,0" Margin="4,0,0,0" Content="↻" ToolTip="Atualizar portas" Command="{Binding RefreshPortsCommand}" />
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Padding="8,0" Margin="4,0,0,0" Content="↻" ToolTip="{x:Static l:Strings.Capture_RefreshPorts}" Command="{Binding RefreshPortsCommand}" />
                                         <ComboBox Style="{StaticResource Combo}" ItemsSource="{Binding Ports}" SelectedItem="{Binding PortName}" />
                                     </DockPanel>
                                 </StackPanel>
@@ -145,16 +146,16 @@
                                     <ComboBox Style="{StaticResource Combo}" ItemsSource="{Binding BaudRates}" SelectedItem="{Binding BaudRate}" />
                                 </StackPanel>
                                 <StackPanel Margin="0,0,12,0">
-                                    <TextBlock Text="Formato" Style="{StaticResource FieldLabel}" />
+                                    <TextBlock Text="{x:Static l:Strings.Common_Format}" Style="{StaticResource FieldLabel}" />
                                     <ComboBox Style="{StaticResource Combo}" ItemsSource="{Binding SerialFormats}" SelectedItem="{Binding SerialFormat}" />
                                 </StackPanel>
                                 <StackPanel>
-                                    <TextBlock Text="Silêncio entre quadros (ms)" Style="{StaticResource FieldLabel}" />
-                                    <TextBox Style="{StaticResource MonoField}" Text="{Binding SilenceMs, UpdateSourceTrigger=PropertyChanged}" ToolTip="Vazio = t3.5 da norma. Conversores USB costumam precisar de 5 a 20 ms." />
+                                    <TextBlock Text="{x:Static l:Strings.Capture_SilenceLabel}" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Style="{StaticResource MonoField}" Text="{Binding SilenceMs, UpdateSourceTrigger=PropertyChanged}" ToolTip="{x:Static l:Strings.Capture_SilenceHint}" />
                                 </StackPanel>
                             </UniformGrid>
                             <Border Style="{StaticResource InfoBox}" Margin="0,14,0,0">
-                                <TextBlock TextWrapping="Wrap" Text="Ligue a porta em paralelo no barramento RS-485 (só RX). A porta não pode estar aberta por outro programa, nem por um device desta lista. Se os quadros aparecerem quebrados, aumente o silêncio entre quadros: conversores USB entregam os bytes em blocos e escondem o t3.5." />
+                                <TextBlock TextWrapping="Wrap" Text="{x:Static l:Strings.Capture_SerialHint}" />
                             </Border>
                         </StackPanel>
 
@@ -163,7 +164,7 @@
                             <Border Style="{StaticResource ErrorBox}" Margin="0,0,0,14" Visibility="{Binding NpcapMissing, Converter={StaticResource BoolToVis}}">
                                 <StackPanel>
                                     <TextBlock Text="{Binding NpcapMessage}" TextWrapping="Wrap" />
-                                    <Button Style="{StaticResource LinkButton}" Content="Baixar o Npcap (npcap.com)" Command="{Binding DownloadNpcapCommand}" Margin="0,8,0,0" HorizontalAlignment="Left" />
+                                    <Button Style="{StaticResource LinkButton}" Content="{x:Static l:Strings.About_DownloadNpcap}" Command="{Binding DownloadNpcapCommand}" Margin="0,8,0,0" HorizontalAlignment="Left" />
                                 </StackPanel>
                             </Border>
                             <Grid IsEnabled="{Binding CanEdit}">
@@ -172,20 +173,20 @@
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Margin="0,0,12,0">
-                                    <TextBlock Text="Placa de rede" Style="{StaticResource FieldLabel}" />
+                                    <TextBlock Text="{x:Static l:Strings.Capture_Adapter}" Style="{StaticResource FieldLabel}" />
                                     <DockPanel>
-                                        <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Padding="8,0" Margin="4,0,0,0" Content="↻" ToolTip="Atualizar placas" Command="{Binding RefreshInterfacesCommand}" />
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Padding="8,0" Margin="4,0,0,0" Content="↻" ToolTip="{x:Static l:Strings.Capture_RefreshAdapters}" Command="{Binding RefreshInterfacesCommand}" />
                                         <ComboBox Style="{StaticResource Combo}" ItemsSource="{Binding Interfaces}" SelectedItem="{Binding SelectedInterface}" />
                                     </DockPanel>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1">
-                                    <TextBlock Text="Portas Modbus (servidor)" Style="{StaticResource FieldLabel}" />
-                                    <TextBox Style="{StaticResource MonoField}" Text="{Binding ServerPorts, UpdateSourceTrigger=PropertyChanged}" ToolTip="Separe por vírgula: 502, 1502" />
+                                    <TextBlock Text="{x:Static l:Strings.Capture_ServerPorts}" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Style="{StaticResource MonoField}" Text="{Binding ServerPorts, UpdateSourceTrigger=PropertyChanged}" ToolTip="{x:Static l:Strings.Capture_ServerPortsTip}" />
                                 </StackPanel>
                             </Grid>
-                            <CheckBox Style="{StaticResource Check}" Content="Modo promíscuo (ver tráfego de outros equipamentos em porta espelho)" IsChecked="{Binding Promiscuous}" Margin="0,12,0,0" IsEnabled="{Binding CanEdit}" />
+                            <CheckBox Style="{StaticResource Check}" Content="{x:Static l:Strings.Capture_Promiscuous}" IsChecked="{Binding Promiscuous}" Margin="0,12,0,0" IsEnabled="{Binding CanEdit}" />
                             <Border Style="{StaticResource InfoBox}" Margin="0,10,0,0">
-                                <TextBlock TextWrapping="Wrap" Text="Num switch comum a placa só vê o próprio tráfego. Para ver a conversa entre um CLP e um equipamento, use uma porta espelho (SPAN) no switch ou um TAP." />
+                                <TextBlock TextWrapping="Wrap" Text="{x:Static l:Strings.Capture_SwitchHint}" />
                             </Border>
                         </StackPanel>
                     </StackPanel>

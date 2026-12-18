@@ -22,10 +22,10 @@ public sealed class TelegramDetailViewModel
     {
         var a = row.Analyzed;
         var t = a.Telegram;
-        Title = $"Telegrama #{row.Seq}";
+        Title = UiLanguage.F(Strings.Det_Title, row.Seq);
         Status = row.Status;
         Kind = row.Kind;
-        Subtitle = $"{(a.Direction == PduDirection.Request ? "Pedido" : a.Direction == PduDirection.Response ? "Resposta" : "Direção desconhecida")} · Slave (Data Server) {row.Unit} · {row.Function}";
+        Subtitle = $"{(a.Direction == PduDirection.Request ? Strings.Det_Request : a.Direction == PduDirection.Response ? Strings.Det_Response : Strings.Det_UnknownDir)} · Slave (Data Server) {row.Unit} · {row.Function}";
         Bytes = BuildBytes(t, a.Info);
         Fields = BuildFields(row, notation);
     }
@@ -45,19 +45,19 @@ public sealed class TelegramDetailViewModel
         for (int i = 0; i < raw.Length; i++)
         {
             (ByteRole role, string tip) = t.Transport == TransportKind.Rtu
-                ? i == 0 ? (ByteRole.Unit, "Endereço do Slave (Data Server)")
-                : i == 1 ? (ByteRole.Function, "Código de função")
-                : i >= raw.Length - 2 && raw.Length >= 4 ? (ByteRole.Crc, "CRC-16 (byte baixo primeiro)")
-                : exception && i == 2 ? (ByteRole.Error, "Código de exceção")
-                : (ByteRole.Data, "Dados")
+                ? i == 0 ? (ByteRole.Unit, Strings.Det_SlaveAddress)
+                : i == 1 ? (ByteRole.Function, Strings.Det_FunctionCode)
+                : i >= raw.Length - 2 && raw.Length >= 4 ? (ByteRole.Crc, Strings.Det_CrcLowFirst)
+                : exception && i == 2 ? (ByteRole.Error, Strings.Det_ExceptionCode)
+                : (ByteRole.Data, Strings.Det_Data)
                 : i < 2 ? (ByteRole.Header, "Transaction ID")
                 : i < 4 ? (ByteRole.Header, "Protocol ID (0)")
                 : i < 6 ? (ByteRole.Header, "Length")
                 : i == 6 ? (ByteRole.Unit, "Unit ID")
-                : i == 7 ? (ByteRole.Function, "Código de função")
-                : exception && i == 8 ? (ByteRole.Error, "Código de exceção")
-                : (ByteRole.Data, "Dados");
-            cells.Add(new ByteCell(raw[i].ToString("X2", CultureInfo.InvariantCulture), role, $"Byte {i}: {tip}"));
+                : i == 7 ? (ByteRole.Function, Strings.Det_FunctionCode)
+                : exception && i == 8 ? (ByteRole.Error, Strings.Det_ExceptionCode)
+                : (ByteRole.Data, Strings.Det_Data);
+            cells.Add(new ByteCell(raw[i].ToString("X2", CultureInfo.InvariantCulture), role, UiLanguage.F(Strings.Det_Byte, i, tip)));
         }
         return cells;
     }
@@ -69,14 +69,14 @@ public sealed class TelegramDetailViewModel
         var i = a.Info;
         var f = new List<DetailField>
         {
-            new("Canal", row.Channel),
-            new("Origem", t.Source switch
+            new(Strings.Det_Channel, row.Channel),
+            new(Strings.Det_Source, t.Source switch
             {
-                TelegramSource.Captured => "Captura passiva",
-                TelegramSource.MasterTx => "Enviado pelo Master (Data Client)",
-                TelegramSource.MasterRx => "Recebido pelo Master (Data Client)",
-                TelegramSource.SlaveRx  => "Recebido pelo Slave (Data Server)",
-                TelegramSource.SlaveTx  => "Enviado pelo Slave (Data Server)",
+                TelegramSource.Captured => Strings.Src_Captured,
+                TelegramSource.MasterTx => Strings.Src_MasterTx,
+                TelegramSource.MasterRx => Strings.Src_MasterRx,
+                TelegramSource.SlaveRx  => Strings.Src_SlaveRx,
+                TelegramSource.SlaveTx  => Strings.Src_SlaveTx,
                 _ => t.Source.ToString(),
             }),
         };
@@ -86,16 +86,16 @@ public sealed class TelegramDetailViewModel
         {
             var table = TelegramRowViewModel.TableOf(i.Function);
             string Addr(ushort ad) => table is { } tb ? $"{AddressFormat.Format(tb, ad, n)} (0x{ad:X4})" : $"{ad} (0x{ad:X4})";
-            f.Add(new("Função", TelegramRowViewModel.FunctionText(i)));
-            if (i.IsException && i.Exception is { } ex) f.Add(new("Código de exceção", ExceptionCodeInfo.Describe((byte)ex), true));
-            if (i.Address is { } ad) f.Add(new("Endereço inicial", Addr(ad)));
-            if (i.Quantity is { } q) f.Add(new("Quantidade", q.ToString(CultureInfo.InvariantCulture)));
-            if (i.WriteAddress is { } wa) f.Add(new("Endereço de escrita", Addr(wa)));
-            if (i.WriteQuantity is { } wq) f.Add(new("Quantidade escrita", wq.ToString(CultureInfo.InvariantCulture)));
+            f.Add(new(Strings.Det_Function, TelegramRowViewModel.FunctionText(i)));
+            if (i.IsException && i.Exception is { } ex) f.Add(new(Strings.Det_ExceptionCode, ExceptionCodeInfo.Describe((byte)ex), true));
+            if (i.Address is { } ad) f.Add(new(Strings.Det_StartAddress, Addr(ad)));
+            if (i.Quantity is { } q) f.Add(new(Strings.Det_Quantity, q.ToString(CultureInfo.InvariantCulture)));
+            if (i.WriteAddress is { } wa) f.Add(new(Strings.Det_WriteAddress, Addr(wa)));
+            if (i.WriteQuantity is { } wq) f.Add(new(Strings.Det_WriteQuantity, wq.ToString(CultureInfo.InvariantCulture)));
             if (i.ByteCount is { } bc) f.Add(new("Byte count", bc.ToString(CultureInfo.InvariantCulture)));
-            if (i.SubFunction is { } sf) f.Add(new("Subfunção", $"{sf} (0x{sf:X4})"));
+            if (i.SubFunction is { } sf) f.Add(new(Strings.Det_SubFunction, $"{sf} (0x{sf:X4})"));
             if (i.Registers is { Length: > 0 } regs)
-                f.Add(new($"Valores ({regs.Length})", string.Join(", ", regs.Take(24).Select(r => r.ToString(CultureInfo.InvariantCulture))) + (regs.Length > 24 ? " …" : "")));
+                f.Add(new(UiLanguage.F(Strings.Det_Values, regs.Length), string.Join(", ", regs.Take(24).Select(r => r.ToString(CultureInfo.InvariantCulture))) + (regs.Length > 24 ? " …" : "")));
             if (i.Bits is { Length: > 0 } bits)
                 f.Add(new($"Bits ({bits.Length})", string.Concat(bits.Take(64).Select(b => b ? '1' : '0')) + (bits.Length > 64 ? " …" : "")));
         }
@@ -104,21 +104,21 @@ public sealed class TelegramDetailViewModel
         {
             ushort got = Crc16.Read(t.Raw), calc = Crc16.Compute(t.Raw.AsSpan(0, t.Raw.Length - 2));
             f.Add(got == calc
-                ? new("CRC", $"0x{got:X4} · válido")
-                : new("CRC", $"recebido 0x{got:X4}, calculado 0x{calc:X4}", true));
+                ? new("CRC", UiLanguage.F(Strings.Det_CrcValid, got))
+                : new("CRC", UiLanguage.F(Strings.Det_CrcBad, got, calc), true));
         }
 
         if (row.Transaction is { } tr)
         {
-            f.Add(new("Transação", $"#{tr.Id}"));
-            if (tr.ResponseTime is { } rt) f.Add(new("Tempo de resposta", $"{rt.TotalMilliseconds.ToString("0.0", PtBr)} ms"));
+            f.Add(new(Strings.Det_Transaction, $"#{tr.Id}"));
+            if (tr.ResponseTime is { } rt) f.Add(new(Strings.Det_ResponseTime, $"{rt.TotalMilliseconds.ToString("0.0", PtBr)} ms"));
         }
-        if (t.EndTimestamp is { } end) f.Add(new("Duração no barramento", $"{(end - t.Timestamp).TotalMilliseconds.ToString("0.0", PtBr)} ms"));
-        if (t.GapBefore is { } gap) f.Add(new("Silêncio antes", $"{gap.TotalMilliseconds.ToString("0.0", PtBr)} ms"));
-        f.Add(new("Tamanho", $"{t.Raw.Length} bytes"));
-        f.Add(new("Horário", t.Timestamp.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss.ffffff", CultureInfo.InvariantCulture)));
+        if (t.EndTimestamp is { } end) f.Add(new(Strings.Det_BusDuration, $"{(end - t.Timestamp).TotalMilliseconds.ToString("0.0", PtBr)} ms"));
+        if (t.GapBefore is { } gap) f.Add(new(Strings.Det_SilenceBefore, $"{gap.TotalMilliseconds.ToString("0.0", PtBr)} ms"));
+        f.Add(new(Strings.Det_Size, $"{t.Raw.Length} bytes"));
+        f.Add(new(Strings.Det_Time, t.Timestamp.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss.ffffff", CultureInfo.InvariantCulture)));
 
-        foreach (var e in a.Errors.Distinct()) f.Add(new("Problema", e, true));
+        foreach (var e in a.Errors.Distinct()) f.Add(new(Strings.Det_Problem, e, true));
         return f;
     }
 }

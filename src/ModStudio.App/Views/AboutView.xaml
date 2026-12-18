@@ -1,5 +1,6 @@
 <UserControl x:Class="ModStudio.App.Views.AboutView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:l="clr-namespace:ModStudio.Core.Localization;assembly=ModStudio.Core"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:ModStudio.App.Views">
     <UserControl.Resources>
@@ -78,7 +79,7 @@
             </StackPanel>
             <Rectangle Width="56" Height="4" Fill="{DynamicResource LaranjaBrush}" HorizontalAlignment="Left" Margin="0,14,0,14" />
             <TextBlock FontSize="14">
-                <Run Text="Versão " /><Run Text="{Binding Version, Mode=OneWay}" FontWeight="SemiBold" />
+                <Run Text="{x:Static l:Strings.About_VersionPrefix}" /><Run Text="{Binding Version, Mode=OneWay}" FontWeight="SemiBold" />
             </TextBlock>
 
             <!-- Contato da Softenge: três cartões com ícone; site e e-mail abrem, telefone copia. -->
@@ -86,14 +87,14 @@
                 <StackPanel>
                     <StackPanel Orientation="Horizontal">
                         <Rectangle Width="4" Height="22" RadiusX="2" RadiusY="2" Fill="{DynamicResource LaranjaBrush}" VerticalAlignment="Center" />
-                        <TextBlock Text="Contato" FontFamily="{StaticResource BrandFont}" FontWeight="SemiBold" FontSize="20" Margin="10,0,0,0" VerticalAlignment="Center" />
+                        <TextBlock Text="{x:Static l:Strings.About_Contact}" FontFamily="{StaticResource BrandFont}" FontWeight="SemiBold" FontSize="20" Margin="10,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
                     <UniformGrid Columns="3" Margin="-6,16,-6,0">
-                        <local:ContactTile Number="01" AutomationProperties.Name="Site: www.softenge.com.br" Label="SITE" Value="www.softenge.com.br" Tag="https://www.softenge.com.br" Click="OnContact" ToolTip="Abrir o site no navegador"
+                        <local:ContactTile Number="01" AutomationProperties.Name="Site: www.softenge.com.br" Label="SITE" Value="www.softenge.com.br" Tag="https://www.softenge.com.br" Click="OnContact" ToolTip="{x:Static l:Strings.About_OpenSiteTip}"
                                            Icon="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM3 12h18M12 3c2.5 2.5 3.8 5.6 3.8 9s-1.3 6.5-3.8 9M12 3c-2.5 2.5-3.8 5.6-3.8 9s1.3 6.5 3.8 9" />
-                        <local:ContactTile Number="02" AutomationProperties.Name="E-mail: contato@softenge.com.br" Label="E-MAIL" Value="contato@softenge.com.br" Tag="mailto:contato@softenge.com.br" Click="OnContact" ToolTip="Escrever um e-mail"
+                        <local:ContactTile Number="02" AutomationProperties.Name="E-mail: contato@softenge.com.br" Label="E-MAIL" Value="contato@softenge.com.br" Tag="mailto:contato@softenge.com.br" Click="OnContact" ToolTip="{x:Static l:Strings.About_WriteEmailTip}"
                                            Icon="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3.5 6.5l8.5 6.5l8.5-6.5" />
-                        <local:ContactTile x:Name="PhoneTile" Number="03" AutomationProperties.Name="Telefone: +55 47 3054-0222" Label="TELEFONE" Value="+55 47 3054-0222" Tag="copy:+55 47 3054-0222" Click="OnContact" ToolTip="Copiar o número"
+                        <local:ContactTile x:Name="PhoneTile" Number="03" AutomationProperties.Name="{x:Static l:Strings.About_PhoneName}" Label="{x:Static l:Strings.About_PhoneLabel}" Value="+55 47 3054-0222" Tag="copy:+55 47 3054-0222" Click="OnContact" ToolTip="{x:Static l:Strings.About_CopyNumberTip}"
                                            Icon="M5 3.5h3.5l2 5l-2.5 1.6a11 11 0 0 0 5.4 5.4l1.6-2.5l5 2v3.5a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 5.5a2 2 0 0 1 2-2z" />
                     </UniformGrid>
                 </StackPanel>
@@ -101,10 +102,10 @@
 
             <Border Style="{StaticResource Card}" Margin="0,16,0,0">
                 <StackPanel>
-                    <TextBlock Text="Captura de rede" Style="{StaticResource CardTitle}" />
+                    <TextBlock Text="{x:Static l:Strings.About_NetworkCapture}" Style="{StaticResource CardTitle}" />
                     <TextBlock Text="{Binding NpcapStatus}" TextWrapping="Wrap" FontSize="13" />
                     <TextBlock Text="{Binding DataLocation}" TextWrapping="Wrap" FontSize="13" Margin="0,8,0,0" Foreground="{DynamicResource MutedTextBrush}" />
-                    <Button Style="{StaticResource LinkButton}" Content="Baixar o Npcap (npcap.com)" Command="{Binding DownloadNpcapCommand}" Margin="0,8,0,0" HorizontalAlignment="Left"
+                    <Button Style="{StaticResource LinkButton}" Content="{x:Static l:Strings.About_DownloadNpcap}" Command="{Binding DownloadNpcapCommand}" Margin="0,8,0,0" HorizontalAlignment="Left"
                             Visibility="{Binding NpcapMissing, Converter={StaticResource BoolToVis}}" />
                 </StackPanel>
             </Border>
@@ -112,13 +113,13 @@
             <!-- Licença (MIT) e créditos: o texto vem de dentro do .exe (LICENSE e THIRD-PARTY-NOTICES.md). -->
             <Border Style="{StaticResource Card}" Margin="0,16,0,0">
                 <StackPanel>
-                    <TextBlock Text="Licença e créditos" Style="{StaticResource CardTitle}" />
+                    <TextBlock Text="{x:Static l:Strings.About_LicenseTitle}" Style="{StaticResource CardTitle}" />
                     <TextBlock TextWrapping="Wrap" FontSize="13">
-                        <Run Text="O ModStudio é software livre, sob a licença " /><Run Text="MIT" FontWeight="SemiBold" /><Run Text=". A marca, os nomes e os logotipos Softenge não fazem parte da licença." />
+                        <Run Text="{x:Static l:Strings.About_LicenseRun1}" /><Run Text="MIT" FontWeight="SemiBold" /><Run Text="{x:Static l:Strings.About_LicenseRun2}" />
                     </TextBlock>
                     <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                        <ToggleButton x:Name="LicenseToggle" Style="{StaticResource ToolToggle}" Content="Texto da licença MIT" Checked="OnLegalToggle" Unchecked="OnLegalToggle" />
-                        <ToggleButton x:Name="NoticesToggle" Style="{StaticResource ToolToggle}" Content="Avisos de terceiros" Margin="8,0,0,0" Checked="OnLegalToggle" Unchecked="OnLegalToggle" />
+                        <ToggleButton x:Name="LicenseToggle" Style="{StaticResource ToolToggle}" Content="{x:Static l:Strings.About_LicenseText}" Checked="OnLegalToggle" Unchecked="OnLegalToggle" />
+                        <ToggleButton x:Name="NoticesToggle" Style="{StaticResource ToolToggle}" Content="{x:Static l:Strings.About_Notices}" Margin="8,0,0,0" Checked="OnLegalToggle" Unchecked="OnLegalToggle" />
                     </StackPanel>
                     <!-- Largura presa à da lista de componentes: linhas longas quebram em vez de alargar a página. -->
                     <Border x:Name="LegalBox" Visibility="Collapsed" Margin="0,10,0,0" HorizontalAlignment="Left" Width="{Binding ActualWidth, ElementName=Credits}" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" CornerRadius="6"
@@ -128,7 +129,7 @@
                                  VerticalScrollBarVisibility="Auto" />
                     </Border>
 
-                    <TextBlock Text="Componentes de terceiros" FontWeight="SemiBold" FontSize="13" Margin="0,16,0,6" />
+                    <TextBlock Text="{x:Static l:Strings.About_ThirdParty}" FontWeight="SemiBold" FontSize="13" Margin="0,16,0,6" />
                     <ItemsControl x:Name="Credits">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -141,17 +142,17 @@
                                     <TextBlock Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis" />
                                     <TextBlock Grid.Column="1" Text="{Binding License}" FontSize="13" Foreground="{DynamicResource MutedTextBrush}" />
                                     <Button Grid.Column="2" Style="{StaticResource LinkButton}" Content="{Binding Url}" Tag="{Binding Url}" Click="OnContact"
-                                            HorizontalAlignment="Left" FontSize="12" ToolTip="Abrir no navegador" />
+                                            HorizontalAlignment="Left" FontSize="12" ToolTip="{x:Static l:Strings.Common_OpenInBrowser}" />
                                 </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,10,0,0"
-                               Text="O Npcap tem licença própria e não acompanha o ModStudio: é instalado à parte, por npcap.com." />
+                               Text="{x:Static l:Strings.About_NpcapNote}" />
                 </StackPanel>
             </Border>
 
-            <TextBlock Style="{StaticResource Muted}" Margin="0,24,0,0" Text="© 2026 Softenge. Código sob a licença MIT; marca Softenge reservada." />
+            <TextBlock Style="{StaticResource Muted}" Margin="0,24,0,0" Text="{x:Static l:Strings.About_Footer}" />
         </StackPanel>
     </ScrollViewer>
 </UserControl>

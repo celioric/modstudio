@@ -24,7 +24,7 @@ public sealed partial class StatisticsViewModel : PageViewModel, IDisposable
         _timer = ui.StartTimer(TimeSpan.FromSeconds(1), () => { if (IsVisible) Refresh(); });
     }
 
-    public override string Title => "Estatísticas";
+    public override string Title => Strings.Stats_Title;
 
     [ObservableProperty] private ObservableCollection<StatRow> _rows = [];
     [ObservableProperty] private StatRow? _total;
@@ -38,9 +38,9 @@ public sealed partial class StatisticsViewModel : PageViewModel, IDisposable
         {
             var s = an.Statistics;
             var r = s.Units.OrderBy(u => u.UnitId).Select(u => ToRow(u, u.UnitId.ToString(CultureInfo.InvariantCulture))).ToArray();
-            string span = s.First is { } f && s.Last is { } l ? $" em {(l - f):hh\\:mm\\:ss}" : "";
-            string sum = $"{s.Telegrams.ToString("N0", PtBr)} telegramas, {s.Bytes.ToString("N0", PtBr)} bytes{span}. Erros de quadro: {s.FrameErrors.ToString("N0", PtBr)}.";
-            return (r, ToRow(s.Total, "Total"), sum);
+            string span = s.First is { } f && s.Last is { } l ? UiLanguage.F(Strings.Stats_In, (l - f).ToString(@"hh\:mm\:ss", CultureInfo.InvariantCulture)) : "";
+            string sum = UiLanguage.F(Strings.Stats_Summary, s.Telegrams.ToString("N0", PtBr), s.Bytes.ToString("N0", PtBr), span, s.FrameErrors.ToString("N0", PtBr));
+            return (r, ToRow(s.Total, Strings.Stats_Total), sum);
         });
         Rows = new ObservableCollection<StatRow>(rows);
         Total = total;

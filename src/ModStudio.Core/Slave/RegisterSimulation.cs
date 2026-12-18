@@ -31,12 +31,12 @@ public sealed class RegisterSimulation
 
     public string Describe() => Kind switch
     {
-        SimulationKind.Fixed   => "Fixo",
-        SimulationKind.Sine    => $"Seno {Min:0.##}–{Max:0.##} em {PeriodSeconds:0.##} s",
-        SimulationKind.Ramp    => $"Rampa {Min:0.##}–{Max:0.##} em {PeriodSeconds:0.##} s",
-        SimulationKind.Random  => $"Aleatório {Min:0.##}–{Max:0.##} a cada {PeriodSeconds:0.##} s",
-        SimulationKind.Square  => $"Quadrada {Min:0.##}/{Max:0.##} em {PeriodSeconds:0.##} s",
-        SimulationKind.Counter => $"Contador +1 a cada {PeriodSeconds:0.##} s",
+        SimulationKind.Fixed   => Strings.SimD_Fixed,
+        SimulationKind.Sine    => UiLanguage.F(Strings.SimD_Sine, Min, Max, PeriodSeconds),
+        SimulationKind.Ramp    => UiLanguage.F(Strings.SimD_Ramp, Min, Max, PeriodSeconds),
+        SimulationKind.Random  => UiLanguage.F(Strings.SimD_Random, Min, Max, PeriodSeconds),
+        SimulationKind.Square  => UiLanguage.F(Strings.SimD_Square, Min, Max, PeriodSeconds),
+        SimulationKind.Counter => UiLanguage.F(Strings.SimD_Counter, PeriodSeconds),
         _ => Kind.ToString(),
     };
 }

@@ -23,8 +23,8 @@ public sealed partial class SimulationEditorViewModel : DialogViewModel
         _period = s.PeriodSeconds.ToString(PtBr);
     }
 
-    public override string Title => $"Simulação de {AddressText}";
-    public override string ConfirmText => "Salvar";
+    public override string Title => UiLanguage.F(Strings.Sim_Title, AddressText);
+    public override string ConfirmText => Strings.Common_Save;
 
     public DataTable Table { get; }
     public ushort AddressValue { get; }
@@ -32,12 +32,12 @@ public sealed partial class SimulationEditorViewModel : DialogViewModel
 
     public IReadOnlyList<Choice<SimulationKind>> Kinds { get; } =
     [
-        new(SimulationKind.Fixed,   "Fixo (sem simulação)"),
-        new(SimulationKind.Sine,    "Senoide"),
-        new(SimulationKind.Ramp,    "Rampa (dente de serra)"),
-        new(SimulationKind.Square,  "Onda quadrada"),
-        new(SimulationKind.Random,  "Aleatório"),
-        new(SimulationKind.Counter, "Contador"),
+        new(SimulationKind.Fixed,   Strings.Sim_Fixed),
+        new(SimulationKind.Sine,    Strings.Sim_Sine),
+        new(SimulationKind.Ramp,    Strings.Sim_Ramp),
+        new(SimulationKind.Square,  Strings.Sim_Square),
+        new(SimulationKind.Random,  Strings.Sim_Random),
+        new(SimulationKind.Counter, Strings.Sim_Counter),
     ];
 
     [ObservableProperty, NotifyPropertyChangedFor(nameof(UsesRange))] private Choice<SimulationKind> _kind;
@@ -46,14 +46,14 @@ public sealed partial class SimulationEditorViewModel : DialogViewModel
     [ObservableProperty] private string _period;
 
     public bool UsesRange => Kind.Value != SimulationKind.Fixed;
-    public string Hint => "Valores brutos do registrador, de 0 a 65535 (com sinal: -1 = 65535). O período é em segundos.";
+    public string Hint => Strings.Sim_Hint;
 
     protected override string? Validate()
     {
         if (Kind.Value == SimulationKind.Fixed) return null;
-        if (!TagEditorViewModel.TryNum(Min, out var mn) || !TagEditorViewModel.TryNum(Max, out var mx)) return "Mínimo e máximo precisam ser números.";
-        if (mn < 0 || mx > 65535 || mn > mx) return "Use 0 ≤ mínimo ≤ máximo ≤ 65535.";
-        if (!TagEditorViewModel.TryNum(Period, out var p) || p < 0.1 || p > 86400) return "Período entre 0.1 s e 1 dia.";
+        if (!TagEditorViewModel.TryNum(Min, out var mn) || !TagEditorViewModel.TryNum(Max, out var mx)) return Strings.Sim_ErrNumbers;
+        if (mn < 0 || mx > 65535 || mn > mx) return Strings.Sim_ErrRange;
+        if (!TagEditorViewModel.TryNum(Period, out var p) || p < 0.1 || p > 86400) return Strings.Sim_ErrPeriod;
         return null;
     }
 

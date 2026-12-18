@@ -21,9 +21,9 @@ public sealed class PollDefinition
         FunctionCode.ReadDiscreteInputs   => PduBuilder.ReadDiscreteInputs(Address, Quantity),
         FunctionCode.ReadHoldingRegisters => PduBuilder.ReadHoldingRegisters(Address, Quantity),
         FunctionCode.ReadInputRegisters   => PduBuilder.ReadInputRegisters(Address, Quantity),
-        _ => throw new NotSupportedException($"Polling só com funções de leitura 01–04, não {Function}."),
+        _ => throw new NotSupportedException(UiLanguage.F(Strings.Poll_OnlyReads, Function)),
     };
 
     public override string ToString() =>
-        string.IsNullOrEmpty(Name) ? $"Slave (Data Server) {UnitId} · {FunctionCodeInfo.Describe((byte)Function)} · {Address}+{Quantity}" : Name;
+        string.IsNullOrEmpty(Name) ? UiLanguage.F(Strings.Poll_DefaultName, UnitId, FunctionCodeInfo.Describe((byte)Function), Address, Quantity) : Name;
 }

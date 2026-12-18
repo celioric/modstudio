@@ -59,7 +59,7 @@ public sealed partial class AnalysisViewModel : PageViewModel, IDisposable
     }
 
     public AnalysisScope Scope { get; }
-    public override string Title => Scope == AnalysisScope.Capture ? "Telegramas capturados" : "Telegramas Modbus";
+    public override string Title => Scope == AnalysisScope.Capture ? Strings.Analysis_CapturedTitle : Strings.Analysis_Title;
     /// <summary>Abrir .pcap fica na tela Captura, junto com o sniffer.</summary>
     public bool CanImport => Scope == AnalysisScope.Capture;
     /// <summary>A estatística por escravo é do analisador inteiro: aparece só na Análise.</summary>
@@ -69,7 +69,7 @@ public sealed partial class AnalysisViewModel : PageViewModel, IDisposable
 
     public IReadOnlyList<QuickFilterOption> QuickFilters { get; } =
     [
-        new(QuickFilter.All, "Todos"), new(QuickFilter.Errors, "Só erros"), new(QuickFilter.Exceptions, "Exceções"),
+        new(QuickFilter.All, Strings.Filter_All), new(QuickFilter.Errors, Strings.Filter_Errors), new(QuickFilter.Exceptions, Strings.Stats_Exceptions),
         new(QuickFilter.Crc, "CRC"), new(QuickFilter.Timeouts, "Timeouts"),
     ];
 
@@ -131,7 +131,7 @@ public sealed partial class AnalysisViewModel : PageViewModel, IDisposable
         else if (r.Transaction is null && r.IsError) FailedTransactions++;
     }
 
-    public string CountText => $"{Rows.Count.ToString("N0", ModStudio.Core.Data.NumberCulture.Value)} de {TotalCount.ToString("N0", ModStudio.Core.Data.NumberCulture.Value)} telegramas";
+    public string CountText => UiLanguage.F(Strings.Analysis_Count, Rows.Count, TotalCount);
 
     /// <summary>Pedido para a lista rolar até o fim (a tela assina).</summary>
     public event Action? ScrollToEndRequested;
@@ -198,7 +198,7 @@ public sealed partial class AnalysisViewModel : PageViewModel, IDisposable
         var now = DateTime.UtcNow;
         if (now - _rateSince >= TimeSpan.FromSeconds(1))
         {
-            RateText = $"{(_rateCount / (now - _rateSince).TotalSeconds).ToString("0", CultureInfo.InvariantCulture)} telegramas/s";
+            RateText = UiLanguage.F(Strings.Analysis_Rate, (_rateCount / (now - _rateSince).TotalSeconds).ToString("0", CultureInfo.InvariantCulture));
             _rateCount = 0;
             _rateSince = now;
         }
@@ -251,7 +251,7 @@ public sealed partial class AnalysisViewModel : PageViewModel, IDisposable
             long size = f.Exists ? f.Length : 0;
             var wal = new FileInfo(_ws.Store.Path + "-wal");
             if (wal.Exists) size += wal.Length;
-            StorageText = $"Base temporária: {(size / 1048576.0).ToString("0.0", ModStudio.Core.Data.NumberCulture.Value)} MB";
+            StorageText = UiLanguage.F(Strings.Analysis_Storage, (size / 1048576.0).ToString("0.0", ModStudio.Core.Data.NumberCulture.Value));
         }
         catch (IOException) { }
     }
@@ -269,11 +269,11 @@ public sealed partial class AnalysisViewModel : PageViewModel, IDisposable
         if (Scope == AnalysisScope.Capture)
         {
             // Só esta lista: a Análise dos devices e as estatísticas continuam.
-            if (!_dialogs.Confirm("Limpar captura", "Apagar a lista de telegramas capturados? O histórico dos gráficos continua.")) return;
+            if (!_dialogs.Confirm(Strings.Analysis_ClearCaptureTitle, Strings.Analysis_ClearCaptureAsk)) return;
             ClearRows();
             return;
         }
-        if (!_dialogs.Confirm("Limpar análise", "Apagar a lista de telegramas e as estatísticas? A lista da Captura também é apagada; o histórico dos gráficos continua.")) return;
+        if (!_dialogs.Confirm(Strings.Analysis_ClearTitle, Strings.Analysis_ClearAsk)) return;
         _ws.ClearAnalysis();
     }
 
@@ -283,7 +283,7 @@ public sealed partial class AnalysisViewModel : PageViewModel, IDisposable
     [RelayCommand]
     private async Task ImportAsync()
     {
-        var path = _dialogs.OpenFile("Abrir captura", "Capturas pcap (*.pcap;*.cap)|*.pcap;*.cap|Todos os arquivos (*.*)|*.*");
+        var path = _dialogs.OpenFile(Strings.Capture_OpenTitle, Strings.Capture_OpenFilter);
         if (path is null) return;
         try
         {
@@ -294,12 +294,12 @@ public sealed partial class AnalysisViewModel : PageViewModel, IDisposable
                 string name = Path.GetFileName(path);
                 return PcapImporter.Import(fs, ports).Select(t => t with { Channel = t.Channel is null or "pcap" ? name : $"{name} · {t.Channel}" }).ToList();
             });
-            if (telegrams.Count == 0) { _dialogs.ShowInfo("Abrir captura", "Nenhum telegrama Modbus encontrado no arquivo."); return; }
+            if (telegrams.Count == 0) { _dialogs.ShowInfo(Strings.Capture_OpenTitle, Strings.Capture_NoTelegrams); return; }
             await Task.Run(() => _ws.FeedMany(telegrams));
         }
         catch (Exception e) when (e is IOException or InvalidDataException or FormatException or UnauthorizedAccessException or NotSupportedException)
         {
-            _dialogs.ShowError("Abrir captura", e.Message);
+            _dialogs.ShowError(Strings.Capture_OpenTitle, e.Message);
         }
     }
 
@@ -307,23 +307,23 @@ public sealed partial class AnalysisViewModel : PageViewModel, IDisposable
     private void ExportCsv()
     {
         var items = Rows.Select(r => r.Analyzed).ToList();
-        if (items.Count == 0) { _dialogs.ShowInfo("Exportar CSV", "A lista está vazia."); return; }
-        var path = _dialogs.SaveFile("Exportar CSV", "CSV (*.csv)|*.csv", $"telegramas-{DateTime.Now:yyyyMMdd-HHmmss}.csv");
+        if (items.Count == 0) { _dialogs.ShowInfo(Strings.Common_ExportCsv, Strings.Common_ListEmpty); return; }
+        var path = _dialogs.SaveFile(Strings.Common_ExportCsv, "CSV (*.csv)|*.csv", $"telegramas-{DateTime.Now:yyyyMMdd-HHmmss}.csv");
         if (path is null) return;
         try
         {
             using var fs = File.Create(path);
             CsvExporter.Write(fs, items);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _dialogs.ShowError("Exportar CSV", e.Message); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _dialogs.ShowError(Strings.Common_ExportCsv, e.Message); }
     }
 
     [RelayCommand]
     private void ExportPcap()
     {
         var items = Rows.Select(r => r.Telegram).ToList();
-        if (items.Count == 0) { _dialogs.ShowInfo("Exportar pcap", "A lista está vazia."); return; }
-        var path = _dialogs.SaveFile("Exportar pcap (Wireshark)", "pcap (*.pcap)|*.pcap", $"telegramas-{DateTime.Now:yyyyMMdd-HHmmss}.pcap");
+        if (items.Count == 0) { _dialogs.ShowInfo(Strings.Common_ExportPcap, Strings.Common_ListEmpty); return; }
+        var path = _dialogs.SaveFile(Strings.Analysis_ExportPcapTitle, "pcap (*.pcap)|*.pcap", $"telegramas-{DateTime.Now:yyyyMMdd-HHmmss}.pcap");
         if (path is null) return;
         var rtu = items.Where(t => t.Transport == TransportKind.Rtu).ToList();
         var tcp = items.Where(t => t.Transport == TransportKind.Tcp).ToList();
@@ -335,7 +335,7 @@ public sealed partial class AnalysisViewModel : PageViewModel, IDisposable
                 string baseName = Path.Combine(Path.GetDirectoryName(path)!, Path.GetFileNameWithoutExtension(path));
                 using (var f1 = File.Create(baseName + "-rtu.pcap")) PcapExporter.ExportRtu(f1, rtu);
                 using (var f2 = File.Create(baseName + "-tcp.pcap")) PcapExporter.ExportTcp(f2, tcp);
-                _dialogs.ShowInfo("Exportar pcap", $"A lista tem RTU e TCP. Foram gravados dois arquivos:\n{baseName}-rtu.pcap\n{baseName}-tcp.pcap");
+                _dialogs.ShowInfo(Strings.Common_ExportPcap, UiLanguage.F(Strings.Analysis_ExportPcapTwo, baseName));
             }
             else
             {
@@ -344,7 +344,7 @@ public sealed partial class AnalysisViewModel : PageViewModel, IDisposable
                 else PcapExporter.ExportTcp(fs, tcp);
             }
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _dialogs.ShowError("Exportar pcap", e.Message); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _dialogs.ShowError(Strings.Common_ExportPcap, e.Message); }
     }
 
     [RelayCommand]

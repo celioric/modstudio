@@ -1,5 +1,6 @@
 <Window x:Class="ModStudio.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:l="clr-namespace:ModStudio.Core.Localization;assembly=ModStudio.Core"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:ModStudio.Presentation.ViewModels;assembly=ModStudio.Presentation"
         xmlns:v="clr-namespace:ModStudio.App.Views"
@@ -89,10 +90,10 @@
                 <DockPanel Grid.Row="1" Margin="6,0,0,8" LastChildFill="False">
                     <TextBlock Text="DEVICES" Style="{StaticResource SectionLabel}" VerticalAlignment="Center" />
                     <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Height="30" Padding="10,0"
-                            Command="{Binding AddDeviceCommand}" ToolTip="Adicionar device: Master (Data Client) ou Slave (Data Server), TCP ou RTU">
+                            Command="{Binding AddDeviceCommand}" ToolTip="{x:Static l:Strings.Main_AddDeviceTip}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="+" FontWeight="Bold" Margin="0,0,6,0" />
-                            <TextBlock Text="Adicionar" />
+                            <TextBlock Text="{x:Static l:Strings.Common_Add}" />
                         </StackPanel>
                     </Button>
                 </DockPanel>
@@ -116,10 +117,10 @@
                                         </Border.InputBindings>
                                         <Border.ContextMenu>
                                             <ContextMenu>
-                                                <MenuItem Header="Editar…" Command="{Binding PlacementTarget.Tag.EditDeviceCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}" />
-                                                <MenuItem Header="Duplicar" Command="{Binding PlacementTarget.Tag.DuplicateDeviceCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}" />
+                                                <MenuItem Header="{x:Static l:Strings.Common_EditEllipsis}" Command="{Binding PlacementTarget.Tag.EditDeviceCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}" />
+                                                <MenuItem Header="{x:Static l:Strings.Common_Duplicate}" Command="{Binding PlacementTarget.Tag.DuplicateDeviceCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}" />
                                                 <Separator />
-                                                <MenuItem Header="Remover" Command="{Binding PlacementTarget.Tag.RemoveDeviceCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}" />
+                                                <MenuItem Header="{x:Static l:Strings.Common_Remove}" Command="{Binding PlacementTarget.Tag.RemoveDeviceCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}" />
                                             </ContextMenu>
                                         </Border.ContextMenu>
                                         <Grid>
@@ -205,8 +206,8 @@
                                                 </Button.Template>
                                             </Button>
                                             <!-- Lixeira: remove o device (pede confirmação). -->
-                                            <Button Cursor="Hand" FocusVisualStyle="{x:Null}" Margin="0,2,0,0" ToolTip="Remover device"
-                                                    AutomationProperties.Name="Remover device"
+                                            <Button Cursor="Hand" FocusVisualStyle="{x:Null}" Margin="0,2,0,0" ToolTip="{x:Static l:Strings.Main_RemoveDevice}"
+                                                    AutomationProperties.Name="{x:Static l:Strings.Main_RemoveDevice}"
                                                     Command="{Binding DataContext.RemoveDeviceCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                     CommandParameter="{Binding}">
                                                 <Button.Template>
@@ -253,7 +254,7 @@
                 <!-- Ferramentas -->
                 <StackPanel Grid.Row="3">
                     <Rectangle Height="1" Fill="{DynamicResource SidebarLineBrush}" Margin="6,12" />
-                    <TextBlock Text="FERRAMENTAS" Style="{StaticResource SectionLabel}" Margin="6,0,0,6" />
+                    <TextBlock Text="{x:Static l:Strings.Main_Tools}" Style="{StaticResource SectionLabel}" Margin="6,0,0,6" />
                     <ItemsControl ItemsSource="{Binding Tools}" ItemTemplate="{StaticResource NavItemTemplate}" />
                 </StackPanel>
 
@@ -275,13 +276,13 @@
             <Border Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="24,6">
                 <DockPanel LastChildFill="False">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                        <Button Style="{StaticResource IconToolButton}" Height="28" Margin="6,0,0,0" Content="Novo"
-                                Tag="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M12 12v6M9 15h6" Command="{Binding NewProjectCommand}" ToolTip="Novo projeto (Ctrl+N)" />
-                        <Button Style="{StaticResource IconToolButton}" Height="28" Margin="6,0,0,0" Content="Abrir…"
-                                Tag="M3 18V6a1 1 0 0 1 1-1h5l2 2h8a1 1 0 0 1 1 1v2M3 18l2.6-7.2a1 1 0 0 1 .9-.8H21a1 1 0 0 1 .9 1.3L19.5 18.3a1 1 0 0 1-.9.7H4a1 1 0 0 1-1-1z" Command="{Binding OpenProjectCommand}" ToolTip="Abrir projeto .modstudio (Ctrl+O)" />
-                        <Button Style="{StaticResource IconToolButton}" Height="28" Margin="6,0,0,0" Content="Recentes ▾"
+                        <Button Style="{StaticResource IconToolButton}" Height="28" Margin="6,0,0,0" Content="{x:Static l:Strings.Common_New}"
+                                Tag="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M12 12v6M9 15h6" Command="{Binding NewProjectCommand}" ToolTip="{x:Static l:Strings.Main_NewTip}" />
+                        <Button Style="{StaticResource IconToolButton}" Height="28" Margin="6,0,0,0" Content="{x:Static l:Strings.Common_OpenEllipsis}"
+                                Tag="M3 18V6a1 1 0 0 1 1-1h5l2 2h8a1 1 0 0 1 1 1v2M3 18l2.6-7.2a1 1 0 0 1 .9-.8H21a1 1 0 0 1 .9 1.3L19.5 18.3a1 1 0 0 1-.9.7H4a1 1 0 0 1-1-1z" Command="{Binding OpenProjectCommand}" ToolTip="{x:Static l:Strings.Main_OpenTip}" />
+                        <Button Style="{StaticResource IconToolButton}" Height="28" Margin="6,0,0,0" Content="{x:Static l:Strings.Main_Recent}"
                                 Tag="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2" Click="OnRecentClick"
-                                ToolTip="Projetos abertos recentemente">
+                                ToolTip="{x:Static l:Strings.Main_RecentTip}">
                             <Button.ContextMenu>
                                 <ContextMenu ItemsSource="{Binding RecentProjects}">
                                     <ContextMenu.ItemContainerStyle>
@@ -296,25 +297,25 @@
                             </Button.ContextMenu>
                         </Button>
                         <!-- Com alterações não salvas o Salvar fica laranja (cor do botão principal). -->
-                        <Button Height="28" Margin="6,0,0,0" Content="Salvar"
+                        <Button Height="28" Margin="6,0,0,0" Content="{x:Static l:Strings.Common_Save}"
                                 Tag="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 3v5h8V3M7 21v-7h10v7" Command="{Binding SaveProjectCommand}">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource IconToolButton}">
-                                    <Setter Property="ToolTip" Value="Salvar projeto (Ctrl+S)" />
+                                    <Setter Property="ToolTip" Value="{x:Static l:Strings.Main_SaveTip}" />
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding IsDirty}" Value="True">
                                             <Setter Property="Background" Value="{DynamicResource LaranjaBrush}" />
                                             <Setter Property="BorderBrush" Value="{DynamicResource LaranjaBrush}" />
                                             <Setter Property="Foreground" Value="{DynamicResource GrafiteBrush}" />
                                             <Setter Property="FontWeight" Value="SemiBold" />
-                                            <Setter Property="ToolTip" Value="Salvar projeto (Ctrl+S): há alterações não salvas" />
+                                            <Setter Property="ToolTip" Value="{x:Static l:Strings.Main_SaveTipDirty}" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
                             </Button.Style>
                         </Button>
-                        <Button Style="{StaticResource IconToolButton}" Height="28" Margin="6,0,0,0" Content="Salvar como…"
-                                Tag="M11 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v3M7 3v5h8V3M7 21v-7h4M19 13.5l2 2-5.5 5.5H13.5v-2z" Command="{Binding SaveProjectAsCommand}" ToolTip="Salvar com outro nome (Ctrl+Shift+S)" />
+                        <Button Style="{StaticResource IconToolButton}" Height="28" Margin="6,0,0,0" Content="{x:Static l:Strings.Main_SaveAs}"
+                                Tag="M11 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v3M7 3v5h8V3M7 21v-7h4M19 13.5l2 2-5.5 5.5H13.5v-2z" Command="{Binding SaveProjectAsCommand}" ToolTip="{x:Static l:Strings.Main_SaveAsTip}" />
                     </StackPanel>
                 </DockPanel>
             </Border>

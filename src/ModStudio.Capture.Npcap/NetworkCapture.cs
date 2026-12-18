@@ -1,3 +1,4 @@
+using ModStudio.Core.Localization;
 using ModStudio.Core.Capture;
 using ModStudio.Core.Capture.Network;
 using SharpPcap;
@@ -30,7 +31,7 @@ public sealed class NetworkCapture : IDisposable
     public NetworkCapture(string interfaceName, IEnumerable<int>? serverPorts = null)
     {
         _device = LibPcapLiveDeviceList.Instance.FirstOrDefault(d => d.Name == interfaceName)
-                  ?? throw new ArgumentException($"Placa de rede '{interfaceName}' não encontrada.", nameof(interfaceName));
+                  ?? throw new ArgumentException(UiLanguage.F(Strings.Cap_NicNotFound, interfaceName), nameof(interfaceName));
         _tracker = new TcpFlowTracker(serverPorts);
     }
 
@@ -108,4 +109,4 @@ public sealed class NetworkCapture : IDisposable
 }
 
 public sealed class NpcapNotInstalledException(Exception inner)
-    : Exception("Npcap não encontrado. Instale o Npcap (https://npcap.com) marcando \"WinPcap API-compatible mode\".", inner);
+    : Exception(Strings.Cap_NoNpcap, inner);

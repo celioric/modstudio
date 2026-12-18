@@ -45,17 +45,17 @@ public sealed class TelegramAnalyzer
     {
         foreach (var (k, tr) in _rtuPending.ToList())
             if (now - (tr.Request!.EndTimestamp ?? tr.Request.Timestamp) > Options.ResponseTimeout)
-            { _rtuPending.Remove(k); Close(tr, TransactionStatus.Timeout, $"Sem resposta em {Options.ResponseTimeout.TotalMilliseconds:0} ms."); }
+            { _rtuPending.Remove(k); Close(tr, TransactionStatus.Timeout, UiLanguage.F(Strings.An_NoResponseIn, Options.ResponseTimeout.TotalMilliseconds)); }
         foreach (var (k, tr) in _tcpPending.ToList())
             if (now - (tr.Request!.EndTimestamp ?? tr.Request.Timestamp) > Options.ResponseTimeout)
-            { _tcpPending.Remove(k); Close(tr, TransactionStatus.Timeout, $"Sem resposta em {Options.ResponseTimeout.TotalMilliseconds:0} ms."); }
+            { _tcpPending.Remove(k); Close(tr, TransactionStatus.Timeout, UiLanguage.F(Strings.An_NoResponseIn, Options.ResponseTimeout.TotalMilliseconds)); }
     }
 
     /// <summary>Fim da captura: todo pedido pendente vira Timeout.</summary>
     public void Complete()
     {
-        foreach (var tr in _rtuPending.Values) Close(tr, TransactionStatus.Timeout, "Captura terminou sem a resposta.");
-        foreach (var tr in _tcpPending.Values) Close(tr, TransactionStatus.Timeout, "Captura terminou sem a resposta.");
+        foreach (var tr in _rtuPending.Values) Close(tr, TransactionStatus.Timeout, Strings.An_CaptureEnded);
+        foreach (var tr in _tcpPending.Values) Close(tr, TransactionStatus.Timeout, Strings.An_CaptureEnded);
         _rtuPending.Clear(); _tcpPending.Clear();
     }
 
@@ -95,7 +95,7 @@ public sealed class TelegramAnalyzer
         if (pending is not null)
         {
             _rtuPending.Remove(ch);
-            Close(pending, TransactionStatus.Timeout, "Novo pedido no barramento antes da resposta.");
+            Close(pending, TransactionStatus.Timeout, Strings.An_NewRequest);
         }
         return StartRequest(t, ch, isBroadcast: t.UnitId == 0, register: tr => _rtuPending[ch] = tr);
     }
@@ -152,7 +152,7 @@ public sealed class TelegramAnalyzer
         if (pending is not null)
         {
             _tcpPending.Remove(key);
-            Close(pending, TransactionStatus.Timeout, $"Transaction ID {tid} reutilizado antes da resposta.");
+            Close(pending, TransactionStatus.Timeout, UiLanguage.F(Strings.An_TidReused, tid));
         }
         return StartRequest(t, ch, isBroadcast: false, register: tr => _tcpPending[key] = tr);
     }
@@ -163,7 +163,7 @@ public sealed class TelegramAnalyzer
     {
         var info = PduDecoder.DecodeRequest(t.Pdu!);
         var tr = new Transaction { Id = ++_nextId, Request = t, RequestInfo = info, Channel = ch };
-        if (t.CrcValid == false) { tr.Errors.Add("Pedido com CRC inválido."); }
+        if (t.CrcValid == false) { tr.Errors.Add(Strings.An_ReqBadCrc); }
         if (isBroadcast) Close(tr, TransactionStatus.Broadcast);
         else register(tr);
         return new AnalyzedTelegram { Telegram = t, Direction = PduDirection.Request, Info = info, Transaction = tr };
@@ -183,7 +183,7 @@ public sealed class TelegramAnalyzer
                    : TransactionStatus.Ok;
 
         if (Options.SlowResponseWarning > TimeSpan.Zero && tr.ResponseTime > Options.SlowResponseWarning)
-            tr.Errors.Add($"Resposta lenta: {tr.ResponseTime.Value.TotalMilliseconds:0.0} ms.");
+            { tr.IsSlow = true; tr.Errors.Add(UiLanguage.F(Strings.An_Slow, tr.ResponseTime.Value.TotalMilliseconds)); }
 
         Close(tr, status);
         return new AnalyzedTelegram { Telegram = rsp, Direction = PduDirection.Response, Info = info, Transaction = tr };
@@ -193,7 +193,7 @@ public sealed class TelegramAnalyzer
     {
         var info = PduDecoder.DecodeResponse(t.Pdu!);
         var tr = new Transaction { Id = ++_nextId, Response = t, ResponseInfo = info, Channel = ch };
-        Close(tr, TransactionStatus.Unsolicited, "Resposta sem pedido correspondente.");
+        Close(tr, TransactionStatus.Unsolicited, Strings.An_Unsolicited);
         return new AnalyzedTelegram { Telegram = t, Direction = PduDirection.Response, Info = info, Transaction = tr };
     }
 

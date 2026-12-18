@@ -20,7 +20,7 @@ public sealed partial class SlaveRowViewModel : ObservableObject
     [ObservableProperty] private string _addressText = "";
     [ObservableProperty] private string _name = "";
     [ObservableProperty] private string _value = "";
-    [ObservableProperty] private string _simulation = "Fixo";
+    [ObservableProperty] private string _simulation = Strings.SimD_Fixed;
     [ObservableProperty] private string _lastRead = "";
     [ObservableProperty] private string _lastWrite = "";
     [ObservableProperty] private bool _writtenRecently;
@@ -62,7 +62,7 @@ public sealed partial class SlaveViewModel : PageViewModel, IDisposable
         _timer = ui.StartTimer(TimeSpan.FromMilliseconds(300), () => { if (IsVisible) Update(); });
     }
 
-    public override string Title => "Simulador de Slave (Data Server)";
+    public override string Title => Strings.Nav_Slave;
 
     public IReadOnlyList<SlaveTableOption> Tables { get; } =
     [
@@ -72,9 +72,9 @@ public sealed partial class SlaveViewModel : PageViewModel, IDisposable
 
     public IReadOnlyList<ExceptionOption> Exceptions { get; } =
     [
-        new(null, "Nunca"), new(ExceptionCode.IllegalFunction, "01 Função ilegal"), new(ExceptionCode.IllegalDataAddress, "02 Endereço inválido"),
-        new(ExceptionCode.IllegalDataValue, "03 Valor inválido"), new(ExceptionCode.ServerDeviceFailure, "04 Falha no Slave (Data Server)"),
-        new(ExceptionCode.ServerDeviceBusy, "06 Slave (Data Server) ocupado"),
+        new(null, Strings.Slave_Never), new(ExceptionCode.IllegalFunction, Strings.Exc_01), new(ExceptionCode.IllegalDataAddress, Strings.Exc_02),
+        new(ExceptionCode.IllegalDataValue, Strings.Exc_03), new(ExceptionCode.ServerDeviceFailure, Strings.Exc_04),
+        new(ExceptionCode.ServerDeviceBusy, Strings.Exc_06),
     ];
 
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasDevice), nameof(EmptyMessage), nameof(IsRtu))] private Device? _device;
@@ -99,8 +99,8 @@ public sealed partial class SlaveViewModel : PageViewModel, IDisposable
     public bool IsRtu => Device?.Config.Transport == TransportKind.Rtu;
     public string EmptyMessage => Device switch
     {
-        null => "Selecione um device Slave (Data Server) na barra lateral, ou adicione um com o modo \"Slave (Data Server)\".",
-        { Config.Role: DeviceRole.Master } => $"\"{Device.Config.Name}\" é um Master (Data Client). As leituras dele ficam no Mapa de Memória.",
+        null => Strings.Slave_SelectSlave,
+        { Config.Role: DeviceRole.Master } => UiLanguage.F(Strings.Slave_IsMaster, Device.Config.Name),
         _ => "",
     };
 
@@ -144,8 +144,8 @@ public sealed partial class SlaveViewModel : PageViewModel, IDisposable
             ? ranges.SelectMany(r => Enumerable.Range(r.Start, r.Count)).Distinct().Order()
             : Enumerable.Range(0, DefaultRows);
         RangesText = ranges.Count > 0
-            ? "Faixas: " + string.Join("; ", ranges.Select(r => $"{AddressFormat.Format(table, r.Start, n)}–{AddressFormat.Format(table, r.Start + r.Count - 1, n)}"))
-            : $"Sem faixas cadastradas: a tabela inteira responde. Mostrando os primeiros {DefaultRows} endereços.";
+            ? UiLanguage.F(Strings.Slave_Ranges, string.Join("; ", ranges.Select(r => $"{AddressFormat.Format(table, r.Start, n)}–{AddressFormat.Format(table, r.Start + r.Count - 1, n)}")))
+            : UiLanguage.F(Strings.Slave_NoRanges, DefaultRows);
 
         int skip = 0;
         foreach (int a in addresses.Take(10000))
@@ -160,7 +160,7 @@ public sealed partial class SlaveViewModel : PageViewModel, IDisposable
                 row.Name = tag?.Name ?? "";
                 if (tag is not null && tag.RegisterCount > 1 && !row.IsBit) skip = tag.RegisterCount - 1;
             }
-            row.Simulation = c.Simulations.FirstOrDefault(s => s.Table == table && s.Address == addr)?.Describe() ?? "Fixo";
+            row.Simulation = c.Simulations.FirstOrDefault(s => s.Table == table && s.Address == addr)?.Describe() ?? Strings.SimD_Fixed;
             Rows.Add(row);
         }
         Update();
@@ -209,7 +209,7 @@ public sealed partial class SlaveViewModel : PageViewModel, IDisposable
         if (info is { Address: { } a } && table is { } tb && !isWrite) reads.Add((tb, a, info.Quantity ?? 1));
         if (info?.Function == FunctionCode.ReadWriteMultipleRegisters && info.Address is { } ra) reads.Add((DataTable.HoldingRegister, ra, info.Quantity ?? 1));
 
-        string what = info is null ? (t.CrcValid == false ? "quadro com CRC errado" : "quadro inválido")
+        string what = info is null ? (t.CrcValid == false ? Strings.Slave_BadCrcFrame : Strings.Slave_BadFrame)
             : table is { } tt && info.Address is { } ad
                 ? $"{(byte)info.Function:X2} · {AddressFormat.Format(tt, ad, n)}" + (info.Function == FunctionCode.WriteSingleRegister && info.Registers is [var v] ? $" = {v}"
                     : info.Quantity is { } q ? $" ×{q}" : "")
@@ -292,7 +292,7 @@ public sealed partial class SlaveViewModel : PageViewModel, IDisposable
         if (!HasDevice) return;
         var table = SelectedTable.Table;
         if (!Device!.Config.SlaveRanges.Any(r => r.Table == table)) return;
-        if (!_dialogs.Confirm("Faixas", $"Apagar as faixas de {SelectedTable.Label}? A tabela inteira volta a responder.")) return;
+        if (!_dialogs.Confirm(Strings.Slave_RangesTitle, UiLanguage.F(Strings.Slave_ClearRangesAsk, SelectedTable.Label))) return;
         Device.Config.SlaveRanges.RemoveAll(r => r.Table == table);
         Device.ApplySlaveSettings();
         _ws.MarkDirty();
@@ -328,7 +328,7 @@ public sealed partial class SlaveViewModel : PageViewModel, IDisposable
         if (dlg.ToSimulation() is { } sim) list.Add(sim);
         c.Simulations = list;
         _ws.MarkDirty();
-        row.Simulation = dlg.ToSimulation()?.Describe() ?? "Fixo";
+        row.Simulation = dlg.ToSimulation()?.Describe() ?? Strings.SimD_Fixed;
     }
 
     private void LoadBehavior()
@@ -352,9 +352,9 @@ public sealed partial class SlaveViewModel : PageViewModel, IDisposable
     private void ApplyBehavior()
     {
         if (_loadingBehavior || !HasDevice) return;
-        if (!int.TryParse(ResponseDelayMs, out int delay) || delay is < 0 or > 60000) { BehaviorError = "Atraso entre 0 e 60000 ms."; return; }
-        if (!TagEditorViewModel.TryNum(NoResponsePercent, out var nr) || nr is < 0 or > 100) { BehaviorError = "Ignorar pedidos: 0 a 100 %."; return; }
-        if (!TagEditorViewModel.TryNum(CorruptCrcPercent, out var cc) || cc is < 0 or > 100) { BehaviorError = "Corromper CRC: 0 a 100 %."; return; }
+        if (!int.TryParse(ResponseDelayMs, out int delay) || delay is < 0 or > 60000) { BehaviorError = Strings.Slave_ErrDelay; return; }
+        if (!TagEditorViewModel.TryNum(NoResponsePercent, out var nr) || nr is < 0 or > 100) { BehaviorError = Strings.Slave_ErrIgnore; return; }
+        if (!TagEditorViewModel.TryNum(CorruptCrcPercent, out var cc) || cc is < 0 or > 100) { BehaviorError = Strings.Slave_ErrCorrupt; return; }
         BehaviorError = null;
         var c = Device!.Config;
         c.SlaveResponseDelay = TimeSpan.FromMilliseconds(delay);
@@ -371,7 +371,7 @@ public sealed partial class SlaveViewModel : PageViewModel, IDisposable
     private void ExportMap()
     {
         if (!HasDevice) return;
-        var path = _dialogs.SaveFile("Exportar mapa", "CSV (*.csv)|*.csv", $"{Device!.Config.Name}-mapa.csv");
+        var path = _dialogs.SaveFile(Strings.Slave_ExportMap, "CSV (*.csv)|*.csv", Device!.Config.Name + Strings.Slave_MapFileSuffix);
         if (path is null) return;
         try
         {
@@ -387,7 +387,7 @@ public sealed partial class SlaveViewModel : PageViewModel, IDisposable
                     w.WriteLine($"{TableCode(table)};{a};{Device.Map[table, (ushort)a]};{c.FindTag(table, (ushort)a)?.Name}");
             }
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _dialogs.ShowError("Exportar mapa", e.Message); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _dialogs.ShowError(Strings.Slave_ExportMap, e.Message); }
     }
 
     /// <summary>CSV "Tabela;Endereco;Valor;Nome" (tabela: 0, 1, 3, 4 ou HR/IR/CO/DI; endereço 0-based).</summary>
@@ -395,7 +395,7 @@ public sealed partial class SlaveViewModel : PageViewModel, IDisposable
     private void ImportMap()
     {
         if (!HasDevice) return;
-        var path = _dialogs.OpenFile("Importar mapa", "CSV (*.csv;*.txt)|*.csv;*.txt|Todos os arquivos (*.*)|*.*");
+        var path = _dialogs.OpenFile(Strings.Slave_ImportMapTitle, Strings.Slave_MapFilter);
         if (path is null) return;
         var c = Device!.Config;
         int n = 0, lineNo = 0;
@@ -406,8 +406,8 @@ public sealed partial class SlaveViewModel : PageViewModel, IDisposable
             {
                 lineNo++;
                 var f = raw.Split(raw.Contains(';') ? ';' : ',');
-                if (f.Length < 3 || !TryTable(f[0], out var table)) { if (lineNo > 1) errors.Add($"linha {lineNo}"); continue; }
-                if (!ushort.TryParse(f[1].Trim(), out var addr) || !int.TryParse(f[2].Trim(), out var val) || val is < -32768 or > 65535) { errors.Add($"linha {lineNo}"); continue; }
+                if (f.Length < 3 || !TryTable(f[0], out var table)) { if (lineNo > 1) errors.Add(UiLanguage.F(Strings.Slave_Line, lineNo)); continue; }
+                if (!ushort.TryParse(f[1].Trim(), out var addr) || !int.TryParse(f[2].Trim(), out var val) || val is < -32768 or > 65535) { errors.Add(UiLanguage.F(Strings.Slave_Line, lineNo)); continue; }
                 Device.Map[table, addr] = unchecked((ushort)val);   // -1 vira 65535, como no registrador
                 if (f.Length > 3 && f[3].Trim().Length > 0)
                 {
@@ -418,10 +418,10 @@ public sealed partial class SlaveViewModel : PageViewModel, IDisposable
                 n++;
             }
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _dialogs.ShowError("Importar mapa", e.Message); return; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _dialogs.ShowError(Strings.Slave_ImportMapTitle, e.Message); return; }
         SaveInitialValues();
         Rebuild();
-        _dialogs.ShowInfo("Importar mapa", $"{n} endereços importados." + (errors.Count > 0 ? $" Linhas ignoradas: {string.Join(", ", errors.Take(10))}{(errors.Count > 10 ? "…" : "")}." : ""));
+        _dialogs.ShowInfo(Strings.Slave_ImportMapTitle, UiLanguage.F(Strings.Slave_Imported, n) + (errors.Count > 0 ? UiLanguage.F(Strings.Slave_Ignored, string.Join(", ", errors.Take(10)) + (errors.Count > 10 ? "…" : "")) : ""));
     }
 
     private static string TableCode(DataTable t) => t switch { DataTable.Coil => "CO", DataTable.DiscreteInput => "DI", DataTable.InputRegister => "IR", _ => "HR" };

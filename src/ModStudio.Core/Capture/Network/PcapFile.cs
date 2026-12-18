@@ -17,14 +17,14 @@ public static class PcapFile
     public static IEnumerable<PcapPacket> Read(Stream s)
     {
         var header = new byte[24];
-        ReadExact(s, header, "cabeçalho do arquivo");
+        ReadExact(s, header, Strings.Pcap_FileHeader);
         uint magicLe = BinaryPrimitives.ReadUInt32LittleEndian(header);
         uint magicBe = BinaryPrimitives.ReadUInt32BigEndian(header);
         bool le; bool nano;
         if (magicLe is MagicMicro or MagicNano) { le = true; nano = magicLe == MagicNano; }
         else if (magicBe is MagicMicro or MagicNano) { le = false; nano = magicBe == MagicNano; }
-        else if (magicLe == 0x0A0D0D0A) throw new FormatException("Arquivo pcapng: salve como pcap (Wireshark: Arquivo › Salvar como › pcap).");
-        else throw new FormatException("Não é um arquivo pcap.");
+        else if (magicLe == 0x0A0D0D0A) throw new FormatException(Strings.Pcap_Ng);
+        else throw new FormatException(Strings.Pcap_NotPcap);
 
         uint U32(ReadOnlySpan<byte> b) => le ? BinaryPrimitives.ReadUInt32LittleEndian(b) : BinaryPrimitives.ReadUInt32BigEndian(b);
         uint linkType = U32(header.AsSpan(20)) & 0x0FFFFFFF;
@@ -34,9 +34,9 @@ public static class PcapFile
         {
             int got = ReadUpTo(s, rec);
             if (got == 0) yield break;
-            if (got < 16) throw new FormatException("Arquivo pcap truncado no cabeçalho de um pacote.");
+            if (got < 16) throw new FormatException(Strings.Pcap_TruncPacket);
             uint sec = U32(rec), frac = U32(rec.AsSpan(4)), incl = U32(rec.AsSpan(8)), orig = U32(rec.AsSpan(12));
-            if (incl > 256 * 1024) throw new FormatException($"Pacote de {incl} bytes: arquivo corrompido?");
+            if (incl > 256 * 1024) throw new FormatException(UiLanguage.F(Strings.Pcap_BigPacket, incl));
             var data = new byte[incl];
             ReadExact(s, data, "pacote");
             var ts = DateTime.UnixEpoch.AddSeconds(sec).AddTicks(nano ? frac / 100 : frac * 10L);
@@ -97,6 +97,6 @@ public static class PcapFile
 
     private static void ReadExact(Stream s, byte[] buf, string what)
     {
-        if (ReadUpTo(s, buf) != buf.Length) throw new FormatException($"Arquivo pcap truncado ({what}).");
+        if (ReadUpTo(s, buf) != buf.Length) throw new FormatException(UiLanguage.F(Strings.Pcap_Truncated, what));
     }
 }

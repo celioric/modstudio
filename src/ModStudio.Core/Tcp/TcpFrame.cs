@@ -31,11 +31,11 @@ public sealed class TcpFrame
     public static bool TryParse(ReadOnlySpan<byte> raw, out TcpFrame? frame, out string? error)
     {
         frame = null;
-        if (raw.Length < MbapHeader.Size + 1) { error = $"ADU TCP com {raw.Length} bytes (mínimo 8)."; return false; }
+        if (raw.Length < MbapHeader.Size + 1) { error = UiLanguage.F(Strings.Tcp_AduShort, raw.Length); return false; }
         var h = MbapHeader.Read(raw);
         error = h.Validate();
         if (error is not null) return false;
-        if (raw.Length != h.FrameLength) { error = $"Length do MBAP indica {h.FrameLength} bytes, recebidos {raw.Length}."; return false; }
+        if (raw.Length != h.FrameLength) { error = UiLanguage.F(Strings.Tcp_LengthMismatch, h.FrameLength, raw.Length); return false; }
         frame = new TcpFrame(h, raw.ToArray());
         return true;
     }

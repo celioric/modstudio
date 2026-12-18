@@ -1,5 +1,6 @@
 <Window x:Class="ModStudio.App.SplashWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:l="clr-namespace:ModStudio.Core.Localization;assembly=ModStudio.Core"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Softenge ModStudio" Width="740" Height="440"
         WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent"
@@ -40,7 +41,7 @@
                 <TextBlock Text="Modbus Tools for Automation" Foreground="{StaticResource PapelBrush}" Opacity="0.85" FontSize="21" />
             </StackPanel>
 
-            <TextBlock Grid.Row="2" x:Name="StatusText" Text="Iniciando…" Foreground="{StaticResource PapelBrush}" Opacity="0.8" FontSize="13" />
+            <TextBlock Grid.Row="2" x:Name="StatusText" Text="{x:Static l:Strings.Splash_Starting}" Foreground="{StaticResource PapelBrush}" Opacity="0.8" FontSize="13" />
 
             <!-- Barra de progresso: trilho translúcido e preenchimento laranja, sem brilho. -->
             <Grid Grid.Row="3" Height="7" Margin="-2,8,0,8">

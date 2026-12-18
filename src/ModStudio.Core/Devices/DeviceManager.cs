@@ -26,7 +26,7 @@ public sealed class ProjectFile
 
     public static ProjectFile Load(string path) =>
         JsonSerializer.Deserialize<ProjectFile>(File.ReadAllText(path), Json)
-        ?? throw new InvalidDataException("Arquivo de projeto vazio.");
+        ?? throw new InvalidDataException(Strings.Proj_Empty);
 }
 
 /// <summary>

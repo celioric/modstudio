@@ -56,9 +56,9 @@ public static class FunctionCodeInfo
             0x17 => "Read/Write Multiple Registers",
             0x18 => "Read FIFO Queue",
             0x2B => "Encapsulated Interface (MEI)",
-            _    => "Função desconhecida",
+            _    => Strings.Fn_Unknown,
         };
         string s = $"{baseFc:X2} {name}";
-        return (fc & ExceptionFlag) != 0 ? s + " [exceção]" : s;
+        return (fc & ExceptionFlag) != 0 ? s + Strings.Fn_ExceptionTag : s;
     }
 }

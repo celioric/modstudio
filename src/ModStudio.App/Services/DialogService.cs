@@ -54,7 +54,7 @@ public sealed class DialogService : IDialogService
         try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
         catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
-            ShowError("Abrir endereço", $"Não foi possível abrir {url}:\n{e.Message}");
+            ShowError(Strings.Dlg_OpenAddress, UiLanguage.F(Strings.Dlg_OpenAddressFailed, url, e.Message));
         }
     }
 

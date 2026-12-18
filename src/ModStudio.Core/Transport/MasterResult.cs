@@ -54,7 +54,7 @@ internal static class MasterResultBuilder
         PduInfo? info = response.Pdu is null ? null : PduDecoder.DecodeResponse(response.Pdu, requestPdu);
         if (info is not null) errors.AddRange(info.Errors);
         if (response.UnitId != request.UnitId)
-            errors.Add($"Resposta do Slave (Data Server) {response.UnitId}, pedido foi para {request.UnitId}.");
+            errors.Add(UiLanguage.F(Strings.Mr_WrongUnit, response.UnitId, request.UnitId));
 
         var status = response.CrcValid == false ? MasterStatus.CrcError
                    : errors.Count > 0 || info is null ? MasterStatus.InvalidResponse

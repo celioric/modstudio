@@ -117,7 +117,7 @@ public static class PduBuilder
 
     public static ModbusPdu ReadRegistersResponse(FunctionCode fc, IReadOnlyList<ushort> values)
     {
-        if (values.Count * 2 > 250) throw new ArgumentOutOfRangeException(nameof(values), "Resposta maior que o PDU.");
+        if (values.Count * 2 > 250) throw new ArgumentOutOfRangeException(nameof(values), Strings.Build_TooBig);
         var p = new byte[2 + values.Count * 2];
         p[0] = (byte)fc;
         p[1] = (byte)(values.Count * 2);
@@ -163,13 +163,13 @@ public static class PduBuilder
     private static void CheckQuantity(int quantity, int max)
     {
         if (quantity < 1 || quantity > max)
-            throw new ArgumentOutOfRangeException(nameof(quantity), quantity, $"Quantidade deve estar entre 1 e {max}.");
+            throw new ArgumentOutOfRangeException(nameof(quantity), quantity, UiLanguage.F(Strings.Build_Qty, max));
     }
 
     private static void CheckRange(ushort address, int quantity)
     {
         if (address + quantity > 0x10000)
-            throw new ArgumentOutOfRangeException(nameof(address), address, "Faixa ultrapassa o endereço 65535.");
+            throw new ArgumentOutOfRangeException(nameof(address), address, Strings.Build_RangeEnd);
     }
 
     private static void WriteRegisters(Span<byte> dst, IReadOnlyList<ushort> values)

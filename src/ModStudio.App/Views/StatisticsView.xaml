@@ -1,5 +1,6 @@
 <UserControl x:Class="ModStudio.App.Views.StatisticsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:l="clr-namespace:ModStudio.Core.Localization;assembly=ModStudio.Core"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid>
         <Grid.RowDefinitions>
@@ -8,8 +9,8 @@
         </Grid.RowDefinitions>
         <Border Style="{StaticResource PageHeader}">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Style="{StaticResource IconToolButton}" Content="Zerar" Tag="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" Command="{Binding ResetCommand}" VerticalAlignment="Center"
-                        ToolTip="Zera as estatísticas e a lista da análise" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource IconToolButton}" Content="{x:Static l:Strings.Stats_Reset}" Tag="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" Command="{Binding ResetCommand}" VerticalAlignment="Center"
+                        ToolTip="{x:Static l:Strings.Stats_ResetTip}" />
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="{Binding Summary}" Style="{StaticResource PageSubtitle}" />
                     <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" />
@@ -30,27 +31,27 @@
                     </DataGrid.RowStyle>
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Slave&#x0a;(Data Server)" Binding="{Binding Unit}" Width="Auto" MinWidth="52" />
-                        <DataGridTextColumn Header="Transações" Binding="{Binding Transactions, StringFormat=0}" Width="Auto" MinWidth="52" />
+                        <DataGridTextColumn Header="{x:Static l:Strings.Stats_Transactions}" Binding="{Binding Transactions, StringFormat=0}" Width="Auto" MinWidth="52" />
                         <DataGridTextColumn Header="OK" Binding="{Binding Ok, StringFormat=0}" Width="Auto" MinWidth="52" />
-                        <DataGridTextColumn Header="Exceções" Binding="{Binding Exceptions, StringFormat=0}" Width="Auto" MinWidth="52" />
+                        <DataGridTextColumn Header="{x:Static l:Strings.Stats_Exceptions}" Binding="{Binding Exceptions, StringFormat=0}" Width="Auto" MinWidth="52" />
                         <DataGridTextColumn Header="Timeouts" Binding="{Binding Timeouts, StringFormat=0}" Width="Auto" MinWidth="52" />
                         <DataGridTextColumn Header="CRC" Binding="{Binding CrcErrors, StringFormat=0}" Width="Auto" MinWidth="52" />
-                        <DataGridTextColumn Header="Inválidas" Binding="{Binding Invalid, StringFormat=0}" Width="Auto" MinWidth="52" />
-                        <DataGridTextColumn Header="Sucesso" Binding="{Binding SuccessRate}" Width="Auto" MinWidth="52" />
-                        <DataGridTextColumn Header="Resp. mín." Binding="{Binding MinResponse}" Width="Auto" MinWidth="52" />
-                        <DataGridTextColumn Header="Resp. média" Binding="{Binding AvgResponse}" Width="Auto" MinWidth="52" />
-                        <DataGridTextColumn Header="Resp. máx." Binding="{Binding MaxResponse}" Width="Auto" MinWidth="52" />
-                        <DataGridTextColumn Header="Funções mais usadas" Binding="{Binding TopFunctions}" Width="*" MinWidth="100" />
-                        <DataGridTextColumn Header="Exceções mais comuns" Binding="{Binding TopExceptions}" Width="*" MinWidth="100" />
+                        <DataGridTextColumn Header="{x:Static l:Strings.Stats_Invalid}" Binding="{Binding Invalid, StringFormat=0}" Width="Auto" MinWidth="52" />
+                        <DataGridTextColumn Header="{x:Static l:Strings.Stats_Success}" Binding="{Binding SuccessRate}" Width="Auto" MinWidth="52" />
+                        <DataGridTextColumn Header="{x:Static l:Strings.Stats_RespMin}" Binding="{Binding MinResponse}" Width="Auto" MinWidth="52" />
+                        <DataGridTextColumn Header="{x:Static l:Strings.Stats_RespAvg}" Binding="{Binding AvgResponse}" Width="Auto" MinWidth="52" />
+                        <DataGridTextColumn Header="{x:Static l:Strings.Stats_RespMax}" Binding="{Binding MaxResponse}" Width="Auto" MinWidth="52" />
+                        <DataGridTextColumn Header="{x:Static l:Strings.Stats_TopFunctions}" Binding="{Binding TopFunctions}" Width="*" MinWidth="100" />
+                        <DataGridTextColumn Header="{x:Static l:Strings.Stats_TopExceptions}" Binding="{Binding TopExceptions}" Width="*" MinWidth="100" />
                     </DataGrid.Columns>
                 </DataGrid>
                 <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="10,8" Background="{DynamicResource SurfaceAltBrush}" DataContext="{Binding Total}">
                     <TextBlock FontWeight="SemiBold" FontSize="13">
-                        <Run Text="Total: " /><Run Text="{Binding Transactions, Mode=OneWay, StringFormat=0}" /><Run Text=" transações · " />
-                        <Run Text="{Binding SuccessRate, Mode=OneWay}" /><Run Text=" de sucesso · " />
-                        <Run Text="{Binding Timeouts, Mode=OneWay, StringFormat=0}" /><Run Text=" timeouts · " />
+                        <Run Text="{x:Static l:Strings.Stats_TotalRun}" /><Run Text="{Binding Transactions, Mode=OneWay, StringFormat=0}" /><Run Text="{x:Static l:Strings.Stats_TransRun}" />
+                        <Run Text="{Binding SuccessRate, Mode=OneWay}" /><Run Text="{x:Static l:Strings.Stats_SuccessRun}" />
+                        <Run Text="{Binding Timeouts, Mode=OneWay, StringFormat=0}" /><Run Text="{x:Static l:Strings.Stats_TimeoutsRun}" />
                         <Run Text="{Binding CrcErrors, Mode=OneWay, StringFormat=0}" /><Run Text=" CRC · " />
-                        <Run Text="{Binding Exceptions, Mode=OneWay, StringFormat=0}" /><Run Text=" exceções · resposta média " />
+                        <Run Text="{Binding Exceptions, Mode=OneWay, StringFormat=0}" /><Run Text="{x:Static l:Strings.Stats_ExcAvgRun}" />
                         <Run Text="{Binding AvgResponse, Mode=OneWay}" />
                     </TextBlock>
                 </Border>

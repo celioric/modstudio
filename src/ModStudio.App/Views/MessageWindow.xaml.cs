@@ -33,16 +33,16 @@ public partial class MessageWindow : Window
         switch (buttons)
         {
             case MessageBoxButton.YesNo:
-                Add("Não", MessageBoxResult.No, isCancel: true);
-                Add("Sim", MessageBoxResult.Yes, isDefault: true);
+                Add(Strings.Common_No, MessageBoxResult.No, isCancel: true);
+                Add(Strings.Common_Yes, MessageBoxResult.Yes, isDefault: true);
                 break;
             case MessageBoxButton.YesNoCancel:
-                Add("Cancelar", MessageBoxResult.Cancel, isCancel: true);
-                Add("Não", MessageBoxResult.No);
-                Add("Sim", MessageBoxResult.Yes, isDefault: true);
+                Add(Strings.Common_Cancel, MessageBoxResult.Cancel, isCancel: true);
+                Add(Strings.Common_No, MessageBoxResult.No);
+                Add(Strings.Common_Yes, MessageBoxResult.Yes, isDefault: true);
                 break;
             case MessageBoxButton.OKCancel:
-                Add("Cancelar", MessageBoxResult.Cancel, isCancel: true);
+                Add(Strings.Common_Cancel, MessageBoxResult.Cancel, isCancel: true);
                 Add("OK", MessageBoxResult.OK, isDefault: true);
                 break;
             default:

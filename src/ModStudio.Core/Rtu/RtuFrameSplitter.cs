@@ -72,7 +72,7 @@ public sealed class RtuFrameSplitter
             if (gap >= SilenceLimit())
                 FlushSegment(output, FrameBoundary.Silence);
             else if (StrictTiming && gap > Timing.T15)
-                _pendingErrors.Add($"Silêncio de {gap.TotalMilliseconds:0.###} ms dentro do frame (t1.5 = {Timing.T15.TotalMilliseconds:0.###} ms).");
+                _pendingErrors.Add(UiLanguage.F(Strings.Rtu_GapInside, gap.TotalMilliseconds, Timing.T15.TotalMilliseconds));
         }
 
         for (int i = 0; i < data.Length; i++)
@@ -84,7 +84,7 @@ public sealed class RtuFrameSplitter
 
         ExtractByLength(output);
         while (_buf.Count > RtuFrame.MaxLength)
-            Emit(output, RtuFrame.MaxLength, FrameBoundary.Forced, null, "Mais de 256 bytes sem silêncio: frame cortado.");
+            Emit(output, RtuFrame.MaxLength, FrameBoundary.Forced, null, Strings.Rtu_TooLong);
         return output;
     }
 
@@ -163,8 +163,8 @@ public sealed class RtuFrameSplitter
             // no seguinte): separa o lixo e deixa o frame bom para a próxima volta.
             int len = FindNextFrameOffset() ?? _buf.Count;
             string err = len < RtuFrame.MinLength
-                ? $"Fragmento de {len} byte(s): menor que o frame mínimo (4)."
-                : $"CRC inválido: recebido 0x{(_buf[len - 2] | _buf[len - 1] << 8):X4}, calculado 0x{Crc16.Compute(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_buf)[..(len - 2)]):X4}.";
+                ? UiLanguage.F(Strings.Rtu_Fragment, len)
+                : UiLanguage.F(Strings.Common_BadCrcDetail, _buf[len - 2] | _buf[len - 1] << 8, Crc16.Compute(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_buf)[..(len - 2)]));
             Emit(output, len, boundary, null, err);
         }
     }
@@ -237,7 +237,7 @@ public sealed class RtuFrameSplitter
 
         TimeSpan? gap = _lastFrameEnd is DateTime prevEnd ? start - prevEnd - Timing.CharacterTime : null;
         if (StrictTiming && gap is TimeSpan g && g < Timing.T35)
-            errors.Add($"Silêncio entre frames de {g.TotalMilliseconds:0.###} ms (t3.5 = {Timing.T35.TotalMilliseconds:0.###} ms).");
+            errors.Add(UiLanguage.F(Strings.Rtu_GapBetween, g.TotalMilliseconds, Timing.T35.TotalMilliseconds));
         _lastFrameEnd = end;
 
         output.Add(new RtuRawFrame

@@ -35,7 +35,7 @@ public sealed class RtuFrame
     }
 
     public static RtuFrame Parse(ReadOnlySpan<byte> raw) =>
-        TryParse(raw, out var f) ? f! : throw new FormatException($"Frame RTU com {raw.Length} bytes (mínimo {MinLength}, máximo {MaxLength}).");
+        TryParse(raw, out var f) ? f! : throw new FormatException(UiLanguage.F(Strings.Rtu_BadFrame, raw.Length, MinLength, MaxLength));
 
     /// <summary>Monta o frame para a linha: endereço + PDU + CRC.</summary>
     public static byte[] Encode(byte address, ModbusPdu pdu)

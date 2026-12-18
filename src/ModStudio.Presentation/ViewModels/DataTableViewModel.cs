@@ -71,7 +71,7 @@ public sealed partial class DataTableViewModel : PageViewModel, IDisposable
         _timer = ui.StartTimer(TimeSpan.FromMilliseconds(250), () => { if (IsVisible) Update(); });
     }
 
-    public override string Title => "Mapa de Memória";
+    public override string Title => Strings.Table_Title;
 
     /// <summary>O técnico pediu para ver endereços no gráfico.</summary>
     public event Action<IReadOnlyList<SeriesKey>>? SendToChartRequested;
@@ -114,8 +114,8 @@ public sealed partial class DataTableViewModel : PageViewModel, IDisposable
 
     public string EmptyMessage => Device switch
     {
-        null => "Selecione um device Master (Data Client) na barra lateral, ou adicione um.",
-        { Config.Role: DeviceRole.Slave } => $"\"{Device.Config.Name}\" é um Slave (Data Server) simulado. Os valores dele ficam na tela Simulador de Slave (Data Server).",
+        null => Strings.Table_SelectMaster,
+        { Config.Role: DeviceRole.Slave } => UiLanguage.F(Strings.Table_IsSlave, Device.Config.Name),
         _ => "",
     };
 
@@ -126,7 +126,7 @@ public sealed partial class DataTableViewModel : PageViewModel, IDisposable
     {
         var keepId = SelectedTab?.Definition.Id;
         Tabs.Clear();
-        Subtitle = "Leituras cíclicas do device Master (Data Client)";
+        Subtitle = Strings.Table_Subtitle;
         NotifyDevice();
         if (HasDevice)
         {
@@ -161,7 +161,7 @@ public sealed partial class DataTableViewModel : PageViewModel, IDisposable
             if (skip > 0)
             {
                 row.IsContinuation = true;
-                row.Name = $"↳ parte de {AddressFormat.Format(table, spanning!.Address, n)}";
+                row.Name = UiLanguage.F(Strings.Table_PartOf, AddressFormat.Format(table, spanning!.Address, n));
                 row.Value = "";
                 skip--;
             }
@@ -180,11 +180,11 @@ public sealed partial class DataTableViewModel : PageViewModel, IDisposable
     internal static string FormatLabel(DataTable table, RegisterTag? tag)
     {
         if (table is DataTable.Coil or DataTable.DiscreteInput) return "Bit";
-        if (tag is null) return "Inteiro com sinal";
+        if (tag is null) return Strings.Fmt_Signed;
         string t = tag.Type switch
         {
-            RegisterDataType.Int16 => "Inteiro com sinal", RegisterDataType.UInt16 => "Sem sinal",
-            RegisterDataType.Hex16 => "Hexadecimal", RegisterDataType.Binary16 => "Binário",
+            RegisterDataType.Int16 => Strings.Fmt_Signed, RegisterDataType.UInt16 => Strings.Fmt_Unsigned,
+            RegisterDataType.Hex16 => Strings.Fmt_Hex, RegisterDataType.Binary16 => Strings.Fmt_Binary,
             RegisterDataType.Int32 => $"Int 32 {tag.Order}", RegisterDataType.UInt32 => $"UInt 32 {tag.Order}",
             RegisterDataType.Float32 => $"Float 32 {tag.Order}", RegisterDataType.Int64 => $"Int 64 {tag.Order}",
             RegisterDataType.UInt64 => $"UInt 64 {tag.Order}", RegisterDataType.Float64 => $"Float 64 {tag.Order}",
@@ -211,16 +211,16 @@ public sealed partial class DataTableViewModel : PageViewModel, IDisposable
             if (st.ConfigError is { } invalid)
             {
                 tab.HasError = true;
-                tab.LastError = $"Leitura não enviada: {invalid}";
+                tab.LastError = UiLanguage.F(Strings.Table_NotSent, invalid);
                 continue;
             }
             tab.HasError = st.LastResult is { IsSuccess: false };
             tab.LastError = st.LastResult switch
             {
                 null or { IsSuccess: true } => null,
-                { Status: MasterStatus.Exception } r => r.Decoded?.Exception is { } ex ? $"Exceção {ExceptionCodeInfo.Describe((byte)ex)}" : "Exceção",
-                { Status: MasterStatus.Timeout } => "Sem resposta (timeout)",
-                { Status: MasterStatus.CrcError } => "Resposta com CRC errado",
+                { Status: MasterStatus.Exception } r => r.Decoded?.Exception is { } ex ? UiLanguage.F(Strings.Table_ExceptionOf, ExceptionCodeInfo.Describe((byte)ex)) : Strings.Table_Exception,
+                { Status: MasterStatus.Timeout } => Strings.Table_Timeout,
+                { Status: MasterStatus.CrcError } => Strings.Table_BadCrc,
                 var r => r.Errors.FirstOrDefault() ?? r.Status.ToString(),
             };
             if (tab != SelectedTab || st.LastUpdate == tab.LastUpdate && tab.Rows.All(r => !r.IsChanged)) continue;
@@ -312,7 +312,7 @@ public sealed partial class DataTableViewModel : PageViewModel, IDisposable
     private void RemovePoll()
     {
         if (SelectedTab is not { } tab || Device is null) return;
-        if (!_dialogs.Confirm("Remover leitura", $"Remover a leitura \"{tab.Header}\"?")) return;
+        if (!_dialogs.Confirm(Strings.Table_RemoveRead, UiLanguage.F(Strings.Table_RemoveReadAsk, tab.Header))) return;
         Device.Poller?.Remove(tab.Definition.Id);
         Device.Config.Polls.Remove(tab.Definition);
         _ws.MarkDirty();
@@ -379,7 +379,7 @@ public sealed partial class DataTableViewModel : PageViewModel, IDisposable
         if (Device is null || !HasDevice) return;
         if (!Device.IsStarted || Device.State != ConnectionState.Online)
         {
-            _dialogs.ShowInfo("Escrever valor", $"\"{Device.Config.Name}\" precisa estar online para escrever.");
+            _dialogs.ShowInfo(Strings.Table_WriteValue, UiLanguage.F(Strings.Table_MustBeOnline, Device.Config.Name));
             return;
         }
         var table = row?.Table ?? (SelectedTab is { } t ? PollEditorViewModel.TableOf(t.Definition.Function) : DataTable.HoldingRegister);
@@ -393,16 +393,16 @@ public sealed partial class DataTableViewModel : PageViewModel, IDisposable
             var result = await Device.ExecuteAsync(dlg.Unit, dlg.BuildRequest());
             (Message, MessageIsError) = result.Status switch
             {
-                MasterStatus.Ok        => ($"Escrita confirmada em {result.ResponseTime?.TotalMilliseconds:0} ms.", false),
-                MasterStatus.Broadcast => ("Broadcast enviado (sem resposta, como manda a norma).", false),
-                MasterStatus.Exception => ($"O Slave (Data Server) recusou: exceção {(result.Decoded?.Exception is { } ex ? ExceptionCodeInfo.Describe((byte)ex) : "")}.", true),
-                MasterStatus.Timeout   => ("Sem resposta do Slave (Data Server): timeout.", true),
-                _ => ($"Falhou: {result.Errors.FirstOrDefault() ?? result.Status.ToString()}", true),
+                MasterStatus.Ok        => (UiLanguage.F(Strings.Table_WriteOk, result.ResponseTime?.TotalMilliseconds), false),
+                MasterStatus.Broadcast => (Strings.Table_WriteBroadcast, false),
+                MasterStatus.Exception => (UiLanguage.F(Strings.Table_WriteRefused, result.Decoded?.Exception is { } ex ? ExceptionCodeInfo.Describe((byte)ex) : ""), true),
+                MasterStatus.Timeout   => (Strings.Table_WriteTimeout, true),
+                _ => (UiLanguage.F(Strings.Common_FailedWith, result.Errors.FirstOrDefault() ?? result.Status.ToString()), true),
             };
         }
         catch (Exception e) when (e is InvalidOperationException or IOException or System.Net.Sockets.SocketException or ObjectDisposedException)
         {
-            (Message, MessageIsError) = ($"Falhou: {e.Message}", true);
+            (Message, MessageIsError) = (UiLanguage.F(Strings.Common_FailedWith, e.Message), true);
         }
     }
 

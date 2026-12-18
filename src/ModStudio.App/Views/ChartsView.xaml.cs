@@ -465,11 +465,11 @@ public partial class ChartsView : UserControl
         var menu = Plot.Menu;
         if (menu is null) return;
         menu.Clear();
-        menu.Add("Encaixar (voltar ao vivo)", _ => Dispatcher.BeginInvoke(() => _vm?.FitCommand.Execute(null)));
-        menu.Add("Mostrar tudo", _ => Dispatcher.BeginInvoke(() => _vm?.ShowAllCommand.Execute(null)));
+        menu.Add(Strings.Chart_FitMenu, _ => Dispatcher.BeginInvoke(() => _vm?.FitCommand.Execute(null)));
+        menu.Add(Strings.Chart_ShowAll, _ => Dispatcher.BeginInvoke(() => _vm?.ShowAllCommand.Execute(null)));
         menu.AddSeparator();
-        menu.Add("Salvar imagem…", _ => Dispatcher.BeginInvoke(() => _vm?.SaveImageCommand.Execute(null)));
-        menu.Add("Exportar CSV do trecho…", _ => Dispatcher.BeginInvoke(() => _vm?.ExportCsvCommand.Execute(null)));
+        menu.Add(Strings.Chart_SaveImageMenu, _ => Dispatcher.BeginInvoke(() => _vm?.SaveImageCommand.Execute(null)));
+        menu.Add(Strings.Chart_ExportRange, _ => Dispatcher.BeginInvoke(() => _vm?.ExportCsvCommand.Execute(null)));
     }
 
     private void OnColorClick(object sender, RoutedEventArgs e)
@@ -520,7 +520,7 @@ public partial class ChartsView : UserControl
                 dc.DrawRectangle(WMedia.Brushes.White, null, new Rect(0, 0, w, h + tableH));
                 dc.DrawImage(chart, new Rect(0, 0, w, h));
                 double y = h + pad;
-                string[] heads = ["Série", "Cursor 1", "Cursor 2", "Δ", "Atual", "Mín", "Máx", "Média"];
+                string[] heads = [Strings.Chart_HSeries, "Cursor 1", "Cursor 2", "Δ", Strings.Chart_HCurrent, Strings.Chart_HMin, Strings.Chart_HMax, Strings.Chart_HAvg];
                 double[] xs = [pad, w * 0.34, w * 0.43, w * 0.52, w * 0.61, w * 0.70, w * 0.79, w * 0.88];
                 Text(dc, _vm.CursorTimeText, w - pad, y, tf, 11, muted, dpi, rightAlign: true);
                 y += rowH;
@@ -544,7 +544,7 @@ public partial class ChartsView : UserControl
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
         {
-            MessageWindow.Show(Window.GetWindow(this), ex.Message, "Salvar imagem", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageWindow.Show(Window.GetWindow(this), ex.Message, Strings.Chart_SaveImage, MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 

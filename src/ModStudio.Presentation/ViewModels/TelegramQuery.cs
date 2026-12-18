@@ -29,19 +29,19 @@ public sealed class TelegramQuery
             {
                 case "escravo" or "id" or "unit" or "slave":
                     var ids = ParseList(val, s => byte.TryParse(s, out var b) ? b : (byte?)null);
-                    if (ids is null) { q.Error = $"Slave (Data Server) inválido: {val}"; break; }
+                    if (ids is null) { q.Error = UiLanguage.F(Strings.Query_BadSlave, val); break; }
                     q._terms.Add(r => r.Telegram.UnitId is { } u && ids.Contains(u));
                     break;
-                case "fc" or "funcao" or "função":
+                case "fc" or "funcao" or "função" or "function" or "func" or "funcion" or "función":
                     var fcs = ParseList(val, ParseFc);
-                    if (fcs is null) { q.Error = $"Função inválida: {val}"; break; }
+                    if (fcs is null) { q.Error = UiLanguage.F(Strings.Query_BadFunction, val); break; }
                     q._terms.Add(r => r.Analyzed.Info is { } i && fcs.Contains((byte)(i.RawFunction & 0x7F)));
                     break;
-                case "end" or "endereco" or "endereço" or "addr":
-                    if (!int.TryParse(val, NumberStyles.Integer, CultureInfo.InvariantCulture, out int typed)) { q.Error = $"Endereço inválido: {val}"; break; }
+                case "end" or "endereco" or "endereço" or "addr" or "address" or "direccion" or "dirección":
+                    if (!int.TryParse(val, NumberStyles.Integer, CultureInfo.InvariantCulture, out int typed)) { q.Error = UiLanguage.F(Strings.Query_BadAddress, val); break; }
                     q._terms.Add(r => CoversAddress(r, typed, notation));
                     break;
-                case "canal" or "device" or "ch":
+                case "canal" or "device" or "ch" or "channel":
                     q._terms.Add(r => r.Channel.Contains(val, StringComparison.CurrentCultureIgnoreCase));
                     break;
                 case "dir":

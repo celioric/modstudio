@@ -78,7 +78,7 @@ public sealed partial class ChartsViewModel : PageViewModel, IDisposable
     /// <summary>Relógio substituível nos testes.</summary>
     internal Func<DateTime> Clock { get => _now; set => _now = value; }
 
-    public override string Title => "Gráficos de tendência";
+    public override string Title => Strings.Chart_Title;
 
     public ObservableCollection<ChartSeriesViewModel> Series { get; } = [];
     public IReadOnlyList<string> WindowUnits { get; } = ["s", "min", "h"];
@@ -110,8 +110,8 @@ public sealed partial class ChartsViewModel : PageViewModel, IDisposable
         _   => TimeSpan.FromMinutes(Math.Clamp(WindowValue, 1.0 / 60, 4320)),
     };
 
-    public string LiveLabel => IsLive ? "Pausar" : "Ao vivo";
-    public string StatusText => IsLive ? "● AO VIVO" : "❚❚ PAUSADO";
+    public string LiveLabel => IsLive ? Strings.Chart_Pause : Strings.Chart_Live;
+    public string StatusText => IsLive ? Strings.Chart_StatusLive : Strings.Chart_StatusPaused;
     public bool IsEmpty => Series.Count == 0;
 
     /// <summary>Dados ou trecho mudaram: a tela redesenha. O bool diz se deve reajustar o eixo Y.</summary>
@@ -363,7 +363,7 @@ public sealed partial class ChartsViewModel : PageViewModel, IDisposable
         UpdateCursorReadings();
         int visible = Series.Count(s => s.IsVisible);
         long points = Series.Sum(s => (long)DataOf(s).Times.Length);
-        InfoText = $"{visible} de {Series.Count} série(s) · janela {FormatSpan(ViewTo - ViewFrom)} · {points.ToString("N0", PtBr)} pontos carregados";
+        InfoText = UiLanguage.F(Strings.Chart_Info, visible, Series.Count, FormatSpan(ViewTo - ViewFrom), points);
     }
 
     private string LatestText(ChartSeriesViewModel s, IReadOnlyList<SeriesInfo> infos)
@@ -505,9 +505,9 @@ public sealed partial class ChartsViewModel : PageViewModel, IDisposable
     private void ExportCsv()
     {
         var visible = Series.Where(s => s.IsVisible).ToList();
-        if (visible.Count == 0) { _dialogs.ShowInfo("Exportar CSV", "Nenhuma série visível."); return; }
+        if (visible.Count == 0) { _dialogs.ShowInfo(Strings.Common_ExportCsv, Strings.Chart_NoVisible); return; }
         // Exporta o trecho visível (o que está na tela), com todas as amostras, sem redução.
-        var path = _dialogs.SaveFile("Exportar CSV", "CSV (*.csv)|*.csv", $"tendencias-{DateTime.Now:yyyyMMdd-HHmmss}.csv");
+        var path = _dialogs.SaveFile(Strings.Common_ExportCsv, "CSV (*.csv)|*.csv", $"tendencias-{DateTime.Now:yyyyMMdd-HHmmss}.csv");
         if (path is null) return;
         try
         {
@@ -520,7 +520,7 @@ public sealed partial class ChartsViewModel : PageViewModel, IDisposable
                     w.WriteLine($"{d.Times[i]:dd/MM/yyyy HH:mm:ss.fff};{s.Name};{s.Source};{d.Values[i].ToString("0.######", CultureInfo.GetCultureInfo("pt-BR"))};{s.Unit}");
             }
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _dialogs.ShowError("Exportar CSV", e.Message); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _dialogs.ShowError(Strings.Common_ExportCsv, e.Message); }
     }
 
     /// <summary>A tela salva a imagem (precisa do controle do gráfico).</summary>
@@ -529,7 +529,7 @@ public sealed partial class ChartsViewModel : PageViewModel, IDisposable
     [RelayCommand]
     private void SaveImage()
     {
-        var path = _dialogs.SaveFile("Salvar imagem", "PNG (*.png)|*.png", $"tendencias-{DateTime.Now:yyyyMMdd-HHmmss}.png");
+        var path = _dialogs.SaveFile(Strings.Chart_SaveImage, "PNG (*.png)|*.png", $"tendencias-{DateTime.Now:yyyyMMdd-HHmmss}.png");
         if (path is not null) SaveImageRequested?.Invoke(path);
     }
 

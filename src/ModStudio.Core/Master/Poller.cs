@@ -64,10 +64,10 @@ public sealed class Poller : IAsyncDisposable
     {
         bool bits = def.Function is FunctionCode.ReadCoils or FunctionCode.ReadDiscreteInputs;
         bool regs = def.Function is FunctionCode.ReadHoldingRegisters or FunctionCode.ReadInputRegisters;
-        if (!bits && !regs) return $"Função {(byte)def.Function:X2} não serve para leitura cíclica (só 01 a 04).";
+        if (!bits && !regs) return UiLanguage.F(Strings.Poll_ErrFn, (byte)def.Function);
         int max = bits ? 2000 : 125;
-        if (def.Quantity < 1 || def.Quantity > max) return $"Quantidade {def.Quantity} fora do limite do protocolo (1 a {max}).";
-        if (def.Address + def.Quantity > 0x10000) return $"A faixa {def.Address}+{def.Quantity} passa do endereço 65535.";
+        if (def.Quantity < 1 || def.Quantity > max) return UiLanguage.F(Strings.Poll_ErrQtyLimit, def.Quantity, max);
+        if (def.Address + def.Quantity > 0x10000) return UiLanguage.F(Strings.Poll_ErrRange, def.Address, def.Quantity);
         return null;
     }
 

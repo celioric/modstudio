@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using ModStudio.Core.Localization;
 
 namespace ModStudio.Presentation.Services;
 
@@ -26,6 +27,8 @@ public sealed class AppSettings
 {
     public AddressNotation AddressNotation { get; set; } = AddressNotation.Modicon;
     public AppTheme Theme { get; set; } = AppTheme.Auto;
+    /// <summary>Idioma dos textos; vale ao abrir o programa.</summary>
+    public AppLanguage Language { get; set; } = AppLanguage.Auto;
     /// <summary>Tempo sem resposta até a análise marcar timeout.</summary>
     public int AnalyzerTimeoutMs { get; set; } = 1000;
     /// <summary>Respostas acima disto aparecem como lentas (0 = desligado).</summary>

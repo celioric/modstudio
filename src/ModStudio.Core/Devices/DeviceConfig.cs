@@ -21,7 +21,7 @@ public enum DeviceRole
 public sealed class DeviceConfig
 {
     public Guid          Id        { get; set; } = Guid.NewGuid();
-    public string        Name      { get; set; } = "Novo device";
+    public string        Name      { get; set; } = Strings.Dev_NewName;
     public DeviceRole    Role      { get; set; } = DeviceRole.Master;
     public TransportKind Transport { get; set; } = TransportKind.Tcp;
 

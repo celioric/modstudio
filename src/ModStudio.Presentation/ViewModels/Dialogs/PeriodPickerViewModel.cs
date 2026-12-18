@@ -16,12 +16,12 @@ public sealed partial class PeriodPickerViewModel : DialogViewModel
         _from = from.ToString("dd/MM/yyyy HH:mm:ss", PtBr);
         _to = to.ToString("dd/MM/yyyy HH:mm:ss", PtBr);
         Available = firstSample is { } f && lastSample is { } l
-            ? $"Há dados gravados de {f:dd/MM/yyyy HH:mm:ss} a {l:dd/MM/yyyy HH:mm:ss}."
-            : "Ainda não há dados gravados para as séries do gráfico.";
+            ? UiLanguage.F(Strings.Per_Available, f, l)
+            : Strings.Per_NoData;
     }
 
-    public override string Title => "Selecionar período";
-    public override string ConfirmText => "Mostrar";
+    public override string Title => Strings.Per_Title;
+    public override string ConfirmText => Strings.Per_Show;
     public override double Width => 460;
 
     [ObservableProperty] private string _from;
@@ -41,10 +41,10 @@ public sealed partial class PeriodPickerViewModel : DialogViewModel
 
     protected override string? Validate()
     {
-        if (Parse(From) is not { } f) return "Início inválido. Use dd/mm/aaaa hh:mm:ss.";
-        if (Parse(To) is not { } t) return "Fim inválido. Use dd/mm/aaaa hh:mm:ss.";
-        if (t <= f) return "O fim precisa ser depois do início.";
-        if (t - f > TimeSpan.FromDays(31)) return "Período máximo de 31 dias.";
+        if (Parse(From) is not { } f) return Strings.Per_ErrStart;
+        if (Parse(To) is not { } t) return Strings.Per_ErrEnd;
+        if (t <= f) return Strings.Per_ErrOrder;
+        if (t - f > TimeSpan.FromDays(31)) return Strings.Per_ErrMax;
         return null;
     }
 }

@@ -141,7 +141,7 @@ public sealed class Device : IAsyncDisposable
 
     /// <summary>Escrita avulsa do mestre. Falha se o device não estiver rodando como mestre.</summary>
     public Task<MasterResult> ExecuteAsync(byte unitId, Protocol.ModbusPdu request, CancellationToken ct = default) =>
-        (_master ?? throw new InvalidOperationException("Device não está online como Master (Data Client).")).ExecuteAsync(unitId, request, ct);
+        (_master ?? throw new InvalidOperationException(Strings.Dev_NotMaster)).ExecuteAsync(unitId, request, ct);
 
     // ── Supervisão: conecta, observa e reconecta ─────────────────────────────
 
@@ -165,7 +165,7 @@ public sealed class Device : IAsyncDisposable
                     await Task.Delay(100, ct).ConfigureAwait(false);
                 }
                 if (ct.IsCancellationRequested) break;
-                SetFault("Conexão perdida.");
+                SetFault(Strings.Dev_ConnectionLost);
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { break; }
             catch (Exception e)
@@ -196,7 +196,7 @@ public sealed class Device : IAsyncDisposable
                 catch (OperationCanceledException) when (!ct.IsCancellationRequested)
                 {
                     await tcp.DisposeAsync().ConfigureAwait(false);
-                    throw new TimeoutException($"Sem resposta de {Config.Host}:{Config.Port} ao conectar.");
+                    throw new TimeoutException(UiLanguage.F(Strings.Dev_ConnectTimeout, Config.Host, Config.Port));
                 }
                 catch { await tcp.DisposeAsync().ConfigureAwait(false); throw; }
                 master = tcp;
@@ -251,7 +251,7 @@ public sealed class Device : IAsyncDisposable
         else if (st.ConsecutiveFailures >= Config.FaultAfterFailures)
         {
             var why = st.LastResult?.Errors.FirstOrDefault() ?? st.LastResult?.Status.ToString();
-            SetFault($"{st.ConsecutiveFailures} falhas seguidas em \"{st.Definition}\": {why}");
+            SetFault(UiLanguage.F(Strings.Dev_FaultReads, st.ConsecutiveFailures, st.Definition, why));
         }
     }
 
@@ -295,9 +295,9 @@ public sealed class Device : IAsyncDisposable
 
     private static string Describe(Exception e) => e switch
     {
-        System.Net.Sockets.SocketException se => $"Falha de rede: {se.SocketErrorCode} ({se.Message})",
-        UnauthorizedAccessException => "Porta serial em uso por outro programa.",
-        FileNotFoundException or IOException when e.Message.Contains("COM", StringComparison.OrdinalIgnoreCase) => $"Porta serial indisponível: {e.Message}",
+        System.Net.Sockets.SocketException se => UiLanguage.F(Strings.Dev_NetFail, se.SocketErrorCode, se.Message),
+        UnauthorizedAccessException => Strings.Dev_PortInUse,
+        FileNotFoundException or IOException when e.Message.Contains("COM", StringComparison.OrdinalIgnoreCase) => UiLanguage.F(Strings.Dev_PortUnavailable, e.Message),
         _ => e.Message,
     };
 

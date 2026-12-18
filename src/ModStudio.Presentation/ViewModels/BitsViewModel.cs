@@ -91,7 +91,7 @@ public sealed partial class BitsViewModel : ObservableObject
         Title = dword
             ? $"{AddressFormat.Format(_table, _address, _notation)}–{AddressFormat.Format(_table, _address + 1, _notation)}"
             : AddressFormat.Format(_table, _address, _notation);
-        Note = IsDword && !_hasSecond ? "O endereço seguinte não faz parte desta leitura: só a word." : null;
+        Note = IsDword && !_hasSecond ? Strings.Bits_NoSecond : null;
 
         uint? value = null;
         if (!dword) value = _first;

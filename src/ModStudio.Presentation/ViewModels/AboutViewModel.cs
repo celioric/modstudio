@@ -7,7 +7,7 @@ namespace ModStudio.Presentation.ViewModels;
 /// <summary>Tela "Sobre": versão e componentes.</summary>
 public sealed partial class AboutViewModel(IDialogService dialogs) : PageViewModel
 {
-    public override string Title => "Sobre";
+    public override string Title => Strings.Nav_About;
 
     public string Version { get; } =
         (Assembly.GetEntryAssembly() ?? typeof(AboutViewModel).Assembly).GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion?.Split('+')[0]
@@ -21,12 +21,12 @@ public sealed partial class AboutViewModel(IDialogService dialogs) : PageViewMod
         try
         {
             int n = NetworkCapture.ListInterfaces().Count;
-            NpcapStatus = $"Npcap instalado ({n} placas de rede).";
+            NpcapStatus = UiLanguage.F(Strings.About_NpcapInstalled, n);
             NpcapMissing = false;
         }
         catch (Exception e) when (e is NpcapNotInstalledException or DllNotFoundException or TypeInitializationException or PlatformNotSupportedException)
         {
-            NpcapStatus = "Npcap não instalado: a captura de Modbus TCP fica desabilitada. O resto funciona normalmente.";
+            NpcapStatus = Strings.About_NpcapMissing;
             NpcapMissing = true;
         }
     }

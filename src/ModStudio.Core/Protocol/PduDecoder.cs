@@ -22,7 +22,7 @@ public static class PduDecoder
 
         if (pdu.IsException)
         {
-            errors.Add("Pedido com bit de exceção (0x80) ligado.");
+            errors.Add(Strings.Pdu_ReqExcBit);
             return new PduInfo { Direction = PduDirection.Request, Pdu = pdu, Errors = errors, Summary = fn };
         }
 
@@ -37,21 +37,21 @@ public static class PduDecoder
                 int max = pdu.RawFunction <= 0x02 ? PduBuilder.MaxReadBits : PduBuilder.MaxReadRegisters;
                 CheckQty(q, max, errors);
                 CheckRange(a, q, errors);
-                return Make(pdu, errors, $"{fn}  end={a} qtd={q}", address: a, quantity: q);
+                return Make(pdu, errors, $"{fn}  {Strings.Pdu_Addr}={a} {Strings.Pdu_Qty}={q}", address: a, quantity: q);
             }
             case 0x05:
             {
                 if (p.Length < 5) break;
                 ushort a = U16(p, 1), v = U16(p, 3);
-                if (v is not (0xFF00 or 0x0000)) errors.Add($"Valor de bobina inválido 0x{v:X4} (deve ser FF00 ou 0000).");
-                return Make(pdu, errors, $"{fn}  end={a} valor={(v == 0xFF00 ? "ON" : v == 0 ? "OFF" : $"0x{v:X4}")}",
+                if (v is not (0xFF00 or 0x0000)) errors.Add(UiLanguage.F(Strings.Pdu_BadCoil, v));
+                return Make(pdu, errors, $"{fn}  {Strings.Pdu_Addr}={a} {Strings.Pdu_Value}={(v == 0xFF00 ? "ON" : v == 0 ? "OFF" : $"0x{v:X4}")}",
                             address: a, quantity: 1, bits: [v == 0xFF00]);
             }
             case 0x06:
             {
                 if (p.Length < 5) break;
                 ushort a = U16(p, 1), v = U16(p, 3);
-                return Make(pdu, errors, $"{fn}  end={a} valor={v}", address: a, quantity: 1, registers: [v]);
+                return Make(pdu, errors, $"{fn}  {Strings.Pdu_Addr}={a} {Strings.Pdu_Value}={v}", address: a, quantity: 1, registers: [v]);
             }
             case 0x0F:
             {
@@ -60,9 +60,9 @@ public static class PduDecoder
                 int bc = p[5];
                 CheckQty(q, PduBuilder.MaxWriteBits, errors);
                 CheckRange(a, q, errors);
-                if (bc != (q + 7) / 8) errors.Add($"Byte count {bc} não confere com {q} bobinas (esperado {(q + 7) / 8}).");
+                if (bc != (q + 7) / 8) errors.Add(UiLanguage.F(Strings.Pdu_BcCoils, bc, q, (q + 7) / 8));
                 bool[]? bits = p.Length >= 6 + bc && q <= bc * 8 ? PduBuilder.UnpackBits(p[6..], q) : null;
-                return Make(pdu, errors, $"{fn}  end={a} qtd={q}", address: a, quantity: q, byteCount: bc, bits: bits);
+                return Make(pdu, errors, $"{fn}  {Strings.Pdu_Addr}={a} {Strings.Pdu_Qty}={q}", address: a, quantity: q, byteCount: bc, bits: bits);
             }
             case 0x10:
             {
@@ -71,15 +71,15 @@ public static class PduDecoder
                 int bc = p[5];
                 CheckQty(q, PduBuilder.MaxWriteRegisters, errors);
                 CheckRange(a, q, errors);
-                if (bc != q * 2) errors.Add($"Byte count {bc} não confere com {q} registradores (esperado {q * 2}).");
+                if (bc != q * 2) errors.Add(UiLanguage.F(Strings.Pdu_BcRegs, bc, q, q * 2));
                 var regs = ReadRegs(p, 6, Math.Min(q, (p.Length - 6) / 2));
-                return Make(pdu, errors, $"{fn}  end={a} qtd={q}", address: a, quantity: q, byteCount: bc, registers: regs);
+                return Make(pdu, errors, $"{fn}  {Strings.Pdu_Addr}={a} {Strings.Pdu_Qty}={q}", address: a, quantity: q, byteCount: bc, registers: regs);
             }
             case 0x16:
             {
                 if (p.Length < 7) break;
                 ushort a = U16(p, 1);
-                return Make(pdu, errors, $"{fn}  end={a} AND=0x{U16(p, 3):X4} OR=0x{U16(p, 5):X4}",
+                return Make(pdu, errors, $"{fn}  {Strings.Pdu_Addr}={a} AND=0x{U16(p, 3):X4} OR=0x{U16(p, 5):X4}",
                             address: a, quantity: 1, registers: [U16(p, 3), U16(p, 5)]);
             }
             case 0x17:
@@ -91,32 +91,32 @@ public static class PduDecoder
                 CheckQty(wq, PduBuilder.MaxRwWriteRegisters, errors);
                 CheckRange(ra, rq, errors);
                 CheckRange(wa, wq, errors);
-                if (bc != wq * 2) errors.Add($"Byte count {bc} não confere com {wq} registradores (esperado {wq * 2}).");
+                if (bc != wq * 2) errors.Add(UiLanguage.F(Strings.Pdu_BcRegs, bc, wq, wq * 2));
                 var regs = ReadRegs(p, 10, Math.Min(wq, (p.Length - 10) / 2));
                 return new PduInfo
                 {
                     Direction = PduDirection.Request, Pdu = pdu, Errors = errors,
                     Address = ra, Quantity = rq, WriteAddress = wa, WriteQuantity = wq, ByteCount = bc, Registers = regs,
-                    Summary = $"{fn}  ler end={ra} qtd={rq}; gravar end={wa} qtd={wq}",
+                    Summary = $"{fn}  {Strings.Pdu_Read} {Strings.Pdu_Addr}={ra} {Strings.Pdu_Qty}={rq}; {Strings.Pdu_Write} {Strings.Pdu_Addr}={wa} {Strings.Pdu_Qty}={wq}",
                 };
             }
             case 0x08:
             {
                 if (p.Length < 3) break;
                 ushort sub = U16(p, 1);
-                return Make(pdu, errors, $"{fn}  sub-função={sub:X4}", subFunction: sub, payload: p[3..].ToArray());
+                return Make(pdu, errors, $"{fn}  {Strings.Pdu_SubFn}={sub:X4}", subFunction: sub, payload: p[3..].ToArray());
             }
             case 0x18:
             {
                 if (p.Length < 3) break;
                 ushort a = U16(p, 1);
-                return Make(pdu, errors, $"{fn}  end={a}", address: a);
+                return Make(pdu, errors, $"{fn}  {Strings.Pdu_Addr}={a}", address: a);
             }
             case 0x2B:
             {
                 if (p.Length < 2) break;
                 return Make(pdu, errors, p[1] == 0x0E && p.Length >= 4
-                        ? $"{fn}  Read Device Id código={p[2]:X2} objeto={p[3]:X2}"
+                        ? $"{fn}  Read Device Id {Strings.Pdu_Code}={p[2]:X2} {Strings.Pdu_Object}={p[3]:X2}"
                         : $"{fn}  MEI={p[1]:X2}",
                     subFunction: p[1], payload: p[2..].ToArray());
             }
@@ -126,12 +126,12 @@ public static class PduDecoder
                 return Make(pdu, errors, fn, byteCount: p.Length > 1 ? p[1] : null, payload: p.Length > 2 ? p[2..].ToArray() : null);
             default:
                 if (!FunctionCodeInfo.IsKnown(pdu.RawFunction))
-                    errors.Add($"Código de função 0x{pdu.RawFunction:X2} desconhecido.");
+                    errors.Add(UiLanguage.F(Strings.Pdu_UnknownFn, pdu.RawFunction));
                 return Make(pdu, errors, fn, payload: p[1..].ToArray());
         }
 
         // Caiu num 'break': curto demais para ler os campos.
-        if (errors.Count == 0) errors.Add("Telegrama curto demais para a função.");
+        if (errors.Count == 0) errors.Add(Strings.Pdu_TooShort);
         return Make(pdu, errors, fn);
     }
 
@@ -148,10 +148,10 @@ public static class PduDecoder
 
         if (pdu.IsException)
         {
-            if (p.Length != 2) errors.Add($"Resposta de exceção com {p.Length} bytes (esperado 2).");
+            if (p.Length != 2) errors.Add(UiLanguage.F(Strings.Pdu_ExcLen, p.Length));
             string ex = p.Length >= 2 ? ExceptionCodeInfo.Describe(p[1]) : "?";
             if (p.Length >= 2 && !Enum.IsDefined(typeof(ExceptionCode), p[1]))
-                errors.Add($"Código de exceção 0x{p[1]:X2} não definido na especificação.");
+                errors.Add(UiLanguage.F(Strings.Pdu_ExcUndefined, p[1]));
             AddRequestErrors(pdu, request, errors);
             return Make(pdu, errors, $"{fn}  {ex}", PduDirection.Response);
         }
@@ -176,9 +176,9 @@ public static class PduDecoder
             {
                 if (p.Length < 2) goto tooShort;
                 int bc = p[1];
-                if (bc % 2 != 0) errors.Add($"Byte count {bc} ímpar numa leitura de registradores.");
+                if (bc % 2 != 0) errors.Add(UiLanguage.F(Strings.Pdu_BcOdd, bc));
                 var regs = ReadRegs(p, 2, Math.Min(bc, p.Length - 2) / 2);
-                result = Make(pdu, errors, $"{fn}  {regs.Length} registradores", PduDirection.Response,
+                result = Make(pdu, errors, $"{fn}  {regs.Length} {Strings.Pdu_Registers}", PduDirection.Response,
                               address: reqInfo?.Address, quantity: (ushort)regs.Length, byteCount: bc, registers: regs);
                 break;
             }
@@ -186,7 +186,7 @@ public static class PduDecoder
             {
                 if (p.Length < 5) goto tooShort;
                 ushort a = U16(p, 1), v = U16(p, 3);
-                result = Make(pdu, errors, $"{fn}  end={a} valor={(v == 0xFF00 ? "ON" : v == 0 ? "OFF" : $"0x{v:X4}")}",
+                result = Make(pdu, errors, $"{fn}  {Strings.Pdu_Addr}={a} {Strings.Pdu_Value}={(v == 0xFF00 ? "ON" : v == 0 ? "OFF" : $"0x{v:X4}")}",
                               PduDirection.Response, address: a, quantity: 1, bits: [v == 0xFF00]);
                 break;
             }
@@ -194,21 +194,21 @@ public static class PduDecoder
             {
                 if (p.Length < 5) goto tooShort;
                 ushort a = U16(p, 1), v = U16(p, 3);
-                result = Make(pdu, errors, $"{fn}  end={a} valor={v}", PduDirection.Response, address: a, quantity: 1, registers: [v]);
+                result = Make(pdu, errors, $"{fn}  {Strings.Pdu_Addr}={a} {Strings.Pdu_Value}={v}", PduDirection.Response, address: a, quantity: 1, registers: [v]);
                 break;
             }
             case 0x0F: case 0x10:
             {
                 if (p.Length < 5) goto tooShort;
                 ushort a = U16(p, 1), q = U16(p, 3);
-                result = Make(pdu, errors, $"{fn}  end={a} qtd={q}", PduDirection.Response, address: a, quantity: q);
+                result = Make(pdu, errors, $"{fn}  {Strings.Pdu_Addr}={a} {Strings.Pdu_Qty}={q}", PduDirection.Response, address: a, quantity: q);
                 break;
             }
             case 0x16:
             {
                 if (p.Length < 7) goto tooShort;
                 ushort a = U16(p, 1);
-                result = Make(pdu, errors, $"{fn}  end={a}", PduDirection.Response, address: a, quantity: 1,
+                result = Make(pdu, errors, $"{fn}  {Strings.Pdu_Addr}={a}", PduDirection.Response, address: a, quantity: 1,
                               registers: [U16(p, 3), U16(p, 5)]);
                 break;
             }
@@ -222,13 +222,13 @@ public static class PduDecoder
             {
                 if (p.Length < 3) goto tooShort;
                 ushort sub = U16(p, 1);
-                result = Make(pdu, errors, $"{fn}  sub-função={sub:X4}", PduDirection.Response, subFunction: sub, payload: p[3..].ToArray());
+                result = Make(pdu, errors, $"{fn}  {Strings.Pdu_SubFn}={sub:X4}", PduDirection.Response, subFunction: sub, payload: p[3..].ToArray());
                 break;
             }
             case 0x0B:
             {
                 if (p.Length < 5) goto tooShort;
-                result = Make(pdu, errors, $"{fn}  status=0x{U16(p, 1):X4} eventos={U16(p, 3)}", PduDirection.Response,
+                result = Make(pdu, errors, $"{fn}  status=0x{U16(p, 1):X4} {Strings.Pdu_Events}={U16(p, 3)}", PduDirection.Response,
                               registers: [U16(p, 1), U16(p, 3)]);
                 break;
             }
@@ -245,8 +245,8 @@ public static class PduDecoder
                 if (p.Length < 5) goto tooShort;
                 int bc = U16(p, 1), fifo = U16(p, 3);
                 var regs = ReadRegs(p, 5, Math.Min(fifo, (p.Length - 5) / 2));
-                if (bc != 2 + fifo * 2) errors.Add($"Byte count {bc} não confere com FIFO de {fifo} (esperado {2 + fifo * 2}).");
-                result = Make(pdu, errors, $"{fn}  {fifo} registradores", PduDirection.Response, byteCount: bc,
+                if (bc != 2 + fifo * 2) errors.Add(UiLanguage.F(Strings.Pdu_BcFifo, bc, fifo, 2 + fifo * 2));
+                result = Make(pdu, errors, $"{fn}  {fifo} {Strings.Pdu_Registers}", PduDirection.Response, byteCount: bc,
                               quantity: (ushort)fifo, registers: regs);
                 break;
             }
@@ -258,7 +258,7 @@ public static class PduDecoder
             }
             default:
                 if (!FunctionCodeInfo.IsKnown(pdu.RawFunction))
-                    errors.Add($"Código de função 0x{pdu.RawFunction:X2} desconhecido.");
+                    errors.Add(UiLanguage.F(Strings.Pdu_UnknownFn, pdu.RawFunction));
                 result = Make(pdu, errors, fn, PduDirection.Response, payload: p[1..].ToArray());
                 break;
         }
@@ -267,7 +267,7 @@ public static class PduDecoder
         return result;
 
     tooShort:
-        if (errors.Count == 0) errors.Add("Telegrama curto demais para a função.");
+        if (errors.Count == 0) errors.Add(Strings.Pdu_TooShort);
         AddRequestErrors(pdu, request, errors);
         return Make(pdu, errors, fn, PduDirection.Response);
     }
@@ -285,23 +285,23 @@ public static class PduDecoder
         switch (len.Status)
         {
             case PduLengthStatus.Known when len.Length != p.Length:
-                errors.Add($"Tamanho {p.Length} bytes, esperado {len.Length} pelo formato da função.");
+                errors.Add(UiLanguage.F(Strings.Pdu_Size, p.Length, len.Length));
                 break;
             case PduLengthStatus.NeedMore:
-                errors.Add($"Telegrama incompleto: {p.Length} bytes, mínimo {len.Length}.");
+                errors.Add(UiLanguage.F(Strings.Pdu_Incomplete, p.Length, len.Length));
                 break;
         }
-        if (p.Length > ModbusPdu.MaxLength) errors.Add($"PDU de {p.Length} bytes excede o máximo de {ModbusPdu.MaxLength}.");
+        if (p.Length > ModbusPdu.MaxLength) errors.Add(UiLanguage.F(Strings.Pdu_TooLong, p.Length, ModbusPdu.MaxLength));
     }
 
     private static void CheckQty(int q, int max, List<string> errors)
     {
-        if (q < 1 || q > max) errors.Add($"Quantidade {q} fora do limite (1 a {max}).");
+        if (q < 1 || q > max) errors.Add(UiLanguage.F(Strings.Pdu_QtyLimit, q, max));
     }
 
     private static void CheckRange(ushort a, int q, List<string> errors)
     {
-        if (a + q > 0x10000) errors.Add($"Faixa {a}+{q} ultrapassa o endereço 65535.");
+        if (a + q > 0x10000) errors.Add(UiLanguage.F(Strings.Pdu_RangeEnd, a, q));
     }
 
     internal static ushort U16(ReadOnlySpan<byte> p, int i) => BinaryPrimitives.ReadUInt16BigEndian(p[i..]);

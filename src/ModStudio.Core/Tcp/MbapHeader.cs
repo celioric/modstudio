@@ -34,8 +34,8 @@ public readonly record struct MbapHeader(ushort TransactionId, ushort ProtocolId
     /// <summary>Erro de cabeçalho que impede seguir o fluxo, ou nulo se o cabeçalho é aceitável.</summary>
     public string? Validate()
     {
-        if (ProtocolId != 0) return $"Protocol ID {ProtocolId} (deve ser 0).";
-        if (Length < MinLength || Length > MaxLength) return $"Length {Length} fora do intervalo {MinLength}–{MaxLength}.";
+        if (ProtocolId != 0) return UiLanguage.F(Strings.Mbap_ProtocolId, ProtocolId);
+        if (Length < MinLength || Length > MaxLength) return UiLanguage.F(Strings.Mbap_Length, Length, MinLength, MaxLength);
         return null;
     }
 }

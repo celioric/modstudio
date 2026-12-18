@@ -25,8 +25,8 @@ public sealed partial class TagEditorViewModel : DialogViewModel
         _decimals = t.Decimals?.ToString(CultureInfo.InvariantCulture) ?? "";
     }
 
-    public override string Title => $"Formato de {AddressText}";
-    public override string ConfirmText => "Salvar";
+    public override string Title => UiLanguage.F(Strings.Tag_Title, AddressText);
+    public override string ConfirmText => Strings.Common_Save;
 
     public DataTable Table { get; }
     public ushort AddressValue { get; }
@@ -39,24 +39,24 @@ public sealed partial class TagEditorViewModel : DialogViewModel
     /// <summary>Formatos de registrador (também no diálogo de leitura).</summary>
     public static IReadOnlyList<Choice<RegisterDataType>> TypeChoices { get; } =
     [
-        new(RegisterDataType.Int16,    "Inteiro 16 bits com sinal"),
-        new(RegisterDataType.UInt16,   "Inteiro 16 bits sem sinal"),
-        new(RegisterDataType.Hex16,    "Hexadecimal"),
-        new(RegisterDataType.Binary16, "Binário"),
-        new(RegisterDataType.Int32,    "Inteiro 32 bits com sinal"),
-        new(RegisterDataType.UInt32,   "Inteiro 32 bits sem sinal"),
-        new(RegisterDataType.Float32,  "Float 32 bits"),
-        new(RegisterDataType.Int64,    "Inteiro 64 bits com sinal"),
-        new(RegisterDataType.UInt64,   "Inteiro 64 bits sem sinal"),
-        new(RegisterDataType.Float64,  "Float 64 bits (double)"),
+        new(RegisterDataType.Int16,    Strings.Type_Int16),
+        new(RegisterDataType.UInt16,   Strings.Type_UInt16),
+        new(RegisterDataType.Hex16,    Strings.Fmt_Hex),
+        new(RegisterDataType.Binary16, Strings.Fmt_Binary),
+        new(RegisterDataType.Int32,    Strings.Type_Int32),
+        new(RegisterDataType.UInt32,   Strings.Type_UInt32),
+        new(RegisterDataType.Float32,  Strings.Type_Float32),
+        new(RegisterDataType.Int64,    Strings.Type_Int64),
+        new(RegisterDataType.UInt64,   Strings.Type_UInt64),
+        new(RegisterDataType.Float64,  Strings.Type_Float64),
     ];
 
     public static IReadOnlyList<Choice<WordOrder>> OrderChoices { get; } =
     [
-        new(WordOrder.ABCD, "ABCD (big-endian, padrão Modbus)"),
-        new(WordOrder.CDAB, "CDAB (words trocadas)"),
-        new(WordOrder.BADC, "BADC (bytes trocados)"),
-        new(WordOrder.DCBA, "DCBA (little-endian)"),
+        new(WordOrder.ABCD, Strings.Order_ABCD),
+        new(WordOrder.CDAB, Strings.Order_CDAB),
+        new(WordOrder.BADC, Strings.Order_BADC),
+        new(WordOrder.DCBA, Strings.Order_DCBA),
     ];
 
     [ObservableProperty] private string _name;
@@ -71,10 +71,10 @@ public sealed partial class TagEditorViewModel : DialogViewModel
 
     protected override string? Validate()
     {
-        if (!TryNum(Scale, out var s) || s == 0) return "Escala: um número diferente de zero (1 = sem escala).";
-        if (!TryNum(Offset, out _)) return "Offset: um número (0 = sem offset).";
-        if (Decimals.Trim().Length > 0 && (!int.TryParse(Decimals, out int d) || d is < 0 or > 9)) return "Casas decimais entre 0 e 9, ou vazio para automático.";
-        if (IsRegister && AddressValue + RegisterCodec.RegisterCount(Type.Value) > 65536) return "O valor passa do fim da tabela.";
+        if (!TryNum(Scale, out var s) || s == 0) return Strings.Tag_ErrScale;
+        if (!TryNum(Offset, out _)) return Strings.Tag_ErrOffset;
+        if (Decimals.Trim().Length > 0 && (!int.TryParse(Decimals, out int d) || d is < 0 or > 9)) return Strings.Tag_ErrDecimals;
+        if (IsRegister && AddressValue + RegisterCodec.RegisterCount(Type.Value) > 65536) return Strings.Tag_ErrEnd;
         return null;
     }
 
