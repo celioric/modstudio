@@ -1009,3 +1009,59 @@ public class NavigationMenuTests
         Assert.Same(main.Charts, main.CurrentPage);
     }
 }
+
+public class TagRangeTests
+{
+    [Fact]
+    public void Range_is_saved_in_the_project_file()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"proj-{Guid.NewGuid():N}.modstudio");
+        try
+        {
+            var p = new ProjectFile
+            {
+                Devices = [new DeviceConfig { Name = "Gerador", Tags = [new RegisterTag { Address = 10, Name = "Potência", Unit = "kW", Min = -50, Max = 150 }, new RegisterTag { Address = 11 }] }],
+            };
+            p.Save(path);
+            var tags = ProjectFile.Load(path).Devices[0].Tags;
+            Assert.Equal(-50, tags[0].Min);
+            Assert.Equal(150, tags[0].Max);
+            Assert.Null(tags[1].Min);
+            Assert.Null(tags[1].Max);
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void Tag_editor_reads_validates_and_writes_the_range()
+    {
+        var vm = new TagEditorViewModel(DataTable.HoldingRegister, 10, AddressNotation.Protocol,
+            new RegisterTag { Address = 10, Min = 0, Max = 12.5 });
+        Assert.Equal("0", vm.Min);
+        Assert.Equal("12.5", vm.Max);
+
+        vm.Min = "20";
+        Assert.False(vm.TryConfirm());
+        vm.Min = "abc";
+        Assert.False(vm.TryConfirm());
+        vm.Min = "";
+        vm.Max = "13,5";                       // vírgula também vale
+        Assert.True(vm.TryConfirm());
+        var t = vm.ToTag();
+        Assert.Null(t.Min);
+        Assert.Equal(13.5, t.Max);
+    }
+
+    private static ChartSeriesViewModel S(double? min, double? max, bool invert = false) =>
+        new() { Key = new SeriesKey("c", 1, DataTable.HoldingRegister, 0), Tag = new RegisterTag { Min = min, Max = max }, Invert = invert };
+
+    [Fact]
+    public void Axis_range_fixes_a_side_only_when_every_series_defines_it()
+    {
+        Assert.Equal((0d, 150d), ChartSeriesViewModel.AxisRange([S(0, 150)]));
+        Assert.Equal((-10d, 200d), ChartSeriesViewModel.AxisRange([S(0, 150), S(-10, 200)]));
+        Assert.Equal(((double?)0, (double?)null), ChartSeriesViewModel.AxisRange([S(0, 150), S(0, null)]));
+        Assert.Equal(((double?)null, (double?)null), ChartSeriesViewModel.AxisRange([S(0, 150), new ChartSeriesViewModel { Key = new SeriesKey("c", 1, DataTable.HoldingRegister, 1) }]));
+        Assert.Equal((-150d, 0d), ChartSeriesViewModel.AxisRange([S(0, 150, invert: true)]));
+    }
+}

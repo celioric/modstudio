@@ -27,6 +27,24 @@ public sealed partial class ChartSeriesViewModel : ObservableObject
     [ObservableProperty] private string _max = "—";
     [ObservableProperty] private string _mean = "—";
     public RegisterTag? Tag { get; set; }
+
+    /// <summary>Faixa de engenharia da tag, já com a inversão (×−1) aplicada.</summary>
+    public (double? Min, double? Max) Range => Tag is not { } t ? (null, null)
+        : Invert ? (-t.Max, -t.Min) : (t.Min, t.Max);
+
+    /// <summary>
+    /// Limites fixos de um eixo Y compartilhado por <paramref name="series"/>: um lado só fica fixo
+    /// quando todas as séries do eixo o definem (o mais amplo vale); senão, segue os dados.
+    /// </summary>
+    public static (double? Min, double? Max) AxisRange(IReadOnlyCollection<ChartSeriesViewModel> series)
+    {
+        if (series.Count == 0) return (null, null);
+        var ranges = series.Select(s => s.Range).ToList();
+        double? lo = ranges.All(r => r.Min is not null) ? ranges.Min(r => r.Min) : null;
+        double? hi = ranges.All(r => r.Max is not null) ? ranges.Max(r => r.Max) : null;
+        if (lo is { } a && hi is { } b && a >= b) return (null, null);
+        return (lo, hi);
+    }
 }
 
 /// <summary>Pontos já convertidos para o gráfico (horário local, valor de engenharia).</summary>

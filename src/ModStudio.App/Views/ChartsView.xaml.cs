@@ -185,12 +185,21 @@ public partial class ChartsView : UserControl
         Plot.Plot.Axes.Left.Label.Text = "";
     }
 
-    /// <summary>Cada eixo Y se ajusta aos dados dentro do trecho visível.</summary>
+    /// <summary>
+    /// Cada eixo Y se ajusta aos dados dentro do trecho visível, exceto o lado fixado pela faixa
+    /// de engenharia (Mínimo/Máximo) das tags que estão nele.
+    /// </summary>
     private void AutoScaleY()
     {
         if (_vm is null) return;
         foreach (var axis in _unitAxes.Values)
         {
+            var (fixLo, fixHi) = ChartSeriesViewModel.AxisRange(_drawn.Where(x => x.Axis == axis).Select(x => x.Series).ToList());
+            if (fixLo is { } lo0 && fixHi is { } hi0)
+            {
+                Plot.Plot.Axes.SetLimitsY(lo0, hi0, axis);
+                continue;
+            }
             double mn = double.MaxValue, mx = double.MinValue;
             foreach (var (s, a) in _drawn)
             {
@@ -207,7 +216,9 @@ public partial class ChartsView : UserControl
             if (mn == double.MaxValue) continue;
             if (mn == mx) { mn -= 1; mx += 1; }
             double pad = (mx - mn) * 0.08;
-            Plot.Plot.Axes.SetLimitsY(mn - pad, mx + pad, axis);
+            double bottom = fixLo ?? mn - pad, top = fixHi ?? mx + pad;
+            if (bottom >= top) { bottom = mn - pad; top = mx + pad; }   // dados todos fora da faixa
+            Plot.Plot.Axes.SetLimitsY(bottom, top, axis);
         }
     }
 

@@ -20,6 +20,12 @@ public sealed class RegisterTag
     public string           Unit    { get; set; } = "";
     /// <summary>Casas decimais; nulo = automático.</summary>
     public int?             Decimals { get; set; }
+    /// <summary>
+    /// Faixa de engenharia (já com escala), ex.: 0–150 kW. Fixa o eixo do gráfico; nulo = automático
+    /// pelos dados. Pode ter só um dos lados.
+    /// </summary>
+    public double?          Min     { get; set; }
+    public double?          Max     { get; set; }
 
     public int RegisterCount => Table is DataTable.Coil or DataTable.DiscreteInput ? 1 : RegisterCodec.RegisterCount(Type);
 
@@ -27,6 +33,8 @@ public sealed class RegisterTag
     public bool IsNumeric => Type is not (RegisterDataType.Hex16 or RegisterDataType.Binary16);
 
     public bool HasScaling => Scale != 1 || Offset != 0;
+
+    public bool HasRange => Min is not null || Max is not null;
 }
 
 /// <summary>Formata valores segundo um <see cref="RegisterTag"/>, em pt-BR.</summary>

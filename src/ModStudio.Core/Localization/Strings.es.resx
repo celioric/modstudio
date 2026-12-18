@@ -710,4 +710,9 @@ ModStudio seguirá abierto; guarde el proyecto si es posible.</value></data>
   <data name="Net_Reset" xml:space="preserve"><value>conexión cerrada por el otro lado</value></data>
   <data name="Net_InUse" xml:space="preserve"><value>puerto ya en uso</value></data>
   <data name="Net_NoAddress" xml:space="preserve"><value>la IP no existe en este equipo</value></data>
+  <data name="Tag_Min" xml:space="preserve"><value>Mínimo</value></data>
+  <data name="Tag_Max" xml:space="preserve"><value>Máximo</value></data>
+  <data name="Tag_RangeHint" xml:space="preserve"><value>Rango de ingeniería (con escala). Fija el eje del gráfico; vacío = automático.</value></data>
+  <data name="Tag_ErrRangeNumber" xml:space="preserve"><value>Mínimo y máximo: números, o vacío para automático.</value></data>
+  <data name="Tag_ErrRangeOrder" xml:space="preserve"><value>El mínimo debe ser menor que el máximo.</value></data>
 </root>

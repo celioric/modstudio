@@ -23,6 +23,8 @@ public sealed partial class TagEditorViewModel : DialogViewModel
         _offset = t.Offset.ToString(PtBr);
         _unit = t.Unit;
         _decimals = t.Decimals?.ToString(CultureInfo.InvariantCulture) ?? "";
+        _min = t.Min?.ToString(PtBr) ?? "";
+        _max = t.Max?.ToString(PtBr) ?? "";
     }
 
     public override string Title => UiLanguage.F(Strings.Tag_Title, AddressText);
@@ -66,6 +68,8 @@ public sealed partial class TagEditorViewModel : DialogViewModel
     [ObservableProperty] private string _offset;
     [ObservableProperty] private string _unit;
     [ObservableProperty] private string _decimals;
+    [ObservableProperty] private string _min;
+    [ObservableProperty] private string _max;
 
     public bool UsesOrder => RegisterCodec.RegisterCount(Type.Value) > 1;
 
@@ -74,6 +78,8 @@ public sealed partial class TagEditorViewModel : DialogViewModel
         if (!TryNum(Scale, out var s) || s == 0) return Strings.Tag_ErrScale;
         if (!TryNum(Offset, out _)) return Strings.Tag_ErrOffset;
         if (Decimals.Trim().Length > 0 && (!int.TryParse(Decimals, out int d) || d is < 0 or > 9)) return Strings.Tag_ErrDecimals;
+        if (!TryOptional(Min, out var mn) || !TryOptional(Max, out var mx)) return Strings.Tag_ErrRangeNumber;
+        if (mn is { } a && mx is { } b && a >= b) return Strings.Tag_ErrRangeOrder;
         if (IsRegister && AddressValue + RegisterCodec.RegisterCount(Type.Value) > 65536) return Strings.Tag_ErrEnd;
         return null;
     }
@@ -93,7 +99,19 @@ public sealed partial class TagEditorViewModel : DialogViewModel
             Offset = o,
             Unit = Unit.Trim(),
             Decimals = int.TryParse(Decimals, out var d) ? d : null,
+            Min = IsRegister && TryOptional(Min, out var mn) ? mn : null,
+            Max = IsRegister && TryOptional(Max, out var mx) ? mx : null,
         };
+    }
+
+    /// <summary>Vazio = sem valor (válido); senão precisa ser número.</summary>
+    private static bool TryOptional(string text, out double? v)
+    {
+        v = null;
+        if (text.Trim().Length == 0) return true;
+        if (!TryNum(text, out var x)) return false;
+        v = x;
+        return true;
     }
 
     internal static bool TryNum(string text, out double v) =>
