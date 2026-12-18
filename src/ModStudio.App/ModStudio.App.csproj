@@ -21,6 +21,9 @@
     <Resource Include="Assets\*.jpg" />
     <Resource Include="Assets\modstudio.ico" />
     <None Include="Assets\favicon.ico" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Licença e avisos de terceiros dentro do .exe (o portátil não leva arquivos soltos): tela Sobre. -->
+    <EmbeddedResource Include="..\..\LICENSE" LogicalName="ModStudio.LICENSE.txt" Link="Legal\LICENSE" />
+    <EmbeddedResource Include="..\..\THIRD-PARTY-NOTICES.md" LogicalName="ModStudio.THIRD-PARTY-NOTICES.md" Link="Legal\THIRD-PARTY-NOTICES.md" />
   </ItemGroup>
 
   <ItemGroup>
