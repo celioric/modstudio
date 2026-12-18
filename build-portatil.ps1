@@ -4,7 +4,7 @@
 #   - SDK do .NET 10:  winget install Microsoft.DotNet.SDK.10
 #
 # Uso:   powershell -ExecutionPolicy Bypass -File build-portatil.ps1
-# Saída: dist\ModStudio-v<versão>-portatil.exe
+# Saída: dist\ModStudio-v<versão>-portatil.exe e .zip (o .exe + licença, para a release)
 #
 # Feche o ModStudio que estiver rodando de dist\ antes: com o .exe aberto a cópia falha.
 
@@ -36,3 +36,17 @@ Copy-Item (Join-Path $work "ModStudio.exe") $exe -Force
 Remove-Item $work -Recurse -Force
 
 Write-Host ("{0}  ({1} MB)" -f $exe, [math]::Round((Get-Item $exe).Length / 1MB, 1))
+
+# .zip para download (navegadores e antivírus bloqueiam .exe baixado solto): o .exe com a
+# licença e os avisos de terceiros. É o arquivo que vai na release do GitHub.
+$zip   = Join-Path $dist "ModStudio-v$version-portatil.zip"
+$stage = Join-Path $root "obj\portatil-zip"
+if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
+New-Item -ItemType Directory -Force $stage | Out-Null
+Copy-Item $exe (Join-Path $stage "ModStudio-v$version-portatil.exe")
+Copy-Item (Join-Path $root "LICENSE") (Join-Path $stage "LICENSE.txt")
+Copy-Item (Join-Path $root "THIRD-PARTY-NOTICES.md") $stage
+if (Test-Path $zip) { Remove-Item $zip -Force }
+Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zip -CompressionLevel Optimal
+Remove-Item $stage -Recurse -Force
+Write-Host ("{0}  ({1} MB)" -f $zip, [math]::Round((Get-Item $zip).Length / 1MB, 1))

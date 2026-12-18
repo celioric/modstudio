@@ -21,9 +21,10 @@ Feita para técnicos de automação, substitui Modscan, Modsim e Modbus Poll num
 
 ## Download
 
-Baixe o `ModStudio-v<versão>-portatil.exe` em
-[Releases](https://github.com/celioric/modstudio/releases). É um arquivo único, sem instalação
-e sem administrador: roda de qualquer pasta, inclusive de um pendrive. Windows 10 ou 11, 64 bits.
+Baixe o `ModStudio-v<versão>-portatil.zip` em
+[Releases](https://github.com/celioric/modstudio/releases) e extraia o `.exe`. É um arquivo único,
+sem instalação e sem administrador: roda de qualquer pasta, inclusive de um pendrive.
+Windows 10 ou 11, 64 bits.
 
 Para capturar Modbus TCP pela placa de rede, instale o [Npcap](https://npcap.com). Sem ele, todo o
 resto funciona.
