@@ -120,7 +120,8 @@
                         <ToggleButton x:Name="LicenseToggle" Style="{StaticResource ToolToggle}" Content="Texto da licença MIT" Checked="OnLegalToggle" Unchecked="OnLegalToggle" />
                         <ToggleButton x:Name="NoticesToggle" Style="{StaticResource ToolToggle}" Content="Avisos de terceiros" Margin="8,0,0,0" Checked="OnLegalToggle" Unchecked="OnLegalToggle" />
                     </StackPanel>
-                    <Border x:Name="LegalBox" Visibility="Collapsed" Margin="0,10,0,0" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" CornerRadius="6"
+                    <!-- Largura presa à da lista de componentes: linhas longas quebram em vez de alargar a página. -->
+                    <Border x:Name="LegalBox" Visibility="Collapsed" Margin="0,10,0,0" HorizontalAlignment="Left" Width="{Binding ActualWidth, ElementName=Credits}" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" CornerRadius="6"
                             Background="{DynamicResource SurfaceAltBrush}">
                         <TextBox x:Name="LegalText" IsReadOnly="True" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource TextBrush}"
                                  FontFamily="{StaticResource MonoFont}" FontSize="12" TextWrapping="Wrap" Padding="12,10" MaxHeight="280"
