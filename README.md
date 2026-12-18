@@ -167,3 +167,16 @@ byte count incoerente. A coluna `falha` do CSV é o gabarito para testar o anali
 Identidade visual Softenge Reports (`Marca/`). Cores em `src/ModStudio.App/Brand.xaml`. O ícone usa o
 símbolo sobre fundo papel arredondado (contraste na barra de tarefas escura) e o símbolo reduzido
 abaixo de 32 px, como pede o manual.
+
+## Licença
+
+O código-fonte do Softenge ModStudio está sob a licença **MIT** (veja [`LICENSE`](LICENSE)).
+Os componentes de terceiros e suas licenças estão em [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
+
+- **Marca:** os nomes Softenge, Softenge Reports e Softenge ModStudio, os logotipos, o símbolo, os
+  ícones e a imagem da splash (arquivos em `src/ModStudio.App/Assets/`) **não estão cobertos pela
+  MIT**. Quem distribuir uma versão modificada deve trocar o nome e essas imagens. O manual da marca
+  (`Marca/`) não faz parte do repositório.
+- **Npcap:** tem licença própria e **não é redistribuído** com o ModStudio. Para capturar Modbus TCP
+  pela placa de rede, instale o Npcap em https://npcap.com (gratuito em até 5 máquinas; distribuição
+  junto com outro software exige a licença OEM). Sem ele, o resto do programa funciona normalmente.
