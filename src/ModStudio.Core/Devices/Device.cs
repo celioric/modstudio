@@ -170,7 +170,7 @@ public sealed class Device : IAsyncDisposable
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { break; }
             catch (Exception e)
             {
-                SetFault(Describe(e));
+                SetFault(DescribeError(e));
             }
 
             await TearDownAsync().ConfigureAwait(false);
@@ -293,9 +293,20 @@ public sealed class Device : IAsyncDisposable
         StateChanged?.Invoke(this);
     }
 
-    private static string Describe(Exception e) => e switch
+    /// <summary>Texto curto para a falha, no idioma da interface (a mensagem do Windows vem sempre no idioma dele).</summary>
+    public static string DescribeError(Exception e) => e switch
     {
-        System.Net.Sockets.SocketException se => UiLanguage.F(Strings.Dev_NetFail, se.SocketErrorCode, se.Message),
+        System.Net.Sockets.SocketException se => UiLanguage.F(Strings.Dev_NetFailText, se.SocketErrorCode switch
+        {
+            System.Net.Sockets.SocketError.ConnectionRefused => Strings.Net_Refused,
+            System.Net.Sockets.SocketError.TimedOut => Strings.Net_TimedOut,
+            System.Net.Sockets.SocketError.HostUnreachable or System.Net.Sockets.SocketError.NetworkUnreachable or System.Net.Sockets.SocketError.NetworkDown => Strings.Net_Unreachable,
+            System.Net.Sockets.SocketError.HostNotFound or System.Net.Sockets.SocketError.NoData or System.Net.Sockets.SocketError.TryAgain => Strings.Net_HostNotFound,
+            System.Net.Sockets.SocketError.ConnectionReset or System.Net.Sockets.SocketError.ConnectionAborted => Strings.Net_Reset,
+            System.Net.Sockets.SocketError.AddressAlreadyInUse => Strings.Net_InUse,
+            System.Net.Sockets.SocketError.AddressNotAvailable => Strings.Net_NoAddress,
+            var code => code.ToString(),
+        }),
         UnauthorizedAccessException => Strings.Dev_PortInUse,
         FileNotFoundException or IOException when e.Message.Contains("COM", StringComparison.OrdinalIgnoreCase) => UiLanguage.F(Strings.Dev_PortUnavailable, e.Message),
         _ => e.Message,

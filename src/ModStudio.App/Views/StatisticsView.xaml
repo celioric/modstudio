@@ -29,6 +29,17 @@
                             </Style.Triggers>
                         </Style>
                     </DataGrid.RowStyle>
+                    <DataGrid.ColumnHeaderStyle>
+                        <!-- Cabeçalho quebra a linha em vez de cortar (os textos variam com o idioma). -->
+                        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource GridHeader}">
+                            <Setter Property="VerticalContentAlignment" Value="Bottom" />
+                            <Setter Property="ContentTemplate">
+                                <Setter.Value>
+                                    <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" /></DataTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </DataGrid.ColumnHeaderStyle>
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Slave&#x0a;(Data Server)" Binding="{Binding Unit}" Width="Auto" MinWidth="52" />
                         <DataGridTextColumn Header="{x:Static l:Strings.Stats_Transactions}" Binding="{Binding Transactions, StringFormat=0}" Width="Auto" MinWidth="52" />

@@ -625,7 +625,6 @@ ModStudio will stay open; save the project if possible.</value></data>
   <data name="Dev_ConnectionLost" xml:space="preserve"><value>Connection lost.</value></data>
   <data name="Dev_ConnectTimeout" xml:space="preserve"><value>No answer from {0}:{1} when connecting.</value></data>
   <data name="Dev_FaultReads" xml:space="preserve"><value>{0} consecutive failures on "{1}": {2}</value></data>
-  <data name="Dev_NetFail" xml:space="preserve"><value>Network failure: {0} ({1})</value></data>
   <data name="Dev_PortInUse" xml:space="preserve"><value>Serial port in use by another program.</value></data>
   <data name="Dev_PortUnavailable" xml:space="preserve"><value>Serial port unavailable: {0}</value></data>
   <data name="Proj_Empty" xml:space="preserve"><value>Empty project file.</value></data>
@@ -703,4 +702,12 @@ ModStudio will stay open; save the project if possible.</value></data>
   <data name="Dlg_OpenAddressFailed" xml:space="preserve"><value>Could not open {0}:
 {1}</value></data>
   <data name="Dev_Testing" xml:space="preserve"><value>Testing…</value></data>
+  <data name="Dev_NetFailText" xml:space="preserve"><value>Network failure: {0}</value></data>
+  <data name="Net_Refused" xml:space="preserve"><value>connection refused (nothing listening on that IP and port)</value></data>
+  <data name="Net_TimedOut" xml:space="preserve"><value>timed out</value></data>
+  <data name="Net_Unreachable" xml:space="preserve"><value>destination unreachable</value></data>
+  <data name="Net_HostNotFound" xml:space="preserve"><value>host name not found</value></data>
+  <data name="Net_Reset" xml:space="preserve"><value>connection reset by the other side</value></data>
+  <data name="Net_InUse" xml:space="preserve"><value>port already in use</value></data>
+  <data name="Net_NoAddress" xml:space="preserve"><value>the IP does not exist on this computer</value></data>
 </root>

@@ -205,7 +205,7 @@ public sealed partial class DeviceEditorViewModel : DialogViewModel
         catch (Exception e) when (e is SocketException or IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or FormatException)
         {
             TestOk = false;
-            TestResult = e is UnauthorizedAccessException ? UiLanguage.F(Strings.Dev_TestInUse, PortName) : e.Message;
+            TestResult = e is UnauthorizedAccessException ? UiLanguage.F(Strings.Dev_TestInUse, PortName) : Device.DescribeError(e);
         }
     }
 

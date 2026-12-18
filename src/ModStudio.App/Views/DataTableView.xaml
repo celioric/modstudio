@@ -123,13 +123,13 @@
                         <Ellipse Width="10" Height="10" Fill="{Binding DeviceState, Converter={StaticResource StateToLed}}" />
                     </Grid>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{Binding DeviceName}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" />
-                            <Border Background="{DynamicResource GrafiteBrush}" CornerRadius="4" Padding="8,2" Margin="12,0,0,0" VerticalAlignment="Center"
+                        <DockPanel LastChildFill="True">
+                            <TextBlock DockPanel.Dock="Left" Text="{Binding DeviceName}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" />
+                            <Border DockPanel.Dock="Left" Background="{DynamicResource GrafiteBrush}" CornerRadius="4" Padding="8,2" Margin="12,0,0,0" VerticalAlignment="Center"
                                     Visibility="{Binding SelectedTab, Converter={StaticResource NullToVis}}" ToolTip="{x:Static l:Strings.Map_UnitIdTip}">
                                 <TextBlock Text="{Binding SelectedTab.UnitIdText}" Foreground="{DynamicResource PapelBrush}" FontFamily="{StaticResource MonoFont}" FontSize="13" FontWeight="SemiBold" />
                             </Border>
-                            <TextBlock Text="{Binding DeviceStateText}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="14,2,0,0">
+                            <TextBlock Text="{Binding DeviceStateText}" ToolTip="{Binding DeviceStateText}" TextTrimming="CharacterEllipsis" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="14,2,0,0">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Foreground" Value="{DynamicResource NeutralBrush}" />
@@ -141,7 +141,7 @@
                                     </Style>
                                 </TextBlock.Style>
                             </TextBlock>
-                        </StackPanel>
+                        </DockPanel>
                         <TextBlock Text="{Binding DeviceSummary}" Style="{StaticResource Muted}" FontSize="13" Margin="0,1,0,0" />
                         <TextBlock Text="{Binding SelectedTab.LastError}" Foreground="{DynamicResource ErrorBrush}" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"
                                    Visibility="{Binding SelectedTab.LastError, Converter={StaticResource NullToVis}, FallbackValue=Collapsed}" />

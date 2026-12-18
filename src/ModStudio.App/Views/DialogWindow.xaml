@@ -186,7 +186,7 @@
                 <TextBlock Text="{x:Static l:Strings.Poll_NameOptional}" Style="{StaticResource L}" />
                 <TextBox Style="{StaticResource Field}" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
                 <Grid Margin="0,14,0,0">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="90" /><ColumnDefinition Width="12" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="90" /><ColumnDefinition Width="12" /><ColumnDefinition /></Grid.ColumnDefinitions>
                     <StackPanel>
                         <TextBlock Text="{x:Static l:Strings.Poll_SlaveId}" Style="{StaticResource L}" />
                         <TextBox Style="{StaticResource MonoField}" Text="{Binding UnitId, UpdateSourceTrigger=PropertyChanged}" />
@@ -274,7 +274,7 @@
             <StackPanel>
                 <TextBlock Text="{Binding TagName}" FontWeight="SemiBold" Margin="0,0,0,10" Visibility="{Binding TagName, Converter={StaticResource NullToVis}}" />
                 <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="90" /><ColumnDefinition Width="12" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="90" /><ColumnDefinition Width="12" /><ColumnDefinition /></Grid.ColumnDefinitions>
                     <StackPanel>
                         <TextBlock Text="{x:Static l:Strings.Poll_SlaveId}" Style="{StaticResource L}" />
                         <TextBox Style="{StaticResource MonoField}" Text="{Binding UnitId, UpdateSourceTrigger=PropertyChanged}" />

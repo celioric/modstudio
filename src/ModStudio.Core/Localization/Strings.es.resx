@@ -265,7 +265,7 @@ ModStudio seguirá abierto; guarde el proyecto si es posible.</value></data>
   <data name="Device_IgnoreEchoTip" xml:space="preserve"><value>RS-485 a 2 hilos sin supresión de eco: descarta la propia petición que vuelve</value></data>
   <data name="Device_UnitIdsTip" xml:space="preserve"><value>Ej.: 1 o 1, 2, 5-8</value></data>
   <data name="Device_FaultAfter" xml:space="preserve"><value>Falla tras (errores seguidos)</value></data>
-  <data name="Device_Reconnect" xml:space="preserve"><value>Reconectar solo cada</value></data>
+  <data name="Device_Reconnect" xml:space="preserve"><value>Reconectar automáticamente cada</value></data>
   <data name="Device_ReconnectSuffix" xml:space="preserve"><value>s cuando se caiga</value></data>
   <data name="Device_AdvancedTip" xml:space="preserve"><value>Tiempos y señales de la serie. Cambie solo si el equipo o el conversor lo pide.</value></data>
   <data name="Device_AdvancedDown" xml:space="preserve"><value>Avanzado ▾</value></data>
@@ -548,7 +548,7 @@ ModStudio seguirá abierto; guarde el proyecto si es posible.</value></data>
   <data name="Type_Int64" xml:space="preserve"><value>Entero 64 bits con signo</value></data>
   <data name="Type_UInt64" xml:space="preserve"><value>Entero 64 bits sin signo</value></data>
   <data name="Type_Float64" xml:space="preserve"><value>Float 64 bits (double)</value></data>
-  <data name="Order_ABCD" xml:space="preserve"><value>ABCD (big-endian, estándar Modbus)</value></data>
+  <data name="Order_ABCD" xml:space="preserve"><value>ABCD (big-endian, Modbus)</value></data>
   <data name="Order_CDAB" xml:space="preserve"><value>CDAB (words intercambiadas)</value></data>
   <data name="Order_BADC" xml:space="preserve"><value>BADC (bytes intercambiados)</value></data>
   <data name="Order_DCBA" xml:space="preserve"><value>DCBA (little-endian)</value></data>
@@ -625,7 +625,6 @@ ModStudio seguirá abierto; guarde el proyecto si es posible.</value></data>
   <data name="Dev_ConnectionLost" xml:space="preserve"><value>Conexión perdida.</value></data>
   <data name="Dev_ConnectTimeout" xml:space="preserve"><value>Sin respuesta de {0}:{1} al conectar.</value></data>
   <data name="Dev_FaultReads" xml:space="preserve"><value>{0} fallas seguidas en "{1}": {2}</value></data>
-  <data name="Dev_NetFail" xml:space="preserve"><value>Falla de red: {0} ({1})</value></data>
   <data name="Dev_PortInUse" xml:space="preserve"><value>Puerto serie en uso por otro programa.</value></data>
   <data name="Dev_PortUnavailable" xml:space="preserve"><value>Puerto serie no disponible: {0}</value></data>
   <data name="Proj_Empty" xml:space="preserve"><value>Archivo de proyecto vacío.</value></data>
@@ -703,4 +702,12 @@ ModStudio seguirá abierto; guarde el proyecto si es posible.</value></data>
   <data name="Dlg_OpenAddressFailed" xml:space="preserve"><value>No se pudo abrir {0}:
 {1}</value></data>
   <data name="Dev_Testing" xml:space="preserve"><value>Probando…</value></data>
+  <data name="Dev_NetFailText" xml:space="preserve"><value>Falla de red: {0}</value></data>
+  <data name="Net_Refused" xml:space="preserve"><value>conexión rechazada (nada escuchando en esa IP y puerto)</value></data>
+  <data name="Net_TimedOut" xml:space="preserve"><value>tiempo agotado</value></data>
+  <data name="Net_Unreachable" xml:space="preserve"><value>destino inalcanzable</value></data>
+  <data name="Net_HostNotFound" xml:space="preserve"><value>nombre no encontrado</value></data>
+  <data name="Net_Reset" xml:space="preserve"><value>conexión cerrada por el otro lado</value></data>
+  <data name="Net_InUse" xml:space="preserve"><value>puerto ya en uso</value></data>
+  <data name="Net_NoAddress" xml:space="preserve"><value>la IP no existe en este equipo</value></data>
 </root>

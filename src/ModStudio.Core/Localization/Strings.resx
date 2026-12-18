@@ -625,7 +625,6 @@ O ModStudio vai continuar aberto; salve o projeto se possível.</value></data>
   <data name="Dev_ConnectionLost" xml:space="preserve"><value>Conexão perdida.</value></data>
   <data name="Dev_ConnectTimeout" xml:space="preserve"><value>Sem resposta de {0}:{1} ao conectar.</value></data>
   <data name="Dev_FaultReads" xml:space="preserve"><value>{0} falhas seguidas em "{1}": {2}</value></data>
-  <data name="Dev_NetFail" xml:space="preserve"><value>Falha de rede: {0} ({1})</value></data>
   <data name="Dev_PortInUse" xml:space="preserve"><value>Porta serial em uso por outro programa.</value></data>
   <data name="Dev_PortUnavailable" xml:space="preserve"><value>Porta serial indisponível: {0}</value></data>
   <data name="Proj_Empty" xml:space="preserve"><value>Arquivo de projeto vazio.</value></data>
@@ -703,4 +702,12 @@ O ModStudio vai continuar aberto; salve o projeto se possível.</value></data>
   <data name="Dlg_OpenAddressFailed" xml:space="preserve"><value>Não foi possível abrir {0}:
 {1}</value></data>
   <data name="Dev_Testing" xml:space="preserve"><value>Testando…</value></data>
+  <data name="Dev_NetFailText" xml:space="preserve"><value>Falha de rede: {0}</value></data>
+  <data name="Net_Refused" xml:space="preserve"><value>conexão recusada (nada escutando nesse IP e porta)</value></data>
+  <data name="Net_TimedOut" xml:space="preserve"><value>tempo esgotado</value></data>
+  <data name="Net_Unreachable" xml:space="preserve"><value>destino inalcançável</value></data>
+  <data name="Net_HostNotFound" xml:space="preserve"><value>nome não encontrado</value></data>
+  <data name="Net_Reset" xml:space="preserve"><value>conexão encerrada pelo outro lado</value></data>
+  <data name="Net_InUse" xml:space="preserve"><value>porta já em uso</value></data>
+  <data name="Net_NoAddress" xml:space="preserve"><value>o IP não existe neste computador</value></data>
 </root>
