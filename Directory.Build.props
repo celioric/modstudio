@@ -6,7 +6,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <Company>Softenge</Company>
     <Product>Softenge ModStudio</Product>
-    <Version>0.9.6</Version>
+    <Version>0.9.7</Version>
     <!-- Sem o "+<commit>" na versão do produto: a SignPath confere o product-version do .exe. -->
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
