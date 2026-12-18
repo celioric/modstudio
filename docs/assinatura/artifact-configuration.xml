@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Configuração de artefato da SignPath para o ModStudio portátil.
+     Colar em SignPath › projeto modstudio › Artifact Configurations.
+     O workflow envia o .exe solto (upload-artifact com archive: false), por isso a raiz é pe-file.
+     A versão vem do parâmetro "version" enviado pelo workflow (o <Version> do Directory.Build.props). -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <pe-file path="ModStudio-v${version}-portatil.exe" product-name="Softenge ModStudio" product-version="${version}">
+    <authenticode-sign />
+  </pe-file>
+</artifact-configuration>

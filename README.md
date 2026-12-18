@@ -52,6 +52,20 @@ powershell -ExecutionPolicy Bypass -File build-portatil.ps1
 | `src/ModStudio.Generator`, `tools/` | Gerador de tráfego sintético para testes |
 | `tests/` | Testes xUnit |
 
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
+[SignPath Foundation](https://signpath.org).
+
+- Committers and reviewers: [celioric](https://github.com/celioric)
+- Approvers: [celioric](https://github.com/celioric)
+
+Privacy policy: this program will not transfer any information to other networked systems unless
+specifically requested by the user or the person installing or operating it. (O ModStudio só se
+comunica com os equipamentos Modbus e as interfaces que o próprio usuário configura.)
+
+Como o build e a assinatura funcionam: [docs/assinatura](docs/assinatura/README.md).
+
 ## Licença
 
 Código sob a licença [MIT](LICENSE). Componentes de terceiros em
