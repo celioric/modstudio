@@ -1,0 +1,121 @@
+# Gera o ModStudio portátil num runner do GitHub, assina o .exe pela SignPath e monta o .zip.
+#
+# - Tag v<versão> (ex.: v0.9.7): build, testes, assinatura e release em RASCUNHO com o .zip.
+#   A tag precisa bater com o <Version> do Directory.Build.props.
+# - Executar manualmente (aba Actions › Release › Run workflow): mesmo processo, sem release;
+#   o .zip fica nos artefatos da execução.
+# - Pull request que mexa no build: testes e .zip sem assinatura, para conferir o processo.
+#
+# Enquanto o segredo SIGNPATH_API_TOKEN não existir, a assinatura é pulada e o .zip sai sem
+# assinatura (só como artefato, sem release). Configuração: docs/assinatura/README.md.
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/release.yml"
+      - "build-portatil.ps1"
+      - "Directory.Build.props"
+
+permissions:
+  contents: read
+
+jobs:
+  portatil:
+    # A SignPath Foundation exige que todo o build rode em runner hospedado pelo GitHub.
+    runs-on: windows-latest
+    permissions:
+      contents: write # criar a release em rascunho
+      actions: read # a SignPath baixa o .exe dos artefatos desta execução
+    env:
+      # Vazio em pull request: assinatura só para tag ou execução manual.
+      SIGNPATH_API_TOKEN: ${{ github.event_name != 'pull_request' && secrets.SIGNPATH_API_TOKEN || '' }}
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Versão
+        id: versao
+        shell: pwsh
+        run: |
+          [xml]$xml = Get-Content Directory.Build.props
+          $v = ($xml.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ } | Select-Object -First 1)
+          if ("${{ github.ref_type }}" -eq "tag" -and "${{ github.ref_name }}" -ne "v$v") {
+            throw "A tag ${{ github.ref_name }} não bate com a versão $v do Directory.Build.props"
+          }
+          "versao=$v" >> $env:GITHUB_OUTPUT
+          "exe=ModStudio-v$v-portatil.exe" >> $env:GITHUB_OUTPUT
+          "zip=ModStudio-v$v-portatil.zip" >> $env:GITHUB_OUTPUT
+
+      - name: Testes
+        run: dotnet test ModStudio.slnx -c Release
+
+      - name: Gerar o .exe
+        shell: pwsh
+        run: ./build-portatil.ps1 -Etapa exe
+
+      - name: Enviar o .exe sem assinatura
+        id: sem-assinatura
+        if: env.SIGNPATH_API_TOKEN != ''
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/${{ steps.versao.outputs.exe }}
+          archive: false
+          retention-days: 3
+
+      - name: Assinar na SignPath
+        if: env.SIGNPATH_API_TOKEN != ''
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'modstudio' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          github-artifact-id: ${{ steps.sem-assinatura.outputs.artifact-id }}
+          parameters: |
+            version: ${{ toJSON(steps.versao.outputs.versao) }}
+          wait-for-completion: true
+          # Cada assinatura precisa da aprovação manual de um aprovador na SignPath: 1 h para aprovar.
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: assinado
+          skip-decompress: true
+
+      - name: Conferir a assinatura
+        if: env.SIGNPATH_API_TOKEN != ''
+        shell: pwsh
+        run: |
+          $exe = "dist/${{ steps.versao.outputs.exe }}"
+          Copy-Item "assinado/${{ steps.versao.outputs.exe }}" $exe -Force
+          $sig = Get-AuthenticodeSignature $exe
+          Write-Host "Assinatura: $($sig.Status)  $($sig.SignerCertificate.Subject)"
+          if ($sig.Status -ne "Valid") { throw "O .exe não ficou com assinatura válida" }
+
+      - name: Gerar o .zip
+        shell: pwsh
+        run: ./build-portatil.ps1 -Etapa zip
+
+      - name: Guardar o .zip
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.SIGNPATH_API_TOKEN != '' && 'portatil-assinado' || 'portatil-sem-assinatura' }}
+          path: dist/${{ steps.versao.outputs.zip }}
+
+      - name: Release em rascunho
+        if: github.ref_type == 'tag' && env.SIGNPATH_API_TOKEN != ''
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" "dist/${{ steps.versao.outputs.zip }}" `
+            --draft --verify-tag --title "Softenge ModStudio ${{ steps.versao.outputs.versao }}" `
+            --notes "Versão portátil assinada. Baixe o .zip, extraia e rode o .exe."
