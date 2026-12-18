@@ -12,7 +12,7 @@
     <!-- Permite compilar (não executar) fora do Windows, para CI. -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
-    <!-- SkiaSharp.Views.WPF (dependência do ScottPlot) só declara .NET Framework, mas funciona no .NET 10, como no GRTD2000. -->
+    <!-- SkiaSharp.Views.WPF (dependência do ScottPlot) só declara .NET Framework, mas funciona no .NET 10. -->
     <NoWarn>$(NoWarn);NU1701</NoWarn>
   </PropertyGroup>
 

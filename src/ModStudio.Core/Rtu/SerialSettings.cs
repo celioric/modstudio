@@ -6,8 +6,7 @@ public enum SerialParity { None, Odd, Even, Mark, Space }
 public enum SerialStopBits { One, OnePointFive, Two }
 
 /// <summary>
-/// Parâmetros da porta serial. O formato compacto "8N1"/"8E1"/"8N2" é o mesmo que o
-/// GRTD2000 grava em CommSettings, para reaproveitar telas e configurações.
+/// Parâmetros da porta serial, com o formato compacto "8N1"/"8E1"/"8N2".
 /// </summary>
 public sealed record SerialSettings
 {

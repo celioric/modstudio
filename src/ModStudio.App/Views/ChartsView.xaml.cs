@@ -13,7 +13,7 @@ using WMedia = System.Windows.Media;
 namespace ModStudio.App.Views;
 
 /// <summary>
-/// Desenho das tendências com o ScottPlot, com os recursos do gráfico do GRTD-2000:
+/// Desenho das tendências com o ScottPlot:
 /// dois cursores de leitura arrastáveis (posição guardada como fração da largura visível,
 /// então ficam parados enquanto os dados rolam), cruz que segue o mouse, Zoom −/+, zoom por
 /// área, grade, um eixo Y por unidade e imagem PNG com a tabela de leituras.
@@ -141,7 +141,7 @@ public partial class ChartsView : UserControl
             sc.Color = Color.FromHex(s.Color);
             sc.LineWidth = 1.6f;
             sc.MarkerSize = 0;
-            // Reta entre amostras, como no GRTD-2000; bobinas e entradas em degrau.
+            // Reta entre amostras; bobinas e entradas em degrau.
             sc.ConnectStyle = s.Key.Table is ModStudio.Core.Analysis.DataTable.Coil or ModStudio.Core.Analysis.DataTable.DiscreteInput
                 ? ConnectStyle.StepHorizontal : ConnectStyle.Straight;
             sc.Axes.YAxis = axis;
@@ -487,7 +487,7 @@ public partial class ChartsView : UserControl
         _colorTarget = null;
     }
 
-    /// <summary>PNG do gráfico com a tabela de leituras embaixo (como no GRTD-2000).</summary>
+    /// <summary>PNG do gráfico com a tabela de leituras embaixo .</summary>
     private void SaveImage(string path)
     {
         if (_vm is null) return;

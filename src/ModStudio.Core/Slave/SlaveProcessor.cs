@@ -22,9 +22,8 @@ public sealed class SlaveBehavior
 }
 
 /// <summary>
-/// Responde um PDU de pedido usando um <see cref="RegisterMap"/>. Mesma lógica do
-/// escravo TCP do simulador do GRTD2000 (limites de quantidade, exceções 01/02/03),
-/// generalizada para as quatro tabelas e mais funções. Comum a TCP e RTU.
+/// Responde um PDU de pedido usando um <see cref="RegisterMap"/>: limites de quantidade,
+/// exceções 01/02/03, as quatro tabelas. Comum a TCP e RTU.
 /// </summary>
 public sealed class SlaveProcessor(RegisterMap map, SlaveBehavior? behavior = null)
 {

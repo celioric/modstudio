@@ -50,7 +50,7 @@
             </DockPanel>
         </Border>
 
-        <!-- ═══ Barra de ferramentas (como no GRTD-2000) ═══ -->
+        <!-- ═══ Barra de ferramentas ═══ -->
         <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="24,8">
             <DockPanel>
                 <!-- Navegação no tempo -->

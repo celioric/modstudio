@@ -6,7 +6,7 @@ using ModStudio.Core.Tcp;
 namespace ModStudio.Core.Transport;
 
 /// <summary>
-/// Mestre Modbus TCP. Diferente do FluentModbus usado no GRTD2000, expõe cada
+/// Mestre Modbus TCP. Diferente das bibliotecas Modbus comuns, expõe cada
 /// telegrama cru com horário (<see cref="IModbusMaster.TelegramObserved"/>) e não
 /// descarta respostas atrasadas ou com Transaction ID errado: elas aparecem no
 /// analisador com o erro indicado.

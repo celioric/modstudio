@@ -54,7 +54,7 @@
     <SolidColorBrush x:Key="NeutralBrush" Color="#6B7780" />
     <SolidColorBrush x:Key="ErrorSoftBrush" Color="#FDECEA" />
 
-    <!-- LED do device: mesmas cores do GRTD2000 -->
+    <!-- LED do device -->
     <SolidColorBrush x:Key="LedOnlineBrush"     Color="#2ECC71" />
     <SolidColorBrush x:Key="LedConnectingBrush" Color="#F1C40F" />
     <SolidColorBrush x:Key="LedFaultBrush"      Color="#E74C3C" />
@@ -64,7 +64,7 @@
     <SolidColorBrush x:Key="StateFaultTextBrush"      Color="#FF9C91" />
 
     <!-- Bytes do telegrama -->
-    <!-- Gráfico: cursores de leitura (mesmas cores do GRTD-2000, escurecidas para fundo claro) e estatísticas -->
+    <!-- Gráfico: cursores de leitura (escurecidos para fundo claro) e estatísticas -->
     <SolidColorBrush x:Key="Cursor1Brush" Color="#B87800" />
     <SolidColorBrush x:Key="Cursor2Brush" Color="#8E24AA" />
     <SolidColorBrush x:Key="StatMinBrush" Color="#2F7DB8" />

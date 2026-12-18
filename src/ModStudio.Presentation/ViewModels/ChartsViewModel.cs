@@ -8,7 +8,7 @@ using ModStudio.Presentation.ViewModels.Dialogs;
 
 namespace ModStudio.Presentation.ViewModels;
 
-/// <summary>Uma curva no gráfico (uma "pena", como no GRTD-2000).</summary>
+/// <summary>Uma curva no gráfico (uma "pena").</summary>
 public sealed partial class ChartSeriesViewModel : ObservableObject
 {
     public required SeriesKey Key { get; init; }
@@ -48,8 +48,7 @@ public sealed record SeriesData(DateTime[] Times, double[] Values)
 }
 
 /// <summary>
-/// Tela "Gráficos de tendência", com os recursos do gráfico do GRTD-2000: base de tempo
-/// (valor + s/min/h), ao vivo ou pausado, voltar/avançar uma janela, dois cursores de
+/// Tela "Gráficos de tendência", com base de tempo (valor + s/min/h), ao vivo ou pausado, voltar/avançar uma janela, dois cursores de
 /// leitura com Δ e Δt, e por pena Atual, Mín, Máx e Média do trecho visível.
 /// Os dados vêm do banco temporário; o desenho (ScottPlot) fica na tela.
 /// </summary>

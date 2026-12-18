@@ -32,7 +32,7 @@ public sealed class DeviceConfig
     // RTU
     public string PortName { get; set; } = "COM1";
     public int    BaudRate { get; set; } = 9600;
-    /// <summary>"8N1", "8E1"…, o mesmo formato do GRTD2000.</summary>
+    /// <summary>"8N1", "8E1"…</summary>
     public string SerialFormat { get; set; } = "8N1";
 
     /// <summary>Mestre RTU: descarta o eco do próprio pedido (RS-485 a 2 fios sem supressão de eco).</summary>

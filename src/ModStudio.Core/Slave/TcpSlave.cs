@@ -16,8 +16,7 @@ public sealed class SlaveConnection
 }
 
 /// <summary>
-/// Escravo (servidor) Modbus TCP, base no <c>ModbusTcpSlave</c> do simulador do GRTD2000:
-/// limite de conexões simultâneas, responde a qualquer Unit ID (ou só aos configurados)
+/// Escravo (servidor) Modbus TCP: limite de conexões simultâneas, responde a qualquer Unit ID (ou só aos configurados)
 /// e publica cada telegrama recebido e enviado para o analisador.
 /// </summary>
 public sealed class TcpSlave : IAsyncDisposable
